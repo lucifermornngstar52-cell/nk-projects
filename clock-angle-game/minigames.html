@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Мини-игры Времени</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+:root{--bg:#04040f;--panel:rgba(6,6,24,.97);--c1:#00f5ff;--c2:#7b2fff;--g:#97ce4c;--y:#ffd700;--r:#ff3131;--dg:rgba(255,255,255,.2);--border:rgba(0,245,255,.18);}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{width:100%;height:100%;background:var(--bg);color:#fff;font-family:'Share Tech Mono',monospace;overflow:hidden;}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:14px 12px 70px;gap:9px;}
+.screen.hidden{display:none!important;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);}
+.pg-header{width:100%;max-width:420px;display:flex;align-items:center;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.pg-back{background:none;border:1px solid var(--border);color:var(--c1);font-family:'Share Tech Mono',monospace;font-size:.65rem;padding:6px 10px;border-radius:6px;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
+.pg-title{font-family:'Orbitron',monospace;font-size:.75rem;color:var(--c1);letter-spacing:2px;flex:1;text-align:center;}
+.pg-stars{font-size:.75rem;color:var(--y);white-space:nowrap;}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:420px;}
+.mg-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 8px;cursor:pointer;transition:all .2s;text-align:center;}
+.mg-card:active{transform:scale(.96);border-color:var(--c1);}
+.mg-icon{font-size:1.5rem;margin-bottom:4px;}
+.mg-name{font-family:'Orbitron',monospace;font-size:.5rem;color:var(--c1);letter-spacing:1px;line-height:1.5;}
+.mg-desc{font-size:.46rem;color:var(--dg);margin-top:3px;line-height:1.4;}
+.mg-best{font-size:.55rem;color:var(--y);margin-top:4px;}
+.btn{font-family:'Orbitron',monospace;font-size:.68rem;border-radius:8px;padding:11px;cursor:pointer;letter-spacing:2px;width:100%;max-width:380px;text-align:center;border:2px solid;background:transparent;transition:all .18s;}
+.btn-c{border-color:var(--c1);color:var(--c1);}.btn-c:active{background:rgba(0,245,255,.12);}
+.btn-g{border-color:var(--g);color:var(--g);}.btn-g:active{background:rgba(0,255,136,.12);}
+.btn-y{border-color:var(--y);color:var(--y);}.btn-y:active{background:rgba(255,215,0,.12);}
+.btn-r{border-color:var(--r);color:var(--r);}.btn-r:active{background:rgba(255,49,49,.12);}
+.btn-gray{border-color:var(--dg);color:var(--dg);}
+.score-bar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:7px 14px;}
+.sc-label{font-size:.48rem;color:var(--dg);letter-spacing:2px;}
+.sc-val{font-family:'Orbitron',monospace;font-size:.85rem;color:var(--y);}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;width:100%;max-width:420px;}
+.card-title{font-size:.48rem;color:var(--c2);letter-spacing:3px;margin-bottom:6px;}
+.card-body{font-size:.76rem;line-height:1.7;}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.95);border:1px solid var(--c1);border-radius:20px;padding:9px 22px;font-size:.68rem;color:var(--c1);z-index:1000;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;}
+#toast.show{opacity:1;}
+.result-box{background:var(--panel);border:2px solid var(--g);border-radius:16px;padding:20px;text-align:center;width:100%;max-width:380px;}
+.result-emoji{font-size:2.8rem;margin-bottom:8px;}
+.result-title{font-family:'Orbitron',monospace;font-size:1rem;color:var(--y);letter-spacing:3px;}
+.result-sub{font-size:.68rem;color:var(--dg);margin-top:6px;}
+.result-score{font-family:'Orbitron',monospace;font-size:1.4rem;color:var(--g);margin:10px 0;}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:380px;}
+.opt-btn{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 6px;text-align:center;cursor:pointer;font-size:.7rem;line-height:1.5;font-family:'Share Tech Mono',monospace;transition:border-color .2s;}
+.opt-btn:active{border-color:var(--c1);}
+.opt-btn.correct{border-color:var(--g)!important;background:rgba(0,255,136,.08);}
+.opt-btn.wrong{border-color:var(--r)!important;background:rgba(255,49,49,.08);}
+.fb{font-size:.68rem;text-align:center;min-height:18px;line-height:1.5;width:100%;max-width:380px;}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- AUTH -->
+<div class="screen" id="sAuth" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
+  <div style="font-size:1.2rem;font-family:Orbitron,monospace;color:#00f5ff;margin-bottom:20px;">ВХОД</div>
+  <div style="width:100%;max-width:300px;">
+    <input id="authName" type="text" placeholder="Имя" style="width:100%;padding:12px;background:#1a1a2e;border:1px solid #333;border-radius:8px;color:#fff;font-size:.8rem;margin-bottom:8px;">
+    <input id="authEmail" type="email" placeholder="Email" style="width:100%;padding:12px;background:#1a1a2e;border:1px solid #333;border-radius:8px;color:#fff;font-size:.8rem;margin-bottom:12px;">
+    <button onclick="doAuth()" style="width:100%;background:linear-gradient(135deg,#00f5ff,#0099aa);color:#000;border:none;border-radius:8px;padding:12px;font-size:.8rem;font-weight:bold;">ВОЙТИ</button>
+    <button onclick="skipAuth()" style="width:100%;background:#1a1a2e;color:#556;border:1px solid #333;border-radius:8px;padding:12px;font-size:.7rem;margin-top:8px;">БЕЗ ВХОДА</button>
+  </div>
+</div>
+
+<!-- TOURNAMENT -->
+<div class="screen hidden" id="sTournament" style="overflow-y:auto;padding:20px;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+    <button onclick="backToMenu()" style="background:none;border:none;color:#556;font-size:1rem;">←</button>
+    <div style="font-family:Orbitron,monospace;color:#00f5ff;">ТУРНИР</div>
+  </div>
+  <div id="tList"></div>
+</div>
+
+<!-- SHOP -->
+<div class="screen hidden" id="sShop" style="overflow-y:auto;padding:20px;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+    <button onclick="backToMenu()" style="background:none;border:none;color:#556;font-size:1rem;">←</button>
+    <div style="font-family:Orbitron,monospace;color:#00f5ff;">МАГАЗИН</div>
+    <div style="margin-left:auto;color:#ffd700;" id="shopCoins">0</div>
+  </div>
+  <div id="shopItems"></div>
+  <button onclick="claimDaily()" style="width:100%;background:#97ce4c;color:#000;border:none;border-radius:8px;padding:12px;font-size:.75rem;font-weight:bold;margin-top:10px;">БОНУС (+5)</button>
+  <button onclick="watchAd()" style="width:100%;background:#1a1a2e;border:1px solid #00f5ff;color:#00f5ff;border-radius:8px;padding:12px;font-size:.75rem;margin-top:8px;">РЕКЛАМА (+3)</button>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="screen hidden" id="sLB" style="overflow-y:auto;padding:20px;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+    <button onclick="backToMenu()" style="background:none;border:none;color:#556;font-size:1rem;">←</button>
+    <div style="font-family:Orbitron,monospace;color:#00f5ff;">ЛИДЕРЫ</div>
+  </div>
+  <div id="lbList"></div>
+</div>
+
+<div class="screen hidden" id="sMenu">
+  <div class="pg-header">
+    <button class="pg-back" onclick="goHome()">&#8592; МЕНЮ</button>
+    <div class="pg-title">&#9881; МИНИ-ИГРЫ</div>
+    <div class="pg-stars" id="menuGears">&#9881;0</div>
+  </div>
+  <div style="font-size:.48rem;color:var(--dg);letter-spacing:3px;">// 10 ИСПЫТАНИЙ ВРЕМЕНИ //</div>
+  <div class="menu-grid" id="gameGrid"></div>
+</div>
+<div class="screen hidden" id="sResult">
+  <div class="result-box">
+    <div class="result-emoji" id="rEmoji">&#127942;</div>
+    <div class="result-title" id="rTitle">ОТЛИЧНО!</div>
+    <div class="result-score" id="rScore">&#9881; 0</div>
+    <div class="result-sub" id="rSub"></div>
+  </div>
+  <button class="btn btn-y" id="rNextBtn" onclick="resultNext()" style="margin-top:10px;">&#9654; ЕЩЁ РАЗ</button>
+  <button class="btn btn-gray" onclick="backToMenu()" style="margin-top:4px;">&#8592; В МЕНЮ</button>
+</div>
+<div class="screen hidden" id="sG1">
+  <div class="pg-header">
+    <button class="pg-back" onclick="backToMenu()">&#8592;</button>
+    <div class="pg-title">&#9200; ДОВЕЗИ АВТОБУС</div>
+    <div class="pg-stars" id="g1G">&#9881;0</div>
+  </div>
+  <div class="score-bar">
+    <div><div class="sc-label">РАУНД</div><div class="sc-val" id="g1R">1/5</div></div>
+    <div><div class="sc-label">СЧЁТ</div><div class="sc-val" id="g1S">0</div></div>
+  </div>
+  <div class="card" style="text-align:center;">
+    <div class="card-title">ЗАДАНИЕ</div>
+    <div class="card-body" id="g1Task" style="color:var(--y);font-size:.82rem;"></div>
+  </div>
+  <div style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--y);text-align:center;" id="g1Target"></div>
+  <div style="position:relative;width:230px;height:230px;flex-shrink:0;">
+    <svg id="g1svg" viewBox="0 0 230 230" width="230" height="230" style="touch-action:none;">
+      <defs><filter id="gl1"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <circle cx="115" cy="115" r="110" fill="rgba(0,0,0,.85)" stroke="rgba(0,245,255,.3)" stroke-width="2"/>
+      <g id="g1mk"></g><g id="g1nm"></g>
+      <line id="g1hr" x1="115" y1="125" x2="115" y2="48" stroke="#ff3399" stroke-width="9" stroke-linecap="round" filter="drop-shadow(0 0 4px #ff00aa)" transform="rotate(0 115 115)" style="cursor:grab"/>
+      <line id="g1mn" x1="115" y1="128" x2="115" y2="14" stroke="#00ddff" stroke-width="6" stroke-linecap="round" filter="drop-shadow(0 0 4px #00f5ff)" transform="rotate(0 115 115)" style="cursor:grab"/>
+      <circle cx="115" cy="115" r="8" fill="#fff" filter="url(#gl1)"/>
+      <circle cx="115" cy="115" r="4" fill="#0a0a2a"/>
+      <rect x="76" y="142" width="78" height="24" rx="5" fill="rgba(0,0,0,.9)" stroke="rgba(0,245,255,.25)"/>
+      <text id="g1dt" x="115" y="159" text-anchor="middle" font-family="Orbitron,monospace" font-size="14" fill="#00f5ff">00:00</text>
+      <circle id="g1hitM" cx="115" cy="115" r="108" fill="transparent" style="cursor:grab;pointer-events:all;"/>
+      <circle id="g1hitH" cx="115" cy="115" r="72" fill="transparent" style="cursor:grab;pointer-events:all;"/>
+    </svg>
+  </div>
+  <div style="font-size:.6rem;color:var(--dg);text-align:center;">Перетащи стрелки &#183; Синяя=минуты &#183; Розовая=часы</div>
+  <button class="btn btn-g" id="g1cf" onclick="g1Confirm()">&#10003; ПОДТВЕРДИТЬ</button>
+  <div class="fb" id="g1fb"></div>
+</div>
+<div class="screen hidden" id="sG2">
+  <div class="pg-header">
+    <button class="pg-back" onclick="backToMenu()">&#8592;</button>
+    <div class="pg-title">&#128338; ПОЙМАЙ СЕКУНДУ</div>
+    <div class="pg-stars" id="g2G">&#9881;0</div>
+  </div>
+  <div class="score-bar">
+    <div><div class="sc-label">РАУНД</div><div class="sc-val" id="g2R">1/5</div></div>
+    <div><div class="sc-label">ТОЧНОСТЬ</div><div class="sc-val" id="g2Ac">-</div></div>
+  </div>
+  <div style="font-size:.6rem;color:var(--dg);letter-spacing:2px;text-align:center;">ОСТАНОВИ РОВНО НА <span id="g2Laps" style="color:var(--y);font-family:'Orbitron',monospace;font-size:1.1rem;">?</span> КРУГОВ</div>
+  <div style="position:relative;width:210px;height:210px;flex-shrink:0;">
+    <svg id="g2svg" viewBox="0 0 210 210" width="210" height="210">
+      <defs><filter id="gl2"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <circle cx="105" cy="105" r="100" fill="rgba(0,0,0,.7)" stroke="rgba(0,245,255,.2)" stroke-width="2"/>
+      <g id="g2tk"></g>
+      <line id="g2sc" x1="105" y1="105" x2="105" y2="10" stroke="#97ce4c" stroke-width="4" stroke-linecap="round" filter="drop-shadow(0 0 6px #97ce4c)" transform="rotate(0 105 105)"/>
+      <circle cx="105" cy="105" r="4" fill="#fff"/>
+      <text id="g2lt" x="105" y="135" text-anchor="middle" font-family="Orbitron,monospace" font-size="11" fill="rgba(255,255,255,.35)">0 кр.</text>
+    </svg>
+  </div>
+  <div style="font-family:'Orbitron',monospace;font-size:2rem;color:var(--c1);text-align:center;text-shadow:0 0 20px var(--c1);" id="g2dp">-</div>
+  <button class="btn btn-g" id="g2cf" onclick="g2Tap()" style="font-size:.9rem;padding:16px;letter-spacing:4px;">&#9200; СТОП!</button>
+  <div class="fb" id="g2fb"></div>
+</div>
+<div class="screen hidden" id="sG3">
+  <div class="pg-header">
+    <button class="pg-back" onclick="backToMenu()">&#8592;</button>
+    <div class="pg-title">&#128208; УГОЛ ВРЕМЕНИ</div>
+    <div class="pg-stars" id="g3G">&#9881;0</div>
+  </div>
+  <div class="score-bar">
+    <div><div class="sc-label">РАУНД</div><div class="sc-val" id="g3R">1/5</div></div>
+    <div><div class="sc-label">ОЧКИ</div><div class="sc-val" id="g3S">0</div></div>
+  </div>
+  <div class="card" style="text-align:center;">
+    <div class="card-title">ЗАДАНИЕ</div>
+    <div class="card-body">Время: <span id="g3tl" style="font-family:'Orbitron',monospace;font-size:1rem;color:var(--c1);"></span>
+    <br><span style="font-size:.58rem;color:var(--dg);">Выстави точный угол между стрелками</span></div>
+  </div>
+  <div style="position:relative;width:200px;height:200px;flex-shrink:0;">
+    <svg id="g3svg" viewBox="0 0 200 200" width="200" height="200">
+      <defs><filter id="gl3"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <circle cx="100" cy="100" r="95" fill="rgba(0,0,0,.85)" stroke="rgba(0,245,255,.25)" stroke-width="2"/>
+      <g id="g3mk"></g>
+      <!-- жёлтая дуга убрана: она выдавала точный ответ при совпадении со стрелкой -->
+      <line id="g3hr" x1="100" y1="100" x2="100" y2="42" stroke="#ff3399" stroke-width="6" stroke-linecap="round" filter="drop-shadow(0 0 4px #ff00aa)" transform="rotate(0 100 100)"/>
+      <line id="g3mn" x1="100" y1="100" x2="100" y2="10" stroke="#00ddff" stroke-width="4.5" stroke-linecap="round" filter="drop-shadow(0 0 4px #00f5ff)" transform="rotate(0 100 100)"/>
+      <circle cx="100" cy="100" r="4" fill="#fff"/>
+    </svg>
+  </div>
+  <div style="font-family:'Orbitron',monospace;font-size:1.8rem;color:#ff00aa;text-align:center;text-shadow:0 0 15px #ff00aa;"><span id="g3ua">0</span>°</div>
+  <input type="range" id="g3sl" min="0" max="360" value="0" oninput="g3Slide()" style="width:100%;max-width:360px;accent-color:var(--c1);height:6px;">
+  <button class="btn btn-g" id="g3cf" onclick="g3Confirm()">&#10003; ПОДТВЕРДИТЬ</button>
+  <div class="fb" id="g3fb"></div>
+</div>
+<div class="screen hidden" id="sG4">
+  <div class="pg-header">
+    <button class="pg-back" onclick="backToMenu()">&#8592;</button>
+    <div class="pg-title">&#129695; МИР ЗЕРКАЛ</div>
+    <div class="pg-stars" id="g4G">&#9881;0</div>
+  </div>
+  <div class="score-bar">
+    <div><div class="sc-label">РАУНД</div><div class="sc-val" id="g4R">1/5</div></div>
+    <div><div class="sc-label">ОЧКИ</div><div class="sc-val" id="g4S">0</div></div>
+  </div>
+  <div class="card" style="text-align:center;">
+    <div class="card-title">РЕАЛЬНЫЕ ЧАСЫ</div>
+    <svg id="g4real" viewBox="0 0 140 140" width="140" height="140" style="display:block;margin:0 auto;">
+      <circle cx="70" cy="70" r="66" fill="rgba(0,0,0,.85)" stroke="rgba(0,245,255,.3)" stroke-width="2"/>
+      <g id="g4rm"></g>
+      <line id="g4rhr" x1="70" y1="70" x2="70" y2="30" stroke="#ff3399" stroke-width="5" stroke-linecap="round" filter="drop-shadow(0 0 3px #ff00aa)" transform="rotate(0 70 70)"/>
+      <line id="g4rmn" x1="70" y1="70" x2="70" y2="8" stroke="#00ddff" stroke-width="3.5" stroke-linecap="round" filter="drop-shadow(0 0 3px #00f5ff)" transform="rotate(0 70 70)"/>
+      <circle cx="70" cy="70" r="3.5" fill="#fff"/>
+    </svg>
+    <div style="font-size:.6rem;color:var(--dg);margin-top:4px;">Время: <span id="g4rt" style="color:var(--c1);font-family:'Orbitron',monospace;"></span></div>
+  </div>
+  <div style="font-size:.58rem;color:var(--dg);letter-spacing:2px;">НАЙДИ ЗЕРКАЛЬНОЕ ОТРАЖЕНИЕ:</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;" id="g4opts"></div>
+  <div class="fb" id="g4fb"></div>
+</div>
+<div class="screen hidden" id="sG5">
+  <div class="pg-header">
+    <button class="pg-back" onclick="backToMenu()">&#8592;</button>
+    <div class="pg-title">&#129513; РАСКОЛ ВРЕМЕНИ</div>
+    <div class="pg-stars" id="g5G">&#9881;0</div>
+  </div>
+  <div class="score-bar">
+    <div><div class="sc-label">УРОВЕНЬ</div><div class="sc-val" id="g5L">1/5</div></div>
+    <div><div class="sc-label">ОЧКИ</div><div class="sc-val" id="g5S">0</div></div>
+  </div>
+  <div class="card" style="text-align:center;">
+    <div class="card-title">ЗАДАНИЕ</div>
+    <div class="card-body" id="g5Task" style="font-size:.7rem;color:var(--dg);">Перетащи линию разлома — сделай суммы равными!</div>
+  </div>
+  <div style="position:relative;width:240px;height:240px;flex-shrink:0;touch-action:none;" id="g5wrap">
+    <svg id="g5svg" viewBox="0 0 240 240" width="240" height="240" style="touch-action:none;"></svg>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;font-size:.65rem;" id="g5sums"></div>
+  <div style="display:flex;gap:8px;justify-content:center;">
+    <button class="btn btn-gray" style="font-size:.6rem;padding:8px 12px;" onclick="g5Reset()">&#8635; СБРОС</button>
+    <button class="btn btn-y" style="font-size:.6rem;padding:8px 12px;" onclick="mgUseHint()">&#128161; ПОДСКАЗКА <span id="g5hcnt"></span></button>
+  </div>
+  <button class="btn btn-g" id="g5cf" onclick="g5Confirm()">&#10003; ПРОВЕРИТЬ</button>
+  <div class="fb" id="g5fb"></div>
+</div>
+<div class="screen hidden" id="sG6">
+  <div class="pg-header">
+    <button class="pg-back" onclick="backToMenu()">&#8592;</button>
+    <div class="pg-title">&#9881; СИНХРОНИЗАЦИЯ</div>
+    <div class="pg-stars" id="g6G">&#9881;0</div>
+  </div>
+  <div class="score-bar">
+    <div><div class="sc-label">РАУНД</div><div class="sc-val" id="g6R">1/5</div></div>
+    <div><div class="sc-label">ОЧКИ</div><div class="sc-val" id="g6S">0</div></div>
+  </div>
+  <div class="card" style="text-align:center;">
+    <div class="card-title">ЗАДАНИЕ</div>
+    <div class="card-body" style="color:var(--dg);font-size:.72rem;">Нажми СТОП когда стрелки <b style="color:var(--y)">максимально совпадут!</b></div>
+  </div>
+  <div style="position:relative;width:220px;height:220px;flex-shrink:0;">
+    <svg id="g6svg" viewBox="0 0 220 220" width="220" height="220">
+      <defs><filter id="gl6"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <circle cx="110" cy="110" r="105" fill="rgba(0,0,0,.85)" stroke="rgba(123,47,255,.4)" stroke-width="2"/>
+      <g id="g6mk"></g>
+      <path id="g6arc" d="" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="6"/>
+      <line id="g6hr" x1="110" y1="110" x2="110" y2="48" stroke="#ff3399" stroke-width="7" stroke-linecap="round" filter="drop-shadow(0 0 5px #ff00aa)" transform="rotate(0 110 110)"/>
+      <line id="g6mn" x1="110" y1="110" x2="110" y2="10" stroke="#00ddff" stroke-width="5" stroke-linecap="round" filter="drop-shadow(0 0 5px #00f5ff)" transform="rotate(0 110 110)"/>
+      <circle cx="110" cy="110" r="6" fill="#fff" filter="url(#gl6)"/>
+      <text id="g6at" x="110" y="172" text-anchor="middle" font-family="Orbitron,monospace" font-size="11" fill="rgba(255,255,255,.3)">delta=?</text>
+    </svg>
+  </div>
+  <div style="font-family:'Orbitron',monospace;font-size:1.2rem;text-align:center;" id="g6acc">Жди...</div>
+  <button class="btn btn-r" id="g6cf" onclick="g6Stop()" style="font-size:.9rem;padding:16px;">&#9209; СТОП!</button>
+  <div class="fb" id="g6fb"></div>
+</div>
+<div class="screen hidden" id="sG7">
+  <div class="pg-header">
+    <button class="pg-back" onclick="backToMenu()">&#8592;</button>
+    <div class="pg-title">&#9986; АРХИТЕКТОР</div>
+    <div class="pg-stars" id="g7G">&#9881;0</div>
+  </div>
+  <div class="score-bar">
+    <div><div class="sc-label">ПАРЫ</div><div class="sc-val" id="g7L">0/6</div></div>
+    <div><div class="sc-label">ЦЕЛЬ</div><div class="sc-val" style="color:var(--y);">6x13</div></div>
+  </div>
+  <div class="card" style="text-align:center;">
+    <div class="card-title">ЗАДАНИЕ</div>
+    <div class="card-body" style="font-size:.7rem;color:var(--dg);">Выбирай числа по два: каждая пара должна дать в сумме <b style="color:var(--c1)">13</b>. Собери все <b style="color:var(--y)">6 пар</b>!</div>
+  </div>
+  <div style="position:relative;width:240px;height:240px;flex-shrink:0;">
+    <svg id="g7svg" viewBox="0 0 240 240" width="240" height="240"></svg>
+    <div id="g7btns" style="position:absolute;inset:0;"></div>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:.6rem;" id="g7parts"></div>
+  <button class="btn btn-gray" onclick="g7Reset()" style="width:100%;max-width:380px;">&#8617; СБРОС</button>
+  <div class="fb" id="g7fb"></div>
+</div>
+<div class="screen hidden" id="sG8">
+  <div class="pg-header">
+    <button class="pg-back" onclick="backToMenu()">&#8592;</button>
+    <div class="pg-title">&#128948; ТРЕУГОЛЬНИК</div>
+    <div class="pg-stars" id="g8G">&#9881;0</div>
+  </div>
+  <div class="score-bar">
+    <div><div class="sc-label">РАУНД</div><div class="sc-val" id="g8R">1/5</div></div>
+    <div><div class="sc-label">ОЧКИ</div><div class="sc-val" id="g8S">0</div></div>
+  </div>
+  <div style="position:relative;width:220px;height:220px;flex-shrink:0;">
+    <svg id="g8svg" viewBox="0 0 220 220" width="220" height="220">
+      <defs><filter id="gl8"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <circle cx="110" cy="110" r="100" fill="rgba(0,0,0,.7)" stroke="rgba(0,245,255,.25)" stroke-width="1"/>
+      <g id="g8mk"></g>
+      <polygon id="g8tri" points="" fill="rgba(0,245,255,.08)" stroke="var(--c1)" stroke-width="2" />
+      <g id="g8dots"></g>
+      <g id="g8lbls"></g>
+    </svg>
+  </div>
+  <div style="font-family:'Orbitron',monospace;font-size:.72rem;color:var(--c1);text-align:center;letter-spacing:2px;" id="g8formula"></div>
+  <div class="card">
+    <div class="card-title">ВОПРОС</div>
+    <div class="card-body" id="g8q" style="font-size:.76rem;"></div>
+  </div>
+  <div class="opts-grid" id="g8opts"></div>
+  <div class="fb" id="g8fb"></div>
+</div>
+<div class="screen hidden" id="sG9">
+  <div class="pg-header">
+    <button class="pg-back" onclick="backToMenu()">&#8592;</button>
+    <div class="pg-title">&#128640; МАРС</div>
+    <div class="pg-stars" id="g9G">&#9881;0</div>
+  </div>
+  <div class="score-bar">
+    <div><div class="sc-label">УРОВЕНЬ</div><div class="sc-val" id="g9L">1/5</div></div>
+    <div><div class="sc-label">ОЧКИ</div><div class="sc-val" id="g9S">0</div></div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:16px;font-size:1.5rem;padding:4px 0;">
+    <div id="g9rkt" style="transition:transform 1.2s;">&#128640;</div>
+    <div>&#127758; &#8594; &#128308;</div>
+  </div>
+  <div class="card">
+    <div class="card-title">МАРСИАНСКИЙ ФАКТ</div>
+    <div style="font-size:.63rem;color:var(--dg);line-height:1.7;">
+      Марс. год = <b style="color:var(--y)">686.97</b> зем. суток = <b style="color:var(--y)">1.88</b> зем. года<br>
+      Марс. сутки (Сол) = <b style="color:var(--c1)">24ч 37мин</b>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">ВОПРОС</div>
+    <div class="card-body" id="g9q" style="color:var(--y);"></div>
+  </div>
+  <div class="opts-grid" id="g9opts"></div>
+  <div class="fb" id="g9fb"></div>
+</div>
+<div class="screen hidden" id="sG10">
+  <div class="pg-header">
+    <button class="pg-back" onclick="backToMenu()">&#8592;</button>
+    <div class="pg-title">&#128752; НАВИГАТОР</div>
+    <div class="pg-stars" id="g10G">&#9881;0</div>
+  </div>
+  <div class="score-bar">
+    <div><div class="sc-label">РАУНД</div><div class="sc-val" id="g10R">1/5</div></div>
+    <div><div class="sc-label">ОЧКИ</div><div class="sc-val" id="g10S">0</div></div>
+  </div>
+  <div style="position:relative;width:100%;max-width:380px;height:190px;background:rgba(0,245,255,.04);border:1px solid var(--border);border-radius:10px;overflow:hidden;" id="g10map">
+    <div id="g10tgt" style="position:absolute;font-size:1.1rem;transform:translate(-50%,-50%);transition:all .5s;left:50%;top:50%;">&#127919;</div>
+    <div id="g10mkr" style="position:absolute;font-size:1.1rem;transform:translate(-50%,-50%);transition:all .6s;left:50%;top:50%;">&#128205;</div>
+  </div>
+  <div class="card">
+    <div class="card-title">ВОПРОС</div>
+    <div class="card-body" id="g10q" style="color:var(--y);font-size:.76rem;"></div>
+    <div style="font-size:.58rem;color:var(--dg);margin-top:4px;">Накопленная ошибка: <span id="g10err" style="color:var(--r);font-family:'Orbitron',monospace;"></span></div>
+  </div>
+  <div class="opts-grid" id="g10opts"></div>
+  <div class="fb" id="g10fb"></div>
+</div>
+<script>
+const SCREENS=['sAuth','sMenu','sResult','sTournament','sShop','sLB','sG1','sG2','sG3','sG4','sG5','sG6','sG7','sG8','sG9','sG10'];
+function showS(id){
+  if(id!=='sG8'&&id!=='sG9'&&id!=='sG10'){mgActiveGame=0;if(typeof mgHintRefresh==='function')mgHintRefresh();}SCREENS.forEach(s=>{const e=document.getElementById(s);if(e)e.classList.add('hidden');});const t=document.getElementById(id);if(t)t.classList.remove('hidden');}
+
+// SAVE
+function getG(){return parseInt(localStorage.getItem('mg_gears')||'0');}
+function addG(n){localStorage.setItem('mg_gears',getG()+n);updG();mgQueueGearSync();}
+function mgQueueGearSync(){
+  var em=localStorage.getItem('game_email')||'';
+  if(!em||em==='guest')return;
+  clearTimeout(addG._t);
+  addG._t=setTimeout(mgFlushGearSync,2500);
+}
+async function mgFlushGearSync(){
+  var em=localStorage.getItem('game_email')||'';
+  if(!em||em==='guest')return;
+  var total=parseInt(localStorage.getItem('mg_gears')||'0');
+  var synced=parseInt(localStorage.getItem('mg_gears_synced')||'0');
+  var d=total-synced;
+  if(d<=0)return;
+  try{
+    var H={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+    var HG={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+    var u=await fetch(SUPABASE_URL+'/rest/v1/users?email=eq.'+encodeURIComponent(em)+'&select=total_gears,total_wins',{headers:HG}).then(function(r){return r.json();});
+    var lbr=await fetch(SUPABASE_URL+'/rest/v1/leaderboard?user_email=eq.'+encodeURIComponent(em)+'&select=total_gears,total_wins',{headers:HG}).then(function(r){return r.json();});
+    var ug=Math.max((u&&u.length&&u[0].total_gears)||0,(lbr&&lbr.length&&lbr[0].total_gears)||0);
+    var w=Math.max((u&&u.length&&u[0].total_wins)||0,(lbr&&lbr.length&&lbr[0].total_wins)||0);
+    await fetch(SUPABASE_URL+'/rest/v1/users?email=eq.'+encodeURIComponent(em),{method:'PATCH',headers:H,body:JSON.stringify({total_gears:ug+d})});
+    await fetch(SUPABASE_URL+'/rest/v1/leaderboard?user_email=eq.'+encodeURIComponent(em),{method:'PATCH',headers:H,body:JSON.stringify({total_gears:ug+d,score:ug+d+w*10})});
+    var trow=await fetch(SUPABASE_URL+'/rest/v1/tournament?user_email=eq.'+encodeURIComponent(em)+'&select=score,gears',{headers:HG}).then(function(r){return r.json();});
+    var ts=(trow&&trow.length&&trow[0].score)||0;
+    var tg=(trow&&trow.length&&trow[0].gears)||0;
+    await fetch(SUPABASE_URL+'/rest/v1/rpc/update_tournament_score',{method:'POST',headers:H,body:JSON.stringify({p_mail:em,p_score:ts+d,p_gears:tg+d})});
+    localStorage.setItem('mg_gears_synced',String(total));
+  }catch(e){}
+}
+function getBest(id){return parseInt(localStorage.getItem('mg_best_'+id)||'0');}
+function setBest(id,v){if(v>getBest(id))localStorage.setItem('mg_best_'+id,v);}
+function updG(){const g=getG();document.querySelectorAll('[id$="G"],[id="menuGears"]').forEach(e=>{if(e)e.textContent='\u2699'+g;});}
+
+function toast(msg,dur=2400){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),dur);}
+function fmt(h,m){return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+
+function drawMarks(gEl,numEl,cx,cy,r,fs=10){
+  if(!gEl)return;gEl.innerHTML='';
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180-Math.PI/2,maj=i%5===0;
+    const r1=r-(maj?10:6),r2=r-2;
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',cx+r1*Math.cos(a));l.setAttribute('y1',cy+r1*Math.sin(a));
+    l.setAttribute('x2',cx+r2*Math.cos(a));l.setAttribute('y2',cy+r2*Math.sin(a));
+    l.setAttribute('stroke',maj?'rgba(0,245,255,.6)':'rgba(0,245,255,.2)');l.setAttribute('stroke-width',maj?'2':'1');
+    gEl.appendChild(l);}
+  if(numEl){numEl.innerHTML='';for(let i=1;i<=12;i++){
+    const a=(i/12)*Math.PI*2-Math.PI/2,nr=r-18;
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',cx+nr*Math.cos(a));t.setAttribute('y',cy+nr*Math.sin(a));
+    t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');
+    t.setAttribute('font-family','Orbitron,monospace');t.setAttribute('font-size',fs);
+    t.setAttribute('fill','rgba(255,255,255,.5)');t.textContent=i;numEl.appendChild(t);}}}
+
+function setHands(hrEl,mnEl,h,m,cx,cy){
+  const md=(m/60)*360,hd=((h%12)/12)*360+(m/60)*30;
+  if(hrEl)hrEl.setAttribute('transform','rotate('+hd+' '+cx+' '+cy+')');
+  if(mnEl)mnEl.setAttribute('transform','rotate('+md+' '+cx+' '+cy+')');}
+
+// TIMERS
+let _tmrs=[];function stopAll(){_tmrs.forEach(t=>{clearInterval(t);clearTimeout(t);cancelAnimationFrame(t);});_tmrs=[];}
+function reg(t){_tmrs.push(t);return t;}
+
+// RESULT
+let _rNext=null;
+function showResult(g,max,title,sub,nextFn){
+  const p=g/max;
+  document.getElementById('rEmoji').textContent=p>=.8?'\u{1F3C6}':p>=.5?'\u2B50':'\u{1F4AA}';
+  document.getElementById('rTitle').textContent=title;
+  document.getElementById('rScore').textContent='\u2699 x'+g;
+  document.getElementById('rSub').textContent=sub;
+  document.getElementById('rNextBtn').style.display=nextFn?'block':'none';
+  _rNext=nextFn;showS('sResult');}
+function resultNext(){if(_rNext)_rNext();}
+
+function award(n,gid){addG(n);setBest(gid,n);addTournamentPoints(5);toast('\u2699 +'+n+' жетонов!');}
+
+// MENU
+const GAMES=[
+  {id:1,icon:'\u23F0',name:'ДОВЕЗИ\nАВТОБУС',desc:'Перетащи стрелки на время прибытия',grade:'5-6'},
+  {id:2,icon:'\u{1F552}',name:'ПОЙМАЙ\nСЕКУНДУ',desc:'Нажми после N кругов стрелки',grade:'5-6'},
+  {id:4,icon:'\u{1FA9E}',name:'МИР\nЗЕРКАЛ',desc:'Найди зеркальное отражение часов',grade:'5-6'},
+  {id:3,icon:'\u{1F4D0}',name:'УГОЛ\nВРЕМЕНИ',desc:'Выстави угол между стрелками',grade:'6-7'},
+  {id:6,icon:'\u2699',name:'СИНХРО-\nНИЗАЦИЯ',desc:'Останови стрелки в момент совпадения',grade:'6-7'},
+  {id:5,icon:'\u{1F9E9}',name:'РАСКОЛ\nВРЕМЕНИ',desc:'Разбей циферблат на заданные суммы',grade:'7-8'},
+  {id:7,icon:'\u2702',name:'АРХИТЕКТОР\nЦИФЕРБЛАТА',desc:'Собери 6 пар с суммой 13',grade:'7-8'},
+  {id:8,icon:'\u{1F53A}',name:'ПОСТРОЙ\nТРЕУГОЛЬНИК',desc:'Геометрия на циферблате',grade:'8-9'},
+  {id:9,icon:'\u{1F680}',name:'МАРСИАНСКИЙ\nКАЛЕНДАРЬ',desc:'Земное время в марсианское',grade:'9-10'},
+  {id:10,icon:'\u{1F6F0}',name:'СПАСИ\nНАВИГАТОР',desc:'Откалибруй GPS по Эйнштейну',grade:'10-11'},
+];
+
+function buildMenu(){
+  var grid=document.getElementById('gameGrid');grid.innerHTML='';
+  var grades={
+    '5-6':'📖 5–6 КЛАСС',
+    '6-7':'📗 6–7 КЛАСС',
+    '7-8':'📘 7–8 КЛАСС',
+    '8-9':'📙 8–9 КЛАСС',
+    '9-10':'🎓 9–10 КЛАСС',
+    '10-11':'🎓 10–11 КЛАСС'
+  };
+  var gradeOrder=['5-6','6-7','7-8','8-9','9-10','10-11'];
+  gradeOrder.forEach(function(gr){
+    var games=GAMES.filter(function(g){return g.grade===gr;});
+    if(games.length===0)return;
+    var hdr=document.createElement('div');
+    hdr.style.cssText='grid-column:1/-1;text-align:center;font-size:.5rem;letter-spacing:3px;color:var(--c2);padding:14px 0 4px;border-bottom:1px solid rgba(0,245,255,.1);margin-bottom:6px;';
+    hdr.textContent=grades[gr];
+    grid.appendChild(hdr);
+    games.forEach(function(g){
+      var div=document.createElement('div');div.className='mg-card';
+      var best=getBest(g.id);
+      div.innerHTML='<div class="mg-icon">'+g.icon+'</div><div class="mg-name">'+g.name.replace('\\n','<br>')+'</div><div class="mg-desc">'+g.desc+'</div><div class="mg-best">'+(best?'🏆 '+best:'')+'</div>';
+      div.onclick=function(){startGame(g.id);};grid.appendChild(div);
+    });
+  });
+  updG();
+}
+function goHome(){if(document.referrer)history.back();else window.location.href='index.html';}
+function backToMenu(){stopAll();showS('sMenu');buildMenu();}
+function startGame(id){stopAll();mgActiveGame=id;mgHintRefresh();switch(id){case 1:g1Init();break;case 2:g2Init();break;case 3:g3Init();break;case 4:g4Init();break;case 5:g5Init();break;case 6:g6Init();break;case 7:g7Init();break;case 8:g8Init();break;case 9:g9Init();break;case 10:g10Init();break;}}
+
+// ═══ G1 АВТОБУС ═══
+const G1T=[{dep:{h:8,m:0},tr:45,lbl:'Школьный рейс'},{dep:{h:14,m:30},tr:80,lbl:'Городской маршрут'},{dep:{h:9,m:15},tr:35,lbl:'Маршрутка'},{dep:{h:22,m:40},tr:50,lbl:'Ночной автобус'},{dep:{h:7,m:50},tr:25,lbl:'Утренний рейс'}];
+let g1={};
+function g1Time(){var m=((Math.round(g1.mnD/6)%60)+60)%60;var h=((Math.round((g1.hrD-0.5*m)/30)%24)+24)%24;return{h:h,m:m};}
+function g1Init(){
+  drawMarks(document.getElementById('g1mk'),document.getElementById('g1nm'),115,115,108,11);
+  g1={round:0,score:0,gears:0,hrD:0,mnD:0};
+  var svg=document.getElementById('g1svg');
+  var drag=null;
+  function ang(e){var rc=svg.getBoundingClientRect();var tc=e.touches?e.touches[0]:e;if(!tc&&e.changedTouches)tc=e.changedTouches[0];var x=(tc.clientX-rc.left)-rc.width/2,y=(tc.clientY-rc.top)-rc.height/2;return(Math.atan2(y,x)*180/Math.PI+90+360)%360;}
+  function sd(e,h){drag=h;g1._lastA=ang(e);e.preventDefault();e.stopPropagation();}
+  var hrEl=document.getElementById('g1hr');
+  var mnEl=document.getElementById('g1mn');
+  var hitH=document.getElementById('g1hitH');
+  var hitM=document.getElementById('g1hitM');
+  hitH.style.pointerEvents='all';
+  hitH.addEventListener('touchstart',function(e){sd(e,'h');},{passive:false});
+  hitH.addEventListener('mousedown',function(e){sd(e,'h');});
+  hitM.style.pointerEvents='all';
+  hitM.addEventListener('touchstart',function(e){sd(e,'m');},{passive:false});
+  hitM.addEventListener('mousedown',function(e){sd(e,'m');});
+  hrEl.addEventListener('touchstart',function(e){sd(e,'h');},{passive:false});
+  hrEl.addEventListener('mousedown',function(e){sd(e,'h');});
+  mnEl.addEventListener('touchstart',function(e){sd(e,'m');},{passive:false});
+  mnEl.addEventListener('mousedown',function(e){sd(e,'m');});
+  function mv(e){if(!drag)return;e.preventDefault();var a=ang(e);
+    if(drag==='h'){
+      var dh=a-g1._lastA;
+      if(dh>180)dh-=360; if(dh<-180)dh+=360;
+      g1.hrD+=dh;
+      g1._lastA=a;
+      hrEl.setAttribute('transform','rotate('+g1.hrD+' 115 115)');
+    } else {
+      var dm=a-g1._lastA;
+      if(dm>180)dm-=360; if(dm<-180)dm+=360;
+      g1.mnD+=dm;
+      g1._lastA=a;
+      mnEl.setAttribute('transform','rotate('+g1.mnD+' 115 115)');
+      g1.hrD+=dm/12;
+      hrEl.setAttribute('transform','rotate('+g1.hrD+' 115 115)');
+    }
+    var tm=g1Time();
+    document.getElementById('g1dt').textContent=fmt(tm.h,tm.m);}
+  document.addEventListener('touchmove',mv,{passive:false});
+  document.addEventListener('mousemove',mv);
+  document.addEventListener('touchend',function(){drag=null;});
+  document.addEventListener('mouseup',function(){drag=null;});
+  g1Next();showS('sG1');}
+function g1Next(){
+  g1.locked=false;const _g1b=document.getElementById('g1cf');if(_g1b)_g1b.disabled=false;
+  if(g1.round>=5){award(g1.gears,1);showResult(g1.gears,15,g1.gears>=12?'ОТЛИЧНО!':'ХОРОШО!','Правильных: '+g1.score+'/5',null);return;}
+  const t=G1T[g1.round];const am=(t.dep.h*60+t.dep.m+t.tr);const ah=Math.floor(am/60)%24,amm=am%60;
+  g1.tgt={h:ah,m:amm};
+  document.getElementById('g1R').textContent=(g1.round+1)+'/5';
+  document.getElementById('g1S').textContent=g1.score;
+  document.getElementById('g1G').textContent='\u2699'+g1.gears;
+  document.getElementById('g1Task').textContent=t.lbl+': отправление '+fmt(t.dep.h,t.dep.m)+', в пути '+t.tr+' мин';
+  document.getElementById('g1Target').textContent='Установи время прибытия \u25b2';
+  document.getElementById('g1fb').textContent='';
+  g1.hrD=0;g1.mnD=0;
+  document.getElementById('g1hr').setAttribute('transform','rotate(0 115 115)');
+  document.getElementById('g1mn').setAttribute('transform','rotate(0 115 115)');
+  document.getElementById('g1dt').textContent='00:00';}
+function g1Confirm(){
+  if(g1.locked)return;g1.locked=true;const _g1b=document.getElementById('g1cf');if(_g1b)_g1b.disabled=true;
+  const g1t=g1Time();const m=g1t.m,h=g1t.h;
+  const th=((g1.tgt.h%24)+24)%24,tm=g1.tgt.m;
+  const dh=Math.abs(h-th),dm=Math.abs(m-tm);
+  const fb=document.getElementById('g1fb');
+  let ge=0;
+  if(dh===0&&dm<=3){ge=3;fb.textContent='\u2705 Верно! +3\u2699';fb.style.color='var(--g)';g1.score++;}
+  else if(dh===0&&dm<=8){ge=1;fb.textContent='\u{1F7E1} Почти! Правильно: '+fmt(g1.tgt.h,g1.tgt.m)+' +1\u2699';fb.style.color='var(--y)';}
+  else{ge=0;fb.textContent='\u274C Неверно. Ответ: '+fmt(g1.tgt.h,g1.tgt.m);fb.style.color='var(--r)';}
+  g1.gears+=ge;document.getElementById('g1S').textContent=g1.score;document.getElementById('g1G').textContent='\u2699'+g1.gears;
+  g1.round++;reg(setTimeout(g1Next,1900));}
+
+// ═══ G2 СЕКУНДА ═══
+let g2={},g2af=null;
+function g2Init(){
+  const tk=document.getElementById('g2tk');tk.innerHTML='';
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180-Math.PI/2,maj=i%5===0;const r1=88,r2=maj?75:82;
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',105+r1*Math.cos(a));l.setAttribute('y1',105+r1*Math.sin(a));
+    l.setAttribute('x2',105+r2*Math.cos(a));l.setAttribute('y2',105+r2*Math.sin(a));
+    l.setAttribute('stroke',maj?'rgba(0,255,136,.9)':'rgba(0,255,136,.35)');l.setAttribute('stroke-width',maj?'2.5':'1.5');
+    tk.appendChild(l);}
+  g2={round:0,totalG:0};g2Next();showS('sG2');}
+function g2Next(){
+  g2.locked=false;const _g2b=document.getElementById('g2cf');if(_g2b)_g2b.disabled=false;
+  if(g2.round>=5){award(g2.totalG,2);showResult(g2.totalG,15,'\u23F1 РЕФЛЕКСЫ!','Жетонов: '+g2.totalG+'/15',null);return;}
+  var G2TASKS=[15,30,45,60,40];g2.target=G2TASKS[g2.round]||5;g2.speed=2+g2.round*0.65;g2.running=false;
+  document.getElementById('g2R').textContent=(g2.round+1)+'/5';
+  document.getElementById('g2Ac').textContent='-';document.getElementById('g2Laps').textContent=g2.target;
+  document.getElementById('g2dp').textContent='0 кр.';document.getElementById('g2fb').textContent='';
+  document.getElementById('g2lt').textContent='0 кр.';
+  if(g2af)cancelAnimationFrame(g2af);
+  g2.autoStop=false;g2.t0=performance.now();g2.running=true;g2Anim();}
+function g2Anim(){
+  if(!g2.running)return;
+  const el=(performance.now()-g2.t0)/1000;
+  const td=el*g2.speed*360,cd=td%360;
+  g2.laps=Math.floor(td/360);g2.deg=cd;
+  document.getElementById('g2sc').setAttribute('transform','rotate('+cd+' 105 105)');
+  document.getElementById('g2lt').textContent=g2.laps+' кр.';
+  document.getElementById('g2dp').textContent=g2.laps+' кр.';
+  if(g2.autoStop&&g2.laps===g2.target&&cd<25){g2.autoStop=false;g2Tap();return;}
+  g2af=requestAnimationFrame(g2Anim);}
+function g2Tap(){
+  if(!g2.running||g2.locked)return;g2.locked=true;const _g2b=document.getElementById('g2cf');if(_g2b)_g2b.disabled=true;g2.running=false;if(g2af)cancelAnimationFrame(g2af);
+  const l=g2.laps,t=g2.target,d=g2.deg;
+  let ge=0,msg='';
+  if(l===t&&d<30){ge=3;msg='\u{1F3C6} ИДЕАЛЬНО! +3\u2699';}
+  else if(l===t&&d<90){ge=2;msg='\u2B50 ОТЛИЧНО! +2\u2699';}
+  else if(l===t){ge=1;msg='\u2705 ВЕРНО! +1\u2699';}
+  else{ge=0;msg='\u274C Было '+l+' кр., нужно '+t;}
+  g2.totalG+=ge;
+  document.getElementById('g2Ac').textContent=l+' кр.';
+  document.getElementById('g2G').textContent='\u2699'+g2.totalG;
+  document.getElementById('g2fb').textContent=msg;
+  document.getElementById('g2fb').style.color=ge>=2?'var(--g)':ge?'var(--y)':'var(--r)';
+  g2.round++;reg(setTimeout(g2Next,2100));}
+
+// ═══ G3 УГОЛ ═══
+const G3T=[{h:15,m:30,a:75},{h:16,m:10,a:65},{h:12,m:20,a:110},{h:8,m:0,a:120},{h:6,m:0,a:180},{h:3,m:0,a:90},{h:20,m:20,a:130},{h:18,m:0,a:180},{h:14,m:50,a:145},{h:12,m:30,a:165}];
+let g3={};
+function g3Init(){drawMarks(document.getElementById('g3mk'),null,100,100,93,10);g3={round:0,score:0,gears:0};g3Next();showS('sG3');}
+function g3Next(){
+  g3.locked=false;const _g3b=document.getElementById('g3cf');if(_g3b)_g3b.disabled=false;
+  if(g3.round>=5){award(g3.gears,3);showResult(g3.gears,15,g3.gears>=12?'ГЕОМЕТР!':'УЧИСЬ!','Очков: '+g3.score+'/5',null);return;}
+  const t=G3T[Math.floor(Math.random()*G3T.length)];g3.cur=t;
+  setHands(document.getElementById('g3hr'),document.getElementById('g3mn'),t.h,t.m,100,100);
+  document.getElementById('g3tl').textContent=fmt(t.h,t.m);
+  document.getElementById('g3R').textContent=(g3.round+1)+'/5';document.getElementById('g3S').textContent=g3.score;
+  document.getElementById('g3G').textContent='\u2699'+g3.gears;
+  document.getElementById('g3sl').value=0;document.getElementById('g3ua').textContent='0';
+  document.getElementById('g3fb').textContent='';g3Arc(0);}
+function g3Arc(v){
+  // Жёлтая дуга убрана по просьбе тестеров: она была привязана к реальному положению стрелки
+  // и точно совпадала с ней в момент правильного ответа, тем самым выдавая ответ без расчётов.
+  // Игрок теперь ориентируется только на число под ползунком.
+}
+function g3Slide(){const v=parseInt(document.getElementById('g3sl').value);document.getElementById('g3ua').textContent=v;g3Arc(v);}
+function g3Confirm(){
+  if(g3.locked)return;g3.locked=true;const _g3b=document.getElementById('g3cf');if(_g3b)_g3b.disabled=true;
+  const u=parseInt(document.getElementById('g3sl').value),a=g3.cur.a,d=Math.abs(u-a);
+  const fb=document.getElementById('g3fb');let ge=0;
+  if(d===0){ge=3;fb.textContent='\u{1F3C6} ТОЧНО! '+a+'\u00B0 +3\u2699';fb.style.color='var(--g)';g3.score++;}
+  else if(d<=5){ge=2;fb.textContent='\u2B50 Почти! Ответ: '+a+'\u00B0 +2\u2699';fb.style.color='var(--y)';g3.score++;}
+  else if(d<=15){ge=1;fb.textContent='\u2705 Близко! Ответ: '+a+'\u00B0 +1\u2699';fb.style.color='var(--y)';}
+  else{ge=0;fb.textContent='\u274C Неверно. Ответ: '+a+'\u00B0';fb.style.color='var(--r)';}
+  g3.gears+=ge;document.getElementById('g3S').textContent=g3.score;document.getElementById('g3G').textContent='\u2699'+g3.gears;
+  g3.round++;reg(setTimeout(g3Next,1900));}
+
+// ═══ G4 ЗЕРКАЛА ═══
+const G4T=[{h:9,m:20},{h:11,m:15},{h:17,m:55},{h:6,m:45},{h:10,m:10},{h:12,m:35},{h:3,m:0},{h:7,m:30},{h:8,m:40},{h:6,m:25}];
+let g4={};
+function g4Mirror(h,m){const md=(m/60)*360,hd=((h%12)/12)*360+(m/60)*30;return{md:(360-md)%360,hd:(360-hd)%360};}
+function g4MiniClock(svg,hd,md){
+  svg.innerHTML='';const cx=70,cy=70,r=64;
+  const bg=document.createElementNS('http://www.w3.org/2000/svg','circle');bg.setAttribute('cx',cx);bg.setAttribute('cy',cy);bg.setAttribute('r',r);bg.setAttribute('fill','rgba(0,0,0,.85)');bg.setAttribute('stroke','rgba(0,245,255,.25)');bg.setAttribute('stroke-width','1.5');svg.appendChild(bg);
+  for(let i=0;i<12;i++){const a=(i/12)*Math.PI*2-Math.PI/2;const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',cx+(r-6)*Math.cos(a));l.setAttribute('y1',cy+(r-6)*Math.sin(a));l.setAttribute('x2',cx+(r-1)*Math.cos(a));l.setAttribute('y2',cy+(r-1)*Math.sin(a));l.setAttribute('stroke','rgba(0,245,255,.4)');l.setAttribute('stroke-width','1.5');svg.appendChild(l);}
+  const hr=document.createElementNS('http://www.w3.org/2000/svg','line');hr.setAttribute('x1',cx);hr.setAttribute('y1',cy);hr.setAttribute('x2',cx);hr.setAttribute('y2',cy-(r-20));hr.setAttribute('stroke','#ff3399');hr.setAttribute('stroke-width','4.5');hr.setAttribute('filter','drop-shadow(0 0 3px #ff00aa)');hr.setAttribute('stroke-linecap','round');hr.setAttribute('transform','rotate('+hd+' '+cx+' '+cy+')');svg.appendChild(hr);
+  const mn=document.createElementNS('http://www.w3.org/2000/svg','line');mn.setAttribute('x1',cx);mn.setAttribute('y1',cy);mn.setAttribute('x2',cx);mn.setAttribute('y2',cy-(r-6));mn.setAttribute('stroke','#00ddff');mn.setAttribute('stroke-width','3');mn.setAttribute('filter','drop-shadow(0 0 3px #00f5ff)');mn.setAttribute('stroke-linecap','round');mn.setAttribute('transform','rotate('+md+' '+cx+' '+cy+')');svg.appendChild(mn);
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',cx);dot.setAttribute('cy',cy);dot.setAttribute('r','3');dot.setAttribute('fill','#fff');svg.appendChild(dot);}
+function g4Init(){drawMarks(document.getElementById('g4rm'),null,70,70,63,9);g4={round:0,score:0,gears:0};g4Next();showS('sG4');}
+function g4Next(){
+  if(g4.round>=5){award(g4.gears,4);showResult(g4.gears,15,g4.gears>=12?'МАСТЕР ЗЕРКАЛ!':'УЧИСЬ!','Правильно: '+g4.score+'/5',null);return;}
+  const t=G4T[Math.floor(Math.random()*G4T.length)];g4.t=t;
+  setHands(document.getElementById('g4rhr'),document.getElementById('g4rmn'),t.h,t.m,70,70);
+  document.getElementById('g4rt').textContent=fmt(t.h%12||12,t.m);
+  document.getElementById('g4R').textContent=(g4.round+1)+'/5';document.getElementById('g4S').textContent=g4.score;document.getElementById('g4G').textContent='\u2699'+g4.gears;document.getElementById('g4fb').textContent='';
+  const cor=g4Mirror(t.h,t.m);
+  const opts=[{d:cor,ok:true}];
+  while(opts.length<4)opts.push({d:{md:Math.random()*360,hd:Math.random()*360},ok:false});
+  opts.sort(()=>Math.random()-.5);g4.ci=opts.findIndex(o=>o.ok);
+  const c=document.getElementById('g4opts');c.innerHTML='';
+  opts.forEach((o,i)=>{
+    const div=document.createElement('div');div.style.cssText='background:var(--panel);border:2px solid var(--border);border-radius:10px;padding:8px;cursor:pointer;text-align:center;';
+    const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 140 140');sv.setAttribute('width','100');sv.setAttribute('height','100');
+    g4MiniClock(sv,o.d.hd,o.d.md);div.appendChild(sv);
+    const lb=document.createElement('div');var mh=Math.round(o.d.md/6)%60;var mhh=Math.round((o.d.hd-0.5*mh)/30)%12;if(mhh<0)mhh+=12;
+    var tStr=fmt(mhh||12,mh);
+    lb.style.cssText='font-size:.5rem;color:var(--dg);margin-top:3px;line-height:1.5;';lb.innerHTML=String.fromCharCode(65+i)+'<br><span style="color:var(--c1);font-family:Orbitron,monospace;">'+tStr+'</span>';div.appendChild(lb);
+    div.onclick=()=>g4Answer(i,opts,div,c);c.appendChild(div);});}
+function g4Answer(idx,opts,_,c){
+  c.querySelectorAll('div>div:last-child').forEach((_,__)=>{});
+  const divs=[...c.children];
+  divs.forEach(d=>d.onclick=null);
+  divs[g4.ci].style.borderColor='var(--g)';
+  const fb=document.getElementById('g4fb');
+  if(idx===g4.ci){divs[idx].style.borderColor='var(--g)';divs[idx].style.background='rgba(0,255,136,.08)';fb.textContent='\u2705 Верно! +3\u2699';fb.style.color='var(--g)';g4.gears+=3;g4.score++;}
+  else{divs[idx].style.borderColor='var(--r)';divs[idx].style.background='rgba(255,49,49,.08)';fb.textContent='\u274C Неверно. Правильный: '+String.fromCharCode(65+g4.ci);fb.style.color='var(--r)';}
+  document.getElementById('g4S').textContent=g4.score;document.getElementById('g4G').textContent='\u2699'+g4.gears;
+  g4.round++;reg(setTimeout(g4Next,2100));}
+
+// === G5 RASKOL ===
+let g5={},g5drag=false;
+// Каждая линия = диаметр (два луча: a и a+180). Сумма всех чисел циферблата = 78.
+var G5SOL=[[105],[75],[45,135],[75],[75,165]];
+var G5LEVELS=[
+  {numLines:1,targets:[39,39],hint:'39 и 39'},
+  {numLines:1,targets:[33,45],hint:'33 и 45'},
+  {numLines:2,targets:[9,18,24,27],hint:'9, 18, 24, 27'},
+  {numLines:1,targets:[45,33],hint:'45 и 33'},
+  {numLines:2,targets:[12,15,21,30],hint:'12, 15, 21, 30'},
+];
+function g5Init(){g5={lv:0,score:0,gears:0,ang:0,lines:[],target:39};g5Build();showS('sG5');}
+function g5Build(){
+  g5.locked=false;const _g5b=document.getElementById('g5cf');if(_g5b)_g5b.disabled=false;
+  var lvl=G5LEVELS[g5.lv]||G5LEVELS[0];g5.cur=lvl;
+  g5.target=lvl.targets[0];g5.numLines=lvl.numLines;g5.lines=[];
+  document.getElementById('g5L').textContent=(g5.lv+1)+'/5';
+  document.getElementById('g5S').textContent=g5.score;
+  document.getElementById('g5G').textContent='\u2699'+g5.gears;
+  document.getElementById('g5fb').textContent='';
+  g5HintUpd();
+  document.getElementById('g5Task').innerHTML='Проведи <b style="color:var(--y)">'+g5.numLines+' лини'+(g5.numLines===1?'ю':'и')+' разлома через центр</b> — суммы частей должны быть: <b style="color:var(--y)">'+lvl.hint+'</b>';
+  g5Render();
+}
+function g5Render(){
+  var svg=document.getElementById('g5svg');svg.innerHTML='';
+  var cx=120,cy=120,r=108;
+  var bg=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  bg.setAttribute('cx',cx);bg.setAttribute('cy',cy);bg.setAttribute('r',r);
+  bg.setAttribute('fill','rgba(0,0,0,.85)');bg.setAttribute('stroke','rgba(0,245,255,.3)');bg.setAttribute('stroke-width','2');
+  svg.appendChild(bg);
+  for(var i=1;i<=12;i++){var a=(i/12)*Math.PI*2-Math.PI/2,nr=r-18;
+    var t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',cx+nr*Math.cos(a));t.setAttribute('y',cy+nr*Math.sin(a));
+    t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');
+    t.setAttribute('font-family','Orbitron,monospace');t.setAttribute('font-size','14');
+    t.setAttribute('fill','rgba(255,255,255,.85)');t.textContent=i;svg.appendChild(t);}
+  g5.lines.forEach(function(ang){var a=ang*Math.PI/180;
+    var line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',cx+r*Math.cos(a-Math.PI/2));line.setAttribute('y1',cy+r*Math.sin(a-Math.PI/2));
+    line.setAttribute('x2',cx+r*Math.cos(a+Math.PI/2));line.setAttribute('y2',cy+r*Math.sin(a+Math.PI/2));
+    line.setAttribute('stroke','#ffd700');line.setAttribute('stroke-width','3');
+    line.setAttribute('stroke-dasharray','8 4');line.setAttribute('stroke-linecap','round');svg.appendChild(line);});
+  g5Sums();
+  svg.ontouchstart=svg.onmousedown=function(e){
+    if(g5.locked)return;
+    if(g5.lines.length>=g5.numLines){toast('Достаточно линий!');return;}
+    e.preventDefault();var rc=svg.getBoundingClientRect();var tc=e.touches?e.touches[0]:e;
+    var x=(tc.clientX-rc.left)-rc.width/2,y=(tc.clientY-rc.top)-rc.height/2;
+    var a=((Math.atan2(y,x)*180/Math.PI)+90+360)%360;g5.lines.push(a);g5Render();
+  };
+}
+function g5GetParts(){
+  if(g5.lines.length===0)return [78];
+  var angs=[];
+  g5.lines.forEach(function(a){var x=((a%360)+360)%360;angs.push(x);angs.push((x+180)%360);});
+  angs.sort(function(a,b){return a-b;});
+  var u=[angs[0]];for(var i=1;i<angs.length;i++){if(angs[i]!==u[u.length-1])u.push(angs[i]);}
+  var parts=[];for(var i=0;i<u.length;i++){var sa=u[i],ea=u[(i+1)%u.length];var sum=0;
+    for(var n=1;n<=12;n++){var na=((n/12)*360)%360;var rel=(na-sa+360)%360,span=(ea-sa+360)%360;if(rel<span)sum+=n;}
+    parts.push(sum);}
+  return parts;
+}
+function g5Sums(){
+  var parts=g5GetParts();var t=g5.cur?g5.cur.targets:[g5.target];var html='';
+  for(var i=0;i<parts.length;i++){var ok=t.indexOf(parts[i])>=0;
+    html+='<div style="background:var(--panel);border:1px solid '+(ok?'var(--g)':'var(--border)')+';border-radius:6px;padding:5px 12px;">'+String.fromCharCode(65+i)+': <b style="color:'+(ok?'var(--g)':'var(--y)')+'">'+parts[i]+'</b></div>';}
+  document.getElementById('g5sums').innerHTML=html;
+}
+function g5Reset(){
+  if(g5.locked)return;
+  g5.lines=[];g5Render();
+  var fb=document.getElementById('g5fb');if(fb){fb.textContent='';}
+  toast('Линии сброшены');
+}
+function g5HintUpd(){
+  var c=document.getElementById('g5hcnt');if(!c)return;
+  c.textContent=personalOn()?'\u221E':'x'+(getItems().hint||0);
+}
+function g5Confirm(){
+  if(g5.locked)return;
+  var parts=g5GetParts();var t=g5.cur.targets.slice().sort(function(a,b){return a-b;});
+  var ps=parts.slice().sort(function(a,b){return a-b;});
+  var allOk=ps.length===t.length&&ps.every(function(v,i){return v===t[i];});
+  var fb=document.getElementById('g5fb');
+  if(allOk){
+    g5.locked=true;const _g5b=document.getElementById('g5cf');if(_g5b)_g5b.disabled=true;
+    fb.textContent='\u2705 ВЕРНО! Суммы: '+t.join(', ')+' +3\u2699';fb.style.color='var(--g)';
+    g5.score++;g5.gears+=3;
+    document.getElementById('g5S').textContent=g5.score;document.getElementById('g5G').textContent='\u2699'+g5.gears;
+    if(g5.lv>=4){award(g5.gears,5);setTimeout(function(){showResult(g5.gears,15,'РАСКОЛ ВРЕМЕНИ!','Пройдено: '+g5.score+'/5',null);},1500);}
+    else{g5.lv++;setTimeout(g5Build,1500);}}
+  else{fb.textContent='\u274C Части: '+parts.join(', ')+' \u2014 нужно '+g5.cur.hint;fb.style.color='var(--r)';}
+}
+
+// ═══ G6 СИНХРОНИЗАЦИЯ ═══
+let g6={},g6af=null;
+function g6Init(){drawMarks(document.getElementById('g6mk'),null,110,110,99,10);g6={round:0,score:0,gears:0,running:false};g6Next();showS('sG6');}
+function g6Next(){
+  g6.locked=false;const _g6b=document.getElementById('g6cf');if(_g6b)_g6b.disabled=false;
+  if(g6.round>=5){award(g6.gears,6);showResult(g6.gears,15,g6.gears>=12?'\u0421\u0418\u041d\u0425\u0420\u041e!':'\u0422\u0420\u0415\u041d\u0418\u0420\u0423\u0419\u0421\u042f!','\u041e\u0447\u043a\u043e\u0432: '+g6.score+'/5',null);return;}
+  g6.autoStop=false;g6.spd=0.5+g6.round*0.25;g6.hd=Math.random()*360;g6.md=g6.hd+60+Math.random()*120;g6.running=true;
+  document.getElementById('g6R').textContent=(g6.round+1)+'/5';document.getElementById('g6S').textContent=g6.score;
+  document.getElementById('g6acc').textContent='\u0416\u0434\u0438 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u044f...';document.getElementById('g6acc').style.color='var(--dg)';
+  document.getElementById('g6fb').textContent='';document.getElementById('g6G').textContent='\u2699'+g6.gears;
+  if(g6af)cancelAnimationFrame(g6af);
+  var t0=performance.now();
+  function anim(){if(!g6.running)return;var el=(performance.now()-t0)/1e3;
+    var h=(g6.hd+el*g6.spd*6)%360,m=(g6.md+el*g6.spd*72)%360;g6.ch=h;g6.cm=m;
+    document.getElementById('g6hr').setAttribute('transform','rotate('+h+' 110 110)');
+    document.getElementById('g6mn').setAttribute('transform','rotate('+m+' 110 110)');
+    var df=Math.min(Math.abs((h-m+360)%360),Math.abs((m-h+360)%360));
+    if(g6.autoStop&&df<1.5){g6.autoStop=false;g6Stop();return;}
+    document.getElementById('g6at').textContent='delta='+Math.round(df)+'\u00B0';
+    var arc=document.getElementById('g6arc');var col,arcLen;
+    if(df<5){col='var(--g)';arcLen=340;}else if(df<15){col='var(--g)';arcLen=300;}
+    else if(df<30){col='var(--y)';arcLen=240;}else if(df<60){col='var(--y)';arcLen=180;}
+    else{col='rgba(255,255,255,.1)';arcLen=80;}
+    arc.setAttribute('stroke',col);
+    var r=99,s=-Math.PI/2,e=s+arcLen*Math.PI/180;
+    var x1=110+r*Math.cos(s),y1=110+r*Math.sin(s),x2=110+r*Math.cos(e),y2=110+r*Math.sin(e);
+    arc.setAttribute('d','M '+x1+' '+y1+' A '+r+' '+r+' 0 '+(arcLen>180?1:0)+' 1 '+x2+' '+y2);
+    document.getElementById('g6at').setAttribute('fill',col==='rgba(255,255,255,.1)'?'rgba(255,255,255,.3)':col);
+    g6af=requestAnimationFrame(anim);}
+  g6af=requestAnimationFrame(anim);
+}
+function g6Stop(){
+  if(!g6.running||g6.locked)return;g6.locked=true;const _g6b=document.getElementById('g6cf');if(_g6b)_g6b.disabled=true;g6.running=false;if(g6af)cancelAnimationFrame(g6af);
+  var h=g6.ch||0,m=g6.cm||0;var df=Math.min(Math.abs((h-m+360)%360),Math.abs((m-h+360)%360));
+  var ge=0,msg='';
+  if(df<5){ge=3;msg='\u{1F3C6} \u0418\u0414\u0415\u0410\u041b\u042c\u041d\u041e! \u0394='+Math.round(df)+'\u00B0 +3\u2699';g6.score++;}
+  else if(df<15){ge=2;msg='\u2B50 \u0425\u041e\u0420\u041e\u0428\u041e! \u0394='+Math.round(df)+'\u00B0 +2\u2699';g6.score++;}
+  else if(df<30){ge=1;msg='\u2705 \u0411\u041b\u0418\u0417\u041a\u041e! \u0394='+Math.round(df)+'\u00B0 +1\u2699';}
+  else{ge=0;msg='\u274C \u041f\u0440\u043e\u043c\u0430\u0445. \u0394='+Math.round(df)+'\u00B0';}
+  g6.gears+=ge;document.getElementById('g6S').textContent=g6.score;document.getElementById('g6G').textContent='\u2699'+g6.gears;
+  document.getElementById('g6acc').textContent='\u0394 = '+Math.round(df)+'\u00B0';document.getElementById('g6acc').style.color=ge>=2?'var(--g)':ge?'var(--y)':'var(--r)';
+  document.getElementById('g6fb').textContent=msg;document.getElementById('g6fb').style.color=ge>=2?'var(--g)':ge?'var(--y)':'var(--r)';
+  g6.round++;reg(setTimeout(g6Next,2100));
+}
+// ═══ G7 АРХИТЕКТОР (пары по 13) ═══
+let g7={};
+function g7Init(){g7={pairs:[],sel:null,gears:0,locked:false};g7Update();g7Render();showS('sG7');}
+function g7NumPos(n){var cx=120,cy=120,r=88;var a=(n/12)*Math.PI*2-Math.PI/2;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function g7Render(){
+  var svg=document.getElementById('g7svg');svg.innerHTML='';var cx=120,cy=120,r=108;
+  var bg=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  bg.setAttribute('cx',cx);bg.setAttribute('cy',cy);bg.setAttribute('r',r);
+  bg.setAttribute('fill','rgba(0,0,0,.85)');bg.setAttribute('stroke','rgba(0,245,255,.3)');bg.setAttribute('stroke-width','2');svg.appendChild(bg);
+  g7.pairs.forEach(function(pr){
+    var p1=g7NumPos(pr[0]),p2=g7NumPos(pr[1]);
+    var l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',p1[0]);l.setAttribute('y1',p1[1]);l.setAttribute('x2',p2[0]);l.setAttribute('y2',p2[1]);
+    l.setAttribute('stroke','#ffd700');l.setAttribute('stroke-width','2.5');l.setAttribute('stroke-linecap','round');svg.appendChild(l);});
+  var wrap=document.getElementById('g7btns');if(wrap)wrap.innerHTML='';
+  var paired={};g7.pairs.forEach(function(pr){paired[pr[0]]=1;paired[pr[1]]=1;});
+  for(var n=1;n<=12;n++){(function(nn){
+    var p=g7NumPos(nn);var isP=!!paired[nn];var isS=g7.sel===nn;
+    var btn=document.createElement('button');
+    btn.setAttribute('data-n',nn);
+    btn.style.cssText='position:absolute;left:'+(p[0]/240*100)+'%;top:'+(p[1]/240*100)+'%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;font-family:Orbitron,monospace;font-size:13px;font-weight:bold;cursor:pointer;padding:0;line-height:1;outline:none;';
+    btn.style.background=isP?'rgba(151,206,76,.25)':(isS?'rgba(255,215,0,.25)':'rgba(6,6,24,.92)');
+    btn.style.border='2px solid '+(isP?'#97ce4e':(isS?'#ffd700':'rgba(0,245,255,.35)'));
+    btn.style.color=isP?'#97ce4e':(isS?'#ffd700':'rgba(255,255,255,.9)');
+    btn.textContent=nn;
+    btn.addEventListener('click',function(e){e.preventDefault();g7Tap(nn);});
+    if(wrap)wrap.appendChild(btn);
+  })(n);}
+}
+function g7Tap(n){
+  if(g7.locked)return;
+  var paired={};g7.pairs.forEach(function(pr){paired[pr[0]]=1;paired[pr[1]]=1;});
+  if(paired[n]){toast('Уже в паре!');return;}
+  if(g7.sel===null){g7.sel=n;g7Render();return;}
+  if(g7.sel===n){g7.sel=null;g7Render();return;}
+  if(g7.sel+n===13){
+    g7.pairs.push([g7.sel,n]);g7.sel=null;g7Update();g7Render();
+    if(g7.pairs.length>=6){
+      g7.locked=true;var fb=document.getElementById('g7fb');
+      fb.textContent='\u{1F3C6} ИДЕАЛЬНО! Все 6 пар по 13! +5\u2699';fb.style.color='var(--g)';
+      g7.gears+=5;award(g7.gears,7);
+      setTimeout(function(){showResult(g7.gears,10,'АРХИТЕКТОР!','Циферблат собран!',null);},1600);}
+  } else { toast(g7.sel+' + '+n+' = '+(g7.sel+n)+' \u2014 не 13!'); g7.sel=null; g7Render(); }
+}
+function g7Update(){
+  document.getElementById('g7L').textContent=g7.pairs.length+'/6';
+  var c=document.getElementById('g7parts');
+  c.innerHTML=g7.pairs.map(function(pr){return '<div style="background:var(--panel);border:1px solid #97ce4e;border-radius:6px;padding:4px 10px;color:#97ce4e;">'+pr[0]+'+'+pr[1]+'=13</div>';}).join('');
+}
+function g7Reset(){g7={pairs:[],sel:null,gears:0,locked:false};document.getElementById('g7fb').textContent='';g7Update();g7Render();}
+// ═══ G8 ТРЕУГОЛЬНИК ═══
+const G8Q=[
+  {pts:[12,4,8],q:'Как называется треугольник 12-4-8?',opts:['Прямоугольный','Равносторонний','Тупоугольный','Разносторонний'],ans:1,exp:'12-4-8 равноудалены на 120° — равносторонний'},
+  {pts:[12,3,9],q:'Точки 3 и 9 — концы диаметра. Какой угол при вершине 12 в треугольнике 12-3-9?',opts:['60°','90°','120°','45°'],ans:1,exp:'3-9 — диаметр окружности. По теореме Фалеса угол, опирающийся на диаметр, всегда 90°. Углы треугольника: 90°(у 12), 45°(у 3), 45°(у 9)'},
+  {pts:[12,4,8],q:'Сторона равностороннего треугольника при R=6 см?',opts:['6','6√3','10','8.66'],ans:1,exp:'Сторона = R√3 = 6√3 ≈ 10.4 см'},
+  {pts:[1,5,9], q:'Сколько градусов дуга от 1 до 5 на циферблате?',opts:['90°','120°','150°','60°'],ans:1,exp:'4 часовых деления × 30° = 120°'},
+  {pts:[12,3,6],q:'Угол между часами 12 и 3?',opts:['30°','60°','90°','120°'],ans:2,exp:'3 деления × 30° = 90°'},
+];
+let g8={};
+function g8Init(){drawMarks(document.getElementById('g8mk'),null,110,110,97,9);g8={round:0,score:0,gears:0};g8Next();showS('sG8');}
+function g8Next(){
+  if(g8.round>=5){award(g8.gears,8);showResult(g8.gears,15,g8.gears>=12?'ГЕОМЕТР!':'УЧИСЬ!','Правильно: '+g8.score+'/5',null);return;}
+  const qd=G8Q[g8.round%G8Q.length];g8.cur=qd;
+  const pts=qd.pts.map(n=>{const a=(n/12)*Math.PI*2-Math.PI/2;return{x:110+98*Math.cos(a),y:110+98*Math.sin(a),n};});
+  document.getElementById('g8tri').setAttribute('points',pts.map(p=>p.x+','+p.y).join(' '));
+  const dots=document.getElementById('g8dots');dots.innerHTML='';
+  const lbls=document.getElementById('g8lbls');lbls.innerHTML='';
+  pts.forEach(p=>{
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r','6');c.setAttribute('fill','#ffd700');c;dots.appendChild(c);
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');var ox=(p.x-110)/(Math.abs(p.x-110)||1)*14,oy=(p.y-110)/(Math.abs(p.y-110)||1)*14;
+    var lx=p.x+ox,ly=p.y+oy;
+    lx=Math.max(12,Math.min(208,lx));ly=Math.max(16,Math.min(206,ly));
+    t.setAttribute('x',lx);t.setAttribute('y',ly);t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');t.setAttribute('font-family','Orbitron,monospace');t.setAttribute('font-size','10');t.setAttribute('fill','#ffd700');t.textContent=p.n;lbls.appendChild(t);});
+  document.getElementById('g8R').textContent=(g8.round+1)+'/5';document.getElementById('g8S').textContent=g8.score;document.getElementById('g8G').textContent='\u2699'+g8.gears;
+  document.getElementById('g8formula').textContent='Точки: '+qd.pts.join(' \u2022 ');
+  document.getElementById('g8q').textContent=qd.q;document.getElementById('g8fb').textContent='';
+  const op=document.getElementById('g8opts');op.innerHTML='';
+  qd.opts.forEach((o,i)=>{const b=document.createElement('div');b.className='opt-btn';b.textContent=o;b.onclick=()=>g8Ans(i);op.appendChild(b);});}
+function g8Ans(idx){
+  const q=g8.cur;document.querySelectorAll('#g8opts .opt-btn').forEach(b=>b.onclick=null);
+  const btns=document.querySelectorAll('#g8opts .opt-btn');btns[q.ans].classList.add('correct');
+  const fb=document.getElementById('g8fb');
+  if(idx===q.ans){fb.textContent='\u2705 Верно! +3\u2699 \u2014 '+q.exp;fb.style.color='var(--g)';g8.gears+=3;g8.score++;}
+  else{btns[idx].classList.add('wrong');fb.textContent='\u274C '+q.exp;fb.style.color='var(--r)';}
+  document.getElementById('g8S').textContent=g8.score;document.getElementById('g8G').textContent='\u2699'+g8.gears;
+  g8.round++;reg(setTimeout(g8Next,2200));}
+
+// ═══ G9 МАРС ═══
+const G9Q=[
+  {q:'Сколько земных лет в 1 марсианском году?',opts:['1.5','1.88','2.5','3.0'],ans:1,exp:'686.97 зем. суток / 365.25 ≈ 1.88 года'},
+  {q:'Если тебе 1 марсианский год — сколько земных лет?',opts:['0.5','1','1.88','3'],ans:2,exp:'1 марс. год = 1.88 зем. года'},
+  {q:'Как называются марсианские сутки?',opts:['Марсодень','Сол','Арес','Фобос'],ans:1,exp:'Марсианские сутки = Сол = 24ч 37мин'},
+  {q:'Тебе 10 земных лет. Сколько марсианских лет?',opts:['3','5.3','10','18.8'],ans:1,exp:'10 / 1.88 ≈ 5.3 марсианских года'},
+  {q:'Перелёт Земля-Марс занимает 9 месяцев ≈ сколько Солов?',opts:['200','267','365','420'],ans:1,exp:'274 зем. дней / 1.027 ≈ 267 Солов'},
+];
+let g9={};
+function g9Init(){g9={round:0,score:0,gears:0};g9Next();showS('sG9');}
+function g9Next(){
+  if(g9.round>=5){award(g9.gears,9);showResult(g9.gears,15,g9.gears>=12?'АСТРОНОМ!':'УЧИСЬ!','Правильно: '+g9.score+'/5',null);return;}
+  const q=G9Q[g9.round];
+  document.getElementById('g9L').textContent=(g9.round+1)+'/5';document.getElementById('g9S').textContent=g9.score;document.getElementById('g9G').textContent='\u2699'+g9.gears;
+  document.getElementById('g9q').textContent=q.q;document.getElementById('g9fb').textContent='';
+  document.getElementById('g9rkt').style.transform='translateX(0)';
+  const op=document.getElementById('g9opts');op.innerHTML='';
+  q.opts.forEach((o,i)=>{const b=document.createElement('div');b.className='opt-btn';b.textContent=o;b.onclick=()=>g9Ans(i);op.appendChild(b);});}
+function g9Ans(idx){
+  const q=G9Q[g9.round];document.querySelectorAll('#g9opts .opt-btn').forEach(b=>b.onclick=null);
+  const btns=document.querySelectorAll('#g9opts .opt-btn');btns[q.ans].classList.add('correct');
+  const fb=document.getElementById('g9fb');
+  if(idx===q.ans){btns[idx].classList.add('correct');fb.textContent='\u{1F680} Верно! +3\u2699 \u2014 '+q.exp;fb.style.color='var(--g)';document.getElementById('g9rkt').style.transform='translateX(50px)';g9.gears+=3;g9.score++;}
+  else{btns[idx].classList.add('wrong');fb.textContent='\u274C '+q.exp;fb.style.color='var(--r)';}
+  document.getElementById('g9S').textContent=g9.score;document.getElementById('g9G').textContent='\u2699'+g9.gears;
+  g9.round++;reg(setTimeout(g9Next,2200));}
+
+// === G10 NAVIGATOR ===
+const G10Q=[
+  {q:"GPS-часы спутника убегают на сколько мкс в сутки из-за ОТО+Спец.ТО?",opts:["7 мкс","25 мкс","38 мкс","100 мкс"],ans:2,exp:"ОТО +45, Спец.ТО -7 = итого +38 мкс/сут"},
+  {q:"Ошибка 1 мкс в GPS = ошибка на местности:",opts:["1 мм","30 см","300 м","3 км"],ans:2,exp:"Свет за 1 мкс = 300 м"},
+  {q:"Через 7 суток без коррекции накопится:",opts:["38 мкс","150 мкс","266 мкс","700 мкс"],ans:2,exp:"38 x 7 = 266 мкс = 80 км ошибки"},
+  {q:"Какой эффект ЗАМЕДЛЯЕТ часы спутника?",opts:["Сила тяжести","Скорость - Спец.ТО","Космическое излучение","Солнечный ветер"],ans:1,exp:"Скорость 14000 км/ч -> Спец.ТО -> часы замедляются на 7 мкс/сут"},
+  {q:"Без коррекции GPS уйдёт на 10 км за:",opts:["Несколько часов","1 сутки","1 неделю","1 месяц"],ans:1,exp:"38 мкс/сут ≈ 11.4 км/сут → 10 км набегают за ~21 час, т.е. примерно за сутки"},
+];
+let g10={};
+function g10Init(){
+  var map=document.getElementById("g10map");
+  map.querySelectorAll(".gg").forEach(function(e){e.remove();});
+  for(var i=1;i<4;i++){
+    var h=document.createElement("div");h.className="gg";
+    h.style.cssText="position:absolute;left:0;right:0;top:"+i*25+"%;height:1px;background:rgba(0,245,255,.06);";
+    map.appendChild(h);
+    var v=document.createElement("div");v.className="gg";
+    v.style.cssText="position:absolute;top:0;bottom:0;left:"+i*25+"%;width:1px;background:rgba(0,245,255,.06);";
+    map.appendChild(v);
+  }
+  g10={round:0,score:0,gears:0};g10Next();showS("sG10");
+}
+function g10Next(){
+  if(g10.round>=5){award(g10.gears,10);showResult(g10.gears,15,g10.gears>=12?"НАВИГАТОР СПАСЁН!":"СИГНАЛ ПОТЕРЯН","Правильно: "+g10.score+"/5",null);return;}
+  var q=G10Q[g10.round],drift=38*(g10.round+1);
+  document.getElementById("g10R").textContent=(g10.round+1)+"/5";
+  document.getElementById("g10S").textContent=g10.score;
+  document.getElementById("g10G").textContent="⚙"+g10.gears;
+  document.getElementById("g10q").textContent=q.q;
+  document.getElementById("g10err").textContent=drift+" мкс";
+  document.getElementById("g10fb").textContent="";
+  var ep=Math.min(drift/200,.4);
+  document.getElementById("g10mkr").style.left=(50+ep*38)+"%";
+  document.getElementById("g10mkr").style.top=(50+ep*28)+"%";
+  document.getElementById("g10tgt").style.left="50%";
+  document.getElementById("g10tgt").style.top="50%";
+  var op=document.getElementById("g10opts");op.innerHTML="";
+  q.opts.forEach(function(o,i){var b=document.createElement("div");b.className="opt-btn";b.textContent=o;b.onclick=function(){g10Ans(i);};op.appendChild(b);});
+}
+function g10Ans(idx){
+  var q=G10Q[g10.round];
+  document.querySelectorAll("#g10opts .opt-btn").forEach(function(b){b.onclick=null;});
+  var btns=document.querySelectorAll("#g10opts .opt-btn");
+  btns[q.ans].classList.add("correct");
+  var fb=document.getElementById("g10fb");
+  if(idx===q.ans){
+    btns[idx].classList.add("correct");
+    fb.textContent="🛰 Откалиброван! +3⚙ — "+q.exp;
+    fb.style.color="var(--g)";
+    document.getElementById("g10mkr").style.left="50%";
+    document.getElementById("g10mkr").style.top="50%";
+    g10.gears+=3;g10.score++;
+  } else {
+    btns[idx].classList.add("wrong");
+    fb.textContent="✗ "+q.exp;
+    fb.style.color="var(--r)";
+  }
+  document.getElementById("g10S").textContent=g10.score;
+  document.getElementById("g10G").textContent="⚙"+g10.gears;
+  g10.round++;reg(setTimeout(g10Next,2200));
+}
+
+// INIT
+buildMenu();showS('sMenu');
+
+/* ══ АУДИО — Классическая мелодия (Пахельбель Канон) ══ */
+let AC,MG,SG;let mv=.4,sv=.7;
+let bgMelody=null,bgBass=null;
+function initA(){
+  if(AC)return;
+  AC=new(window.AudioContext||window.webkitAudioContext)();
+  MG=AC.createGain();MG.gain.value=mv*.25;MG.connect(AC.destination);
+  SG=AC.createGain();SG.gain.value=sv;SG.connect(AC.destination);
+  const melody=[
+    [587.33,1200],[659.25,1200],[739.99,1200],[783.99,1200],
+    [880,1200],[739.99,1200],[783.99,1200],[659.25,1200],
+    [587.33,1200],[659.25,1200],[739.99,1200],[880,1200],
+    [987.77,1200],[880,1200],[783.99,1200],[739.99,1200],
+    [587.33,800],[523.25,400],[587.33,1200],[659.25,1200],
+    [739.99,1200],[659.25,1200],[587.33,1200],[523.25,1200],
+    [493.88,1200],[523.25,1200],[587.33,1200],[659.25,1200],
+    [587.33,1200],[523.25,1200],[493.88,1200],[440,1200]
+  ];
+  const bass=[
+    [146.83,2400],[110,2400],[123.47,2400],[92.5,2400],
+    [98,2400],[146.83,2400],[98,2400],[110,2400],
+    [146.83,2400],[110,2400],[123.47,2400],[92.5,2400],
+    [98,2400],[146.83,2400],[98,2400],[110,2400]
+  ];
+  let mi=0,bi=0;
+  function playNote(freq,dur,type,vol,dest){
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(dest);o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(0,AC.currentTime);
+    g.gain.linearRampToValueAtTime(vol,AC.currentTime+0.08);
+    g.gain.linearRampToValueAtTime(vol*.7,AC.currentTime+dur*.5);
+    g.gain.linearRampToValueAtTime(0,AC.currentTime+dur/1000);
+    o.start(AC.currentTime);o.stop(AC.currentTime+dur/1000+.1);
+  }
+  bgMelody=setInterval(()=>{if(!AC||AC.state==='suspended')return;
+    const n=melody[mi++%melody.length];playNote(n[0],n[1],'sine',.3,MG);},1200);
+  bgBass=setInterval(()=>{if(!AC||AC.state==='suspended')return;
+    const b=bass[bi++%bass.length];playNote(b[0],b[1],'sine',.2,MG);},2400);
+}
+function sfx(t){
+  if(!AC)return;
+  if(t==='ok'){const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(SG);
+    o.type='sine';o.frequency.setValueAtTime(523,AC.currentTime);
+    o.frequency.linearRampToValueAtTime(784,AC.currentTime+0.1);
+    o.frequency.linearRampToValueAtTime(1047,AC.currentTime+0.2);
+    g.gain.setValueAtTime(.3,AC.currentTime);
+    g.gain.linearRampToValueAtTime(0,AC.currentTime+0.4);
+    o.start(AC.currentTime);o.stop(AC.currentTime+0.4);}
+  else if(t==='no'){const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(SG);
+    o.type='sawtooth';o.frequency.setValueAtTime(200,AC.currentTime);
+    o.frequency.linearRampToValueAtTime(80,AC.currentTime+0.3);
+    g.gain.setValueAtTime(.25,AC.currentTime);
+    g.gain.linearRampToValueAtTime(0,AC.currentTime+0.3);
+    o.start(AC.currentTime);o.stop(AC.currentTime+0.3);}
+  else if(t==='up'){const notes=[523,659,784,1047];notes.forEach((f,i)=>{
+    const oo=AC.createOscillator(),gg=AC.createGain();oo.connect(gg);gg.connect(SG);
+    oo.frequency.value=f;gg.gain.setValueAtTime(.25,AC.currentTime+i*0.12);
+    gg.gain.linearRampToValueAtTime(0,AC.currentTime+i*0.12+0.25);
+    oo.start(AC.currentTime+i*0.12);oo.stop(AC.currentTime+i*0.12+0.25);});}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&AC)AC.suspend();else if(!document.hidden&&AC)AC.resume();});
+window.addEventListener('pagehide',()=>{if(AC)AC.suspend();});
+window.addEventListener('blur',()=>{if(AC)AC.suspend();});
+window.addEventListener('focus',()=>{if(AC&&AC.state==='suspended')AC.resume();});
+
+
+// SUPABASE
+const SUPABASE_URL='https://usulgiwtqdxmgonqhpck.supabase.co';
+const SUPABASE_KEY='sb_publishable_8aX2OBxUMsOKWTiGum8dcA_z8-peLRM';
+function isAuthorized(){return localStorage.getItem('game_email')!==null;}
+function getEmail(){return localStorage.getItem('game_email')||'';}
+function getUser(){try{return JSON.parse(localStorage.getItem('game_user')||'null');}catch(e){return null;}}
+async function doAuth(){
+  var n=document.getElementById('authName').value.trim(),em=document.getElementById('authEmail').value.trim();
+  if(!em){alert('Введите email');return;}if(!n)n=em.split('@')[0];
+  try{var r=await fetch(SUPABASE_URL+'/rest/v1/rpc/auth_user',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_email:em,p_name:n})}).then(r=>r.json());
+  if(r.ok){localStorage.setItem('game_email',em);localStorage.setItem('game_user',JSON.stringify(r.user));if(window.accProfileUpd)accProfileUpd();mgQueueGearSync();backToMenu();}else alert('Ошибка');}catch(e){alert('Сеть');}
+}
+function skipAuth(){localStorage.setItem('game_email','guest');backToMenu();}
+async function loadStats(){if(!isAuthorized()||getEmail()==='guest')return;}
+async function syncProgress(g,s,w){if(!isAuthorized()||getEmail()==='guest')return;try{await fetch(SUPABASE_URL+'/rest/v1/rpc/save_progress',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_email:getEmail(),p_minigame:g,p_score:s||0,p_gears:0,p_completed:false})});}catch(e){}}
+async function addTournamentPoints(pts){
+  if(!pts||!isAuthorized()||getEmail()==='guest')return;
+  try{
+    var HG={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+    var tr=await fetch(SUPABASE_URL+'/rest/v1/tournament?user_email=eq.'+encodeURIComponent(getEmail())+'&select=score,gears',{headers:HG}).then(function(r){return r.json();});
+    var sc=(tr&&tr.length&&tr[0].score)||0;
+    var gg=(tr&&tr.length&&tr[0].gears)||0;
+    await fetch(SUPABASE_URL+'/rest/v1/rpc/update_tournament_score',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_mail:getEmail(),p_score:sc+pts,p_gears:gg})});
+  }catch(e){}
+}
+async function showTournament(){showS('sTournament');var l=document.getElementById('tList');l.innerHTML='Загрузка...';try{var r=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_tournament',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_limit:20})}).then(r=>r.json());if(r.ok&&r.leaderboard&&r.leaderboard.length>0){l.innerHTML=r.leaderboard.map(function(p,i){return '<div style="display:flex;gap:10px;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:8px;"><div>'+(i+1)+'</div><div style="flex:1;">'+p.display_name+'<br><small>'+p.gears+' / '+p.wins+'</small></div><div style="color:#ffd700;">'+p.score+'</div></div>';}).join('');}else l.innerHTML='Пока нет игроков';}catch(e){l.innerHTML='Ошибка';}}
+function getCoins(){return parseInt(localStorage.getItem('cag_coins')||'0');}
+function getItems(){try{return JSON.parse(localStorage.getItem('cag_items')||'{"hint":0,"ans":0,"shield":0}');}catch(e){return {hint:0,ans:0,shield:0};}}
+var SUB_LINKS=[
+  {id:'vt',name:'TikTok @vestaa33',url:'https://www.tiktok.com/@vestaa33'},
+  {id:'vg',name:'Telegram @Vestikst',url:'https://t.me/Vestikst'},
+  {id:'lt',name:'TikTok @lizabet7934',url:'https://www.tiktok.com/@lizabet7934'},
+  {id:'lg',name:'Telegram @lyrikst',url:'https://t.me/lyrikst'}
+];
+function getSubs(){try{return JSON.parse(localStorage.getItem('cag_subs')||'{"vt":0,"vg":0,"lt":0,"lg":0}');}catch(e){return {vt:0,vg:0,lt:0,lg:0};}}
+function renderSubs(){
+  var subs=getSubs();
+  return SUB_LINKS.map(function(sl){
+    var done=subs[sl.id];
+    return '<div style="display:flex;gap:10px;align-items:center;background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:10px;margin-bottom:8px;"><div style="flex:1;">'+sl.name+'<div style="font-size:.55rem;color:#556;">'+(done?'✅ бонус получен':'подпишись и получи 100 монет')+'</div></div>'+(done?'<div style="color:#97ce4c;">✅</div>':'<button onclick="claimSub(\''+sl.id+'\')" style="background:#97ce4c;color:#000;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;">+100🪙</button>')+'</div>';
+  }).join('');
+}
+function claimSub(id){
+  var sl=null;
+  for(var i=0;i<SUB_LINKS.length;i++)if(SUB_LINKS[i].id===id)sl=SUB_LINKS[i];
+  if(!sl)return;
+  var subs=getSubs();
+  if(subs[id]){alert('Бонус за эту подписку уже получен!');return;}
+  var w=window.open(sl.url,'_blank');
+  if(!w)window.location.href=sl.url;
+  if(confirm('Ты подписался на '+sl.name+'? Забрать 100 монет?')){
+    subs[id]=1;
+    localStorage.setItem('cag_subs',JSON.stringify(subs));
+    localStorage.setItem('cag_coins',getCoins()+100);
+    showShop();alert('+100 монет! Спасибо за подписку!');
+  }
+}
+function showShop(){showS('sShop');var it=getItems();document.getElementById('shopCoins').textContent=getCoins()+' монет';var items=[{id:'hint15',name:'💡 Подсказка',cost:10,own:it.hint},{id:'hint30',name:'💡 Подсказка ×2',cost:18,own:it.hint},{id:'showans',name:'🎯 Показать ответ',cost:20,own:it.ans},{id:'shield',name:'🛡 Щит',cost:30,own:it.shield}];document.getElementById('shopItems').innerHTML=items.map(function(x){return '<div style="display:flex;gap:10px;align-items:center;background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:10px;margin-bottom:8px;"><div style="flex:1;">'+x.name+'<div style="font-size:.55rem;color:#556;">куплено: '+x.own+'</div></div><button onclick="buyItem(\''+x.id+'\','+x.cost+')" style="background:#00f5ff;color:#000;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;">'+x.cost+'🪙</button></div>';}).join('')+'<div style="margin:14px 0 6px;text-align:center;color:#97ce4c;font-size:.8rem;">БОНУСЫ ЗА ПОДПИСКУ (+100🪙)</div>'+renderSubs();}
+function claimDaily(){
+  var today=new Date().toISOString().slice(0,10);
+  if((localStorage.getItem('cag_daily')||'')===today){alert('Ежедневний бонус уже получен!');return;}
+  localStorage.setItem('cag_daily',today);
+  localStorage.setItem('cag_coins',getCoins()+5);showShop();alert('+5 монет!');
+}
+function watchAd(){
+  var now=Date.now(),last=parseInt(localStorage.getItem('cag_ad')||'0');
+  if(now-last<30000){alert('Подождите 30 секунд!');return;}
+  localStorage.setItem('cag_ad',now);
+  localStorage.setItem('cag_coins',getCoins()+3);showShop();alert('+3 монеты!');
+}
+function buyItem(id,cost){var c=getCoins();if(c<cost){alert('Недостаточно монет!');return;}localStorage.setItem('cag_coins',c-cost);var it=getItems();if(id==='hint15')it.hint+=1;else if(id==='hint30')it.hint+=2;else if(id==='showans')it.ans+=1;else if(id==='shield')it.shield+=1;localStorage.setItem('cag_items',JSON.stringify(it));showShop();}
+async function fetchPlayersCount(){try{var r=await fetch(SUPABASE_URL+'/rest/v1/users?select=id',{method:'HEAD',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'count=exact'}});var cr=r.headers.get('content-range');if(cr){var n=parseInt(cr.split('/')[1]);if(!isNaN(n))return n;}}catch(e){}return null;}
+function lbCountHtml(n){return n==null?'':'<div style="text-align:center;color:#ffd700;font-size:.6rem;letter-spacing:2px;margin-bottom:12px;">\u{1F3AE} ВСЕГО ИГРОКОВ: '+n+'</div>';
+}
+async function showLeaderboard(){showS('sLB');var l=document.getElementById('lbList');l.innerHTML='Загрузка...';try{var pr=fetchPlayersCount();var r=await fetch(SUPABASE_URL+'/rest/v1/leaderboard?order=score.desc&limit=20',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(r=>r.json());if(r&&r.length>0){var rows=r.map(function(p,i){return '<div style="display:flex;gap:10px;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:8px;"><div>'+(i+1)+'</div><div style="flex:1;">'+(p.display_name||p.full_name||'Игрок')+'<br><small>'+(p.total_gears||0)+' / '+(p.total_wins||0)+'</small></div><div style="color:#ffd700;">'+(p.score||0)+'</div></div>';}).join('');var tc=await pr;l.innerHTML=lbCountHtml(tc)+rows;}else{var tc2=await pr;l.innerHTML=lbCountHtml(tc2)+'Пока нет игроков';}}catch(e){l.innerHTML='Ошибка';}}
+
+// STARTUP
+document.addEventListener('DOMContentLoaded',function(){
+  try{if(typeof buildMenu==='function')buildMenu();}catch(e){console.error(e);}
+  if(isAuthorized()){
+    showS('sMenu');
+    if(typeof loadStats==='function')loadStats();
+  }else{
+    showS('sAuth');
+  }
+});
+
+</script>
+<button id="mg-hint-btn" onclick="mgUseHint()" title="Подсказка" style="display:none;position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(13,26,46,.92);border:1px solid rgba(255,215,0,.6);border-radius:50%;width:38px;height:38px;font-size:1rem;cursor:pointer;">💡<span id="mg-hint-cnt" style="position:absolute;right:-3px;top:-3px;background:#ffd700;color:#000;border-radius:8px;padding:0 4px;font-size:.5rem;font-weight:bold;"></span></button>
+<script>
+var mgActiveGame=0;
+function personalOn(){try{if(new URLSearchParams(location.search).get('personal')==='1'){localStorage.setItem('cag_personal','1');}}catch(e){}try{return localStorage.getItem('cag_personal')==='1';}catch(e){return false;}}
+(function(){var n=0,st=0;document.addEventListener('click',function(e){var el=e.target;if(!(el&&el.classList&&el.classList.contains('pg-title')))return;if(!el.textContent||el.textContent.indexOf('МИНИ-ИГРЫ')<0)return;var now=Date.now();if(now-st>2500)n=0;st=now;n++;if(n>=7){n=0;var v;try{v=localStorage.getItem('cag_personal')==='1'?'0':'1';localStorage.setItem('cag_personal',v);}catch(err){return;}toast(v==='1'?'\u{1F4A1} РЕЖИМ ПОДСКАЗОК ВКЛЮЧ\u00C1\u0301Н':'Режим подсказок выключен');mgHintRefresh();}});})();
+function mgHintRefresh(){
+  var b=document.getElementById('mg-hint-btn');if(!b)return;
+  var pers=personalOn();
+  b.style.display=(pers||mgActiveGame===8||mgActiveGame===9||mgActiveGame===10)?'':'none';
+  var c=document.getElementById('mg-hint-cnt');if(c)c.textContent=pers?'\u221E':(getItems().hint||0);
+}
+function mgUseHint(){
+  var pers=personalOn();
+  var it=getItems();
+  if(!pers&&(it.hint||0)<=0){alert('Нет подсказок! Купи в магазине (10 монет)');return;}
+  var g=mgActiveGame;
+  try{
+    if(g===1){
+      var t=g1.tgt;if(!t){alert('Нет активного раунда');return;}
+      g1.mnD=(t.m/60)*360;g1.hrD=((t.h%12)/12)*360+(t.m/60)*30+(t.h>=12?360:0);
+      document.getElementById('g1mn').setAttribute('transform','rotate('+g1.mnD+' 115 115)');
+      document.getElementById('g1hr').setAttribute('transform','rotate('+g1.hrD+' 115 115)');
+      var tm=g1Time();document.getElementById('g1dt').textContent=fmt(tm.h,tm.m);
+      toast('Прибытие в '+fmt(t.h,t.m)+' — жми ПОДТВЕРДИТЬ');
+    } else if(g===2){
+      if(g2.laps>g2.target){toast('Круг уже проехали — жми СТОП сейчас');}
+      else if(g2.laps===g2.target){g2.autoStop=false;g2Tap();}
+      else{g2.autoStop=true;toast('Авто-стоп: остановлю на '+g2.target+' круге');}
+    }
+    else if(g===3){var a=g3.cur?g3.cur.a:0;document.getElementById('g3sl').value=a;g3Slide();toast('Правильный угол: '+a+'\u00B0');}
+    else if(g===4){var d=document.getElementById('g4opts').children[g4.ci];if(d){d.style.borderColor='#ffd700';d.style.boxShadow='0 0 12px rgba(255,215,0,.7)';}toast('Зеркальное время — золотая рамка');}
+    else if(g===5){g5.lines=G5SOL[g5.lv].slice();g5Render();toast('Линии разлома проведены — жми ПОДТВЕРДИТЬ');}
+    else if(g===6){g6.autoStop=true;toast('Авто-стоп на совпадении стрелок');}
+    else if(g===7){var paired={};g7.pairs.forEach(function(pr){paired[pr[0]]=1;paired[pr[1]]=1;});for(var nn=1;nn<=12;nn++){if(!paired[nn]){g7Tap(nn);g7Tap(13-nn);break;}}}
+    else if(g===8||g===9||g===10){
+      var wrap=null,ans=null;
+      if(g===8){wrap='#g8opts';ans=(typeof g8!=='undefined'&&g8&&g8.cur)?g8.cur.ans:null;}
+      else if(g===9){wrap='#g9opts';ans=(typeof G9Q!=='undefined'&&typeof g9!=='undefined'&&g9.round>=0)?G9Q[g9.round].ans:null;}
+      else{wrap='#g10opts';ans=(typeof G10Q!=='undefined'&&typeof g10!=='undefined'&&g10.round>=0)?G10Q[g10.round].ans:null;}
+      if(!wrap||ans==null){alert('Нет активного вопроса');return;}
+      var b=document.querySelectorAll(wrap+' .opt-btn')[ans];
+      if(b){b.style.borderColor='var(--g)';b.style.background='rgba(0,255,136,.08)';}
+    }
+  }catch(err){alert('Нет активного раунда');return;}
+  if(!pers){it.hint--;localStorage.setItem('cag_items',JSON.stringify(it));}
+  g5HintUpd();
+  mgHintRefresh();
+}
+</script>
+<script>setInterval(function(){try{localStorage.setItem("cag_playtime",(parseInt(localStorage.getItem("cag_playtime")||"0")+10));}catch(e){}},10000);</script>
+<script src="acc_profile.js"></script>
+</body>
+</html>

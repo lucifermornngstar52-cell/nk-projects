@@ -1,0 +1,2785 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Numbra</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Numbra">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+  :root{--g:#97ce4c;--dg:#4a7027;--bg:#070b23;--panel:rgba(9,14,44,0.93);--border:rgba(151,206,76,0.25);}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;height:100%;background:var(--bg);color:var(--g);font-family:'Share Tech Mono',monospace;overflow:hidden;}
+  #mc{position:fixed;inset:0;z-index:0;opacity:.13;pointer-events:none;}
+  body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.06) 2px,rgba(0,0,0,.06) 4px);}
+
+  .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:16px;overflow-y:auto;}
+  .screen.hidden{display:none!important;}
+
+  /* ══ ИНТРО ══ */
+  #intro-screen{gap:0;justify-content:center;padding:24px 20px;}
+  .intro-frame{background:rgba(0,12,0,.97);border:1px solid var(--g);border-radius:10px;
+    padding:22px 18px;max-width:380px;width:100%;box-shadow:0 0 30px rgba(151,206,76,.15);}
+  .intro-badge{font-size:.58rem;color:var(--dg);letter-spacing:3px;text-align:center;margin-bottom:12px;}
+  .intro-title{font-family:'Orbitron',monospace;font-size:1.05rem;font-weight:900;color:var(--g);
+    text-shadow:0 0 12px var(--g);text-align:center;letter-spacing:2px;margin-bottom:14px;line-height:1.4;}
+  .intro-text{font-size:.76rem;color:rgba(151,206,76,.8);line-height:1.85;
+    border-left:2px solid var(--dg);padding-left:12px;margin-bottom:18px;}
+  .intro-text span{color:var(--g);font-weight:bold;}
+  .intro-cursor{display:inline-block;width:8px;height:13px;background:var(--g);
+    animation:blink .7s infinite;vertical-align:middle;margin-left:2px;}
+  @keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:0;}}
+  .intro-btn{font-family:'Orbitron',monospace;font-size:.83rem;background:rgba(151,206,76,.1);
+    border:1px solid var(--g);color:var(--g);padding:12px 0;cursor:pointer;
+    letter-spacing:2px;width:100%;text-align:center;border-radius:6px;
+    text-shadow:0 0 8px var(--g);transition:all .2s;}
+  .intro-btn:active{background:rgba(151,206,76,.25);}
+
+  /* ══ ГЛАВНОЕ МЕНЮ ══ */
+  #main-menu{gap:12px;}
+  .mtitle{font-family:'Orbitron',monospace;font-size:clamp(1.5rem,6vw,2.2rem);font-weight:900;
+    color:var(--g);text-shadow:0 0 20px var(--g),0 0 40px var(--g);text-align:center;
+    letter-spacing:5px;animation:flicker 5s infinite;margin-bottom:4px;}
+  .msub{font-size:.62rem;color:var(--dg);letter-spacing:3px;text-align:center;margin-bottom:6px;}
+  .menu-coins{font-family:'Orbitron',monospace;font-size:.93rem;color:var(--g);
+    text-shadow:0 0 8px var(--g);background:var(--panel);border:1px solid var(--border);
+    border-radius:8px;padding:5px 18px;letter-spacing:2px;}
+
+  .btn{font-family:'Share Tech Mono',monospace;font-size:.88rem;background:transparent;
+    border:1px solid var(--g);color:var(--g);padding:11px 0;cursor:pointer;
+    letter-spacing:2px;text-transform:uppercase;width:100%;max-width:300px;
+    text-align:center;transition:all .2s;border-radius:4px;}
+  .btn:active{background:rgba(151,206,76,.15);}
+  .btn.dis{opacity:.35;pointer-events:none;border-color:var(--dg);color:var(--dg);}
+  .btn-gold{border-color:#ffd700;color:#ffd700;text-shadow:0 0 8px #ffd700;}
+  .btn-gold:active{background:rgba(255,215,0,.12);}
+
+  /* ══ МЕНЮ ИГРЫ ══ */
+  #game-menu{gap:11px;}
+  .gmenu-title{font-family:'Orbitron',monospace;font-size:1rem;font-weight:900;
+    color:var(--g);text-shadow:0 0 12px var(--g);text-align:center;letter-spacing:3px;margin-bottom:4px;}
+  .gmenu-sub{font-size:.58rem;color:var(--dg);letter-spacing:2px;text-align:center;margin-bottom:4px;}
+  .other-label{font-size:.56rem;color:var(--dg);letter-spacing:2px;text-align:center;margin-top:4px;}
+
+  /* ══ ИГРОВОЙ ЭКРАН ══ */
+  /* Весь экран делим на фиксированные зоны через flex */
+  #game-screen{
+    display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-start;
+    padding:4px 6px 4px;
+    overflow-y:auto; /* Можно скроллить если не помещается */
+    gap:0;
+  }
+
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:100%;
+    margin-top:34px;flex-shrink:0;}
+  .hbox{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:3px 2px;text-align:center;}
+  .hbox .lb{font-size:.42rem;color:var(--dg);letter-spacing:.5px;}
+  .hbox .vl{font-size:.72rem;color:var(--g);text-shadow:0 0 5px var(--g);}
+
+  .qbox{background:var(--panel);border:1px solid var(--border);border-radius:6px;
+    padding:5px 10px;width:100%;text-align:center;margin-top:3px;flex-shrink:0;}
+  .qlb{font-size:.44rem;color:var(--dg);letter-spacing:1px;margin-bottom:1px;}
+  .qtx{font-size:.7rem;color:var(--g);line-height:1.35;white-space:pre-line;}
+  .q-hint{font-size:.58rem;color:rgba(255,200,0,.85);margin-top:2px;}
+
+  /* Часы — адаптивный размер */
+  .clock-wrap{flex-shrink:0;margin:2px 0;}
+  .clock-wrap svg{filter:drop-shadow(0 0 8px rgba(151,206,76,.4));}
+
+  /* Варианты */
+  .choices-grid{display:grid;gap:5px;width:100%;flex-shrink:0;}
+  .choices-grid.g4{grid-template-columns:1fr 1fr;margin-top:4px;}
+  .choices-grid.g8{grid-template-columns:1fr 1fr;margin-top:3px;}
+  .choice-btn{background:rgba(9,14,44,.9);border:1px solid var(--border);border-radius:5px;min-height:38px;
+    color:var(--g);font-family:'Orbitron',monospace;
+    cursor:pointer;text-align:center;letter-spacing:1px;transition:all .12s;
+    padding:10px 4px;font-size:.86rem;}
+  .choices-grid.g8 .choice-btn{padding:7px 4px;font-size:.76rem;}
+  .choice-btn:active{transform:scale(.96);}
+  .choice-btn.selected{border-color:#0ff;background:rgba(0,255,255,.12);color:#0ff;box-shadow:0 0 8px rgba(0,255,255,.4);}
+  .choice-btn.correct{border-color:#97ce4c!important;background:rgba(151,206,76,.22)!important;box-shadow:0 0 12px rgba(151,206,76,.6)!important;color:#fff!important;}
+  .choice-btn.wrong{border-color:#ff3131!important;background:rgba(255,49,49,.15)!important;box-shadow:0 0 10px rgba(255,49,49,.4)!important;color:#ff3131!important;}
+  .choice-btn.missed{border-color:rgba(255,200,0,.7)!important;background:rgba(255,200,0,.08)!important;color:rgba(255,200,0,.9)!important;}
+  .choice-btn.hint-hl{border-color:#ffd700!important;background:rgba(255,215,0,.18)!important;color:#ffd700!important;animation:glow .5s ease 3;}
+  @keyframes glow{0%,100%{box-shadow:0 0 6px rgba(255,215,0,.3);}50%{box-shadow:0 0 18px rgba(255,215,0,.8);}}
+
+  /* Кнопка подтверждения — СРАЗУ под вариантами, всегда видна */
+  #confirm-btn{
+    width:100%;margin-top:5px;flex-shrink:0;
+    font-family:'Orbitron',monospace;font-size:.8rem;
+    background:rgba(151,206,76,.12);border:2px solid var(--g);border-radius:6px;
+    color:var(--g);padding:10px 0;cursor:pointer;letter-spacing:2px;
+    text-shadow:0 0 6px var(--g);transition:all .2s;
+    display:none;
+  }
+  #confirm-btn.visible{display:block;}
+  #confirm-btn:active{background:rgba(151,206,76,.28);}
+
+  .fb{font-family:'Orbitron',monospace;font-size:.7rem;text-align:center;
+    min-height:14px;margin-top:2px;letter-spacing:1px;flex-shrink:0;}
+  .fb.ok{color:#97ce4c;text-shadow:0 0 8px #97ce4c;}
+  .fb.bad{color:#ff3131;text-shadow:0 0 8px #ff3131;}
+  .fb.hint{color:#ffd700;text-shadow:0 0 8px #ffd700;}
+
+  /* Классики — компактные, горизонтально */
+  .hops-wrap{width:100%;display:flex;align-items:center;gap:6px;margin-top:3px;flex-shrink:0;}
+  .hops-label{font-size:.44rem;color:var(--dg);letter-spacing:1px;white-space:nowrap;}
+  .hops-row-inline{display:flex;gap:3px;flex-wrap:nowrap;}
+  .hop{width:26px;height:26px;border:2px solid var(--border);border-radius:3px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron',monospace;font-size:.55rem;color:var(--dg);
+    background:rgba(0,10,0,.6);transition:all .3s;}
+  .hop.done{border-color:var(--g);background:rgba(151,206,76,.12);color:var(--g);box-shadow:0 0 5px rgba(151,206,76,.3);}
+  .hop.act{border-color:#0ff;background:rgba(0,255,255,.13);color:#0ff;box-shadow:0 0 8px rgba(0,255,255,.4);animation:pulse .9s infinite;}
+
+  .bot-row{display:flex;gap:5px;width:100%;margin-top:3px;flex-shrink:0;}
+  .hbtn{flex:1;background:transparent;border:1px solid rgba(255,200,0,.5);border-radius:5px;
+    color:rgba(255,200,0,.9);font-family:'Share Tech Mono',monospace;
+    font-size:.62rem;padding:7px 4px;cursor:pointer;}
+  .hbtn:active{background:rgba(255,200,0,.1);}
+  .hbtn:disabled{opacity:.4;pointer-events:none;}
+  #hint-btn,#ans-btn{font-size:.55rem!important;padding:4px 8px!important;flex:none;}
+  .mbtn{flex:.5;background:transparent;border:1px solid var(--border);border-radius:5px;
+    color:var(--dg);font-family:'Share Tech Mono',monospace;font-size:.62rem;padding:7px 4px;cursor:pointer;}
+  .mbtn:active{background:rgba(151,206,76,.07);}
+
+  /* ══ РЕЗУЛЬТАТЫ / ГЕЙМОВЕР / ПОБЕДА ══ */
+  #result-screen,#gameover-screen,#win-screen{gap:13px;}
+  .rtitle{font-family:'Orbitron',monospace;font-size:clamp(1rem,4.5vw,1.7rem);
+    font-weight:900;text-align:center;letter-spacing:2px;text-shadow:0 0 16px var(--g);}
+  .rinfo{font-size:.78rem;color:var(--dg);text-align:center;line-height:1.9;}
+  .win-frame{background:rgba(0,12,0,.97);border:1px solid #ffd700;border-radius:10px;
+    padding:20px 16px;max-width:380px;width:100%;box-shadow:0 0 30px rgba(255,215,0,.2);}
+  .win-badge{font-size:.56rem;color:rgba(255,215,0,.6);letter-spacing:3px;text-align:center;margin-bottom:10px;}
+  .win-title{font-family:'Orbitron',monospace;font-size:.95rem;font-weight:900;color:#ffd700;
+    text-shadow:0 0 16px #ffd700;text-align:center;letter-spacing:2px;margin-bottom:12px;
+    line-height:1.4;animation:flicker 2s infinite;}
+  .win-text{font-size:.73rem;color:rgba(151,206,76,.85);line-height:1.9;
+    border-left:2px solid rgba(255,215,0,.4);padding-left:10px;margin-bottom:14px;}
+  .win-text .yr{color:#ffd700;font-family:'Orbitron',monospace;font-size:.88rem;text-shadow:0 0 10px #ffd700;}
+  .win-stats{font-size:.7rem;color:var(--dg);text-align:center;margin-bottom:14px;line-height:1.7;}
+  .win-stats b{color:var(--g);}
+
+  /* ══ ПОПАПЫ ══ */
+  .popup-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.78);
+    display:flex;align-items:center;justify-content:center;padding:20px;}
+  .popup-overlay.hidden{display:none!important;}
+  .popup{background:rgba(0,15,0,.97);border:1px solid var(--g);border-radius:10px;
+    padding:20px 16px;width:100%;max-width:340px;max-height:80vh;
+    overflow-y:auto;display:flex;flex-direction:column;gap:11px;}
+  .popup-title{font-family:'Orbitron',monospace;font-size:.93rem;color:var(--g);
+    text-shadow:0 0 10px var(--g);text-align:center;letter-spacing:2px;}
+  .popup-close{align-self:flex-end;background:transparent;border:1px solid var(--border);
+    border-radius:5px;color:var(--dg);font-family:'Share Tech Mono',monospace;
+    font-size:.72rem;padding:5px 12px;cursor:pointer;}
+  .popup-close:active{background:rgba(151,206,76,.1);}
+  .vrow{display:flex;align-items:center;gap:10px;width:100%;}
+  .vrow label{font-size:.7rem;color:var(--dg);min-width:58px;}
+  input[type=range]{-webkit-appearance:none;flex:1;height:3px;background:var(--dg);border-radius:2px;outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;
+    background:var(--g);border-radius:50%;box-shadow:0 0 6px var(--g);cursor:pointer;}
+  .vv{font-size:.7rem;min-width:32px;text-align:right;}
+  .ach-item{display:flex;align-items:center;gap:10px;padding:8px 10px;
+    background:rgba(0,10,0,.7);border:1px solid var(--border);border-radius:6px;}
+  .ach-item.unlocked{border-color:var(--g);background:rgba(151,206,76,.08);}
+  .ach-icon{font-size:1.1rem;min-width:26px;text-align:center;}
+  .ach-info{flex:1;}
+  .ach-name{font-size:.7rem;color:var(--dg);}
+  .ach-item.unlocked .ach-name{color:var(--g);}
+  .ach-desc{font-size:.56rem;color:var(--dg);margin-top:1px;}
+  .ach-check{font-size:.93rem;min-width:20px;text-align:right;}
+  #ach-toast{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);z-index:300;
+    background:rgba(0,20,0,.96);border:1px solid var(--g);border-radius:8px;
+    padding:8px 18px;font-family:'Orbitron',monospace;font-size:.68rem;
+    color:var(--g);text-shadow:0 0 8px var(--g);text-align:center;
+    pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap;}
+  #ach-toast.show{opacity:1;}
+
+  @keyframes flicker{0%,94%,100%{opacity:1;}95%{opacity:.5;}97%{opacity:.3;}99%{opacity:1;}}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<!-- Mathopoly удалён -->
+
+<canvas id="mc"></canvas>
+<div id="ach-toast"></div>
+
+<!-- ══ ИНТРО ══ -->
+
+<!-- AUTH SCREEN -->
+<div class="screen" id="sAuth" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
+  <div style="font-size:1.5rem;font-family:Orbitron,monospace;color:#00f5ff;letter-spacing:4px;margin-bottom:8px;">NUMBRA</div>
+  <div style="font-size:.6rem;color:#556;letter-spacing:2px;margin-bottom:30px;">// CLOCK ANGLE CRACKER //</div>
+  <div style="width:100%;max-width:320px;">
+    <input id="authName" type="text" placeholder="Имя" style="width:100%;padding:14px;background:#1a1a2e;border:1px solid #333;border-radius:10px;color:#fff;font-size:.8rem;margin-bottom:10px;font-family:inherit;">
+    <input id="authEmail" type="email" placeholder="Email" style="width:100%;padding:14px;background:#1a1a2e;border:1px solid #333;border-radius:10px;color:#fff;font-size:.8rem;margin-bottom:16px;font-family:inherit;">
+    <button onclick="doAuth()" style="width:100%;background:linear-gradient(135deg,#00f5ff,#0099aa);color:#000;border:none;border-radius:10px;padding:14px;font-size:.8rem;font-weight:bold;cursor:pointer;font-family:inherit;">ВОЙТИ</button>
+    <button onclick="skipAuth()" style="width:100%;background:#1a1a2e;color:#556;border:1px solid #333;border-radius:10px;padding:14px;font-size:.7rem;cursor:pointer;margin-top:10px;font-family:inherit;">ИГРАТЬ БЕЗ ВХОДА</button>
+  </div>
+</div>
+
+<!-- TOURNAMENT SCREEN -->
+<div class="screen hidden" id="sTournament" style="overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start;align-items:stretch;padding:20px;padding-bottom:40px;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+    <button onclick="showS('main-menu')" style="background:none;border:none;color:#556;font-size:1rem;cursor:pointer;">←</button>
+    <div style="font-family:Orbitron,monospace;font-size:1rem;color:#00f5ff;">ТУРНИР</div>
+  </div>
+  <div style="max-width:420px;margin:0 auto 14px;background:linear-gradient(135deg,#1a1a2e,#0d1a2e);border:1px solid rgba(255,215,0,.55);border-radius:12px;padding:14px;text-align:center;box-shadow:0 0 18px rgba(255,215,0,.15);">
+    <div style="font-family:Orbitron,monospace;color:#ffd700;font-size:.85rem;letter-spacing:2px;">🏆 ТУРНИР: 150 ОЧКОВ</div>
+    <div style="color:#8aa;font-size:.6rem;margin:6px 0;">Набери 150 очков — приз <b style="color:#ffd700;">1000 монет</b>!</div>
+    <div id="tMyProgress" style="color:#cde;font-size:.65rem;margin-bottom:8px;">Мой счёт: —</div>
+    <button id="tClaimBtn" onclick="claimTournamentPrize()" style="display:none;background:linear-gradient(135deg,#ffd700,#ffae00);color:#000;border:none;border-radius:10px;padding:12px;width:100%;font-weight:bold;font-family:Orbitron,monospace;cursor:pointer;font-size:.75rem;">ЗАБРАТЬ 1000 🪙</button>
+  </div>
+  <div id="tList" style="max-width:420px;margin:0 auto;"></div>
+</div>
+
+<!-- SHOP SCREEN -->
+<div class="screen hidden" id="sShop" style="overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px;padding-bottom:40px;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+    <button onclick="showS('main-menu')" style="background:none;border:none;color:#556;font-size:1rem;cursor:pointer;">←</button>
+    <div style="font-family:Orbitron,monospace;font-size:1rem;color:#00f5ff;">МАГАЗИН</div>
+    <div style="margin-left:auto;font-size:.8rem;color:#ffd700;" id="shopCoins">0 монет</div>
+  </div>
+  <div id="shopItems" style="max-width:420px;margin:0 auto;"></div>
+  <div style="max-width:420px;margin:22px auto 6px;font-family:Orbitron,monospace;font-size:.8rem;color:#97ce4c;text-align:center;">БОНУСЫ ЗА ПОДПИСКУ (+100🪙)</div>
+  <div id="subItems" style="max-width:420px;margin:0 auto;"></div>
+  <div style="max-width:420px;margin:14px auto 0;">
+    <button onclick="claimDaily()" style="width:100%;background:linear-gradient(135deg,#97ce4c,#00cc66);color:#000;border:none;border-radius:10px;padding:14px;font-size:.75rem;font-weight:bold;cursor:pointer;font-family:inherit;margin-bottom:10px;">ЕЖЕДНЕВНЫЙ БОНУС (+5)</button>
+    <button id="adBtn" onclick="watchAd()" style="width:100%;max-width:420px;margin:14px auto 0;display:none;background:#1a1a2e;border:1px solid #ffd700;color:#ffd700;border-radius:10px;padding:14px;font-size:.75rem;cursor:pointer;font-family:inherit;">📺 СМОТРЕТЬ РЕКЛАМУ<br><span style="font-size:.9rem;">+50 🪙</span></button>
+  </div>
+</div>
+
+<!-- LEADERBOARD SCREEN -->
+<div class="screen hidden" id="sLB" style="overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start;align-items:stretch;padding:20px;padding-bottom:40px;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+    <button onclick="showS('main-menu')" style="background:none;border:none;color:#556;font-size:1rem;cursor:pointer;">←</button>
+    <div style="font-family:Orbitron,monospace;font-size:1rem;color:#00f5ff;">ЛИДЕРЫ</div>
+  </div>
+  <div id="lbList" style="max-width:420px;margin:0 auto;"></div>
+</div>
+
+<div class="screen hidden" id="intro-screen">
+  <div class="intro-frame">
+    <img src="numbra_splash.jpg" style="width:68%;max-width:200px;border-radius:10px;border:1px solid #00f5ff;margin:0 auto 12px;display:block;">
+      <div class="intro-badge">// АРХИВ ХРАНИТЕЛЕЙ ВРЕМЕНИ — СЕКРЕТНО //</div>
+    <div class="intro-title">🌀 МАШИНА ВРЕМЕНИ<br>ОБНАРУЖЕНА</div>
+    <div class="intro-text">
+      Ты — <span>стажёр-Хранитель</span>. Старший Хранитель ушёл в смежный поток времени и оставил тебя в Лаборатории Хронометра одного. Ну, почти одного: тут гудит машина времени с мерцающим циферблатом.<br><br>
+      Система заперта. Чтобы <span>открыть портал</span> — реши серию задач на углы между стрелками часов.<br><br>
+      Четыре уровня, четыре измерения. <span>Спокойствие и точность.</span><br><br>
+      Паника — враг точных вычислений.<span class="intro-cursor"></span>
+    </div>
+    <button class="intro-btn" onclick="closeIntroAndStart()">[ ОТКРЫТЬ ПОРТАЛ ]</button>
+  </div>
+</div>
+
+<!-- ══ ГЛАВНОЕ МЕНЮ ══ -->
+<div class="screen hidden" id="main-menu">
+  <div class="mtitle">NUMBRA</div>
+  <div class="msub">// МУЛЬТИВСЕЛЕННАЯ УГЛОВ //</div>
+    <img src="numbra_keeper.png" style="width:42%;max-width:160px;margin:10px auto;display:block;filter:drop-shadow(0 0 14px rgba(0,245,255,.55));">
+  <div class="menu-coins" id="menu-coins">💰 0 монет</div>
+  <button class="btn" onclick="showS('game-menu')">[ 🎮 ИГРАТЬ ]</button>
+  <button class="btn" onclick="openAch()">[ 🏆 ДОСТИЖЕНИЯ ]</button>
+  <button class="btn" onclick="openSound()">[ 🔊 НАСТРОЙКИ ЗВУКА ]</button>
+  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;width:100%;">
+    <button class="btn" onclick="showTournament()" style="flex:1;font-size:.7rem;padding:10px;">Турнир</button>
+    <button class="btn" onclick="showShop()" style="flex:1;font-size:.7rem;padding:10px;">Магазин</button>
+  </div>
+  <button class="btn" onclick="showLeaderboard()" style="margin-top:8px;font-size:.7rem;">Таблица лидеров</button>
+  <button class="btn" onclick="showTournament()" style="margin-top:8px;font-size:.7rem;border:1px solid #ffd700;color:#ffd700;">🏆 ТУРНИР: 150 очков = 1000 🪙</button>
+</div>
+
+<!-- ══ МЕНЮ ИГРЫ — РАЗДЕЛЕНИЕ ПО КЛАССАМ ══ -->
+<div class="screen hidden" id="game-menu" style="overflow-y:auto;padding-bottom:20px;">
+  <div class="gmenu-title">🎮 ВЫБОР ИГРЫ</div>
+  <div class="gmenu-sub">// ВЫБЕРИ ПО КЛАССУ //</div>
+
+  <div class="other-label" style="color:#97ce4c;">── 0–11 КЛАСС ──</div>
+  <button class="btn btn-gold" onclick="showS('vl-menu')" style="border-color:#ffd700;color:#ffd700;">[ 👑 ВЛАСТЕЛИНЫ ВРЕМЕНИ ]<br><span style="font-size:.5rem;opacity:.7;">ВИКТОРИНА · СЕКТОРА СЛОЖНОСТИ</span></button>
+  <button class="btn btn-gold" onclick="window.location.href='chronokeepers.html'" style="border-color:#7b2fff;color:#7b2fffb3;">[ ⏳ ХРАНИТЕЛИ ВРЕМЕНИ ]<br><span style="font-size:.5rem;opacity:.7;">МУЛЬТИПЛЕЕР · КАРТЫ ВРЕМЕНИ</span></button>
+
+  <div class="other-label" style="color:#ff00aa;margin-top:14px;">── 5–11 КЛАСС ──</div>
+  <button class="btn" style="border-color:#ff00aa;color:#ff00aa;" onclick="window.location.href='minigames.html'">[ ⚡ 10 МИНИ-ИГР ]<br><span style="font-size:.5rem;opacity:.7;">5-6 → 10-11 КЛАСС · ПО УВЕЛИЧЕНИЮ</span></button>
+  <button class="btn btn-gold" onclick="showS('intro-screen')" style="border-color:#00f5ff;color:#00f5ff;">[ ⏱ ПОВЕЛИТЕЛЬ ВРЕМЕНИ ]<br><span style="font-size:.5rem;opacity:.7;">УГЛЫ СТРЕЛОК · СЛОЖНЫЕ ЗАДАЧИ</span></button>
+
+  <div class="other-label" style="color:#ff6b35;margin-top:14px;">── 9–11 КЛАСС · ЕНТ ──</div>
+  <button class="btn" style="border-color:#ff6b35;color:#ff6b35;" onclick="entMenu()">[ ⏰ ЭКЗАМЕН ХРОНОСА ]<br><span style="font-size:.5rem;opacity:.7;">ЗАДАНИЯ ЕНТ · БЕСКОНЕЧНАЯ БАШНЯ · РОГАЛИК</span></button>
+  <button class="btn" style="border-color:#c47aff;color:#c47aff;" onclick="wofMenu()">[ 🎡 ПОЛЕ ХРОНОСА ]<br><span style="font-size:.5rem;opacity:.7;">НАСТОЯЩЕЕ ПОЛЕ ЧУДЕС · БОТЫ-СОПЕРНИКИ · ЕНТ</span></button>
+  <button class="btn" style="border-color:#5cff8f;color:#5cff8f;" onclick="mazeMenu()">[ 🗺 ЛАБИРИНТ ЕНТ ]<br><span style="font-size:.5rem;opacity:.7;">НАСТОЯЩИЙ ЛАБИРИНТ · ВЫБОР ХОДА · БОТЫ-СОПЕРНИКИ</span></button>
+
+  <button class="btn" style="border-color:var(--dg);color:var(--dg);margin-top:14px;" onclick="showS('main-menu')">[ ← НАЗАД ]</button>
+</div>
+
+<!-- ══ ПОЛЕ ХРОНОСА ══ -->
+<div class="screen hidden" id="sPole-menu">
+  <div style="font-size:2.4rem;">🎡</div>
+  <div class="gmenu-title" style="font-size:.95rem;line-height:1.3;">ПОЛЕ<br>ХРОНОСА</div>
+  <div class="gmenu-sub" style="margin-bottom:10px;">// УГАДАЙ МАТЕМАТИЧЕСКИЙ ТЕРМИН //</div>
+  <div id="wof-best" style="color:#889;font-size:.62rem;letter-spacing:1px;margin-bottom:14px;text-align:center;"></div>
+  <button class="btn btn-gold" onclick="wofStart()">[ 🎮 ИГРАТЬ ]</button>
+  <button class="btn" onclick="showS('sPole-rules')">[ 📜 ПРАВИЛА ]</button>
+  <button class="btn" style="border-color:var(--dg);color:var(--dg);margin-top:8px;" onclick="showS('game-menu')">[ ← НАЗАД ]</button>
+</div>
+
+<div class="screen hidden" id="sPole-rules">
+  <div class="gmenu-title" style="font-size:.85rem;padding:10px 0 6px;">📜 ПОЛЕ ХРОНОСА</div>
+  <div style="max-width:420px;font-size:.75rem;line-height:1.65;color:#aab;text-align:left;">
+    <p><b style="color:#00f5ff;">📖 Настоящее Поле Чудес.</b> Ты и два соперника-бота с реальными именами. Угадывайте ЕНТ-термин по определению. 3 слова за игру.</p>
+    <p><b style="color:#ffd700;">🎡 Колесо очков.</b> Угадал букву — крути дальше. Промах — ход переходит сопернику. Кто открыл последнюю букву — забирает банк слова.</p>
+    <p><b style="color:#c47aff;">✖ Сектор ×2.</b> Удваивает очки следующей буквы. <b style="color:#ffd700;">ПРИЗ</b> — бесплатная буква. <b style="color:#ff3355;">БАНКРОТ</b> — банк слова обнуляется!</p>
+    <p><b style="color:#ff3355;">💡 Подсказка.</b> Открывает одну букву за 25 монет. «Назвать слово» — только после прокрутки барабана. «Выход» завершает игру, заработок сохраняется.</p>
+    <p><b style="color:#97ce4c;">💰 Награда.</b> 10 монет за каждое выигранное слово, +25 за победу в игре. БАНКРОТ сжигает банк, ПРИЗ даёт бесплатную букву, ×2 удваивает.</p>
+  </div>
+  <button class="btn" style="margin-top:12px;border-color:var(--dg);color:var(--dg);" onclick="showS('sPole-menu')">[ ← НАЗАД ]</button>
+</div>
+
+<!-- ══ ЛАБИРИНТ ЕНТ ══ -->
+<div class="screen hidden" id="sMaze-menu">
+  <div style="font-size:2.4rem;">🗺</div>
+  <div class="gmenu-title" style="font-size:.95rem;line-height:1.3;">ЛАБИРИНТ<br>ЕНТ</div>
+  <div class="gmenu-sub" style="margin-bottom:10px;">// ПОБЕГ ИЗ ЛАБИРИНТА · ГОНКА С БОТАМИ //</div>
+  <div id="mz-best" style="color:#889;font-size:.62rem;letter-spacing:1px;margin-bottom:14px;text-align:center;"></div>
+  <button class="btn btn-gold" onclick="mazeStart()">[ 🎮 БЕЖАТЬ ]</button>
+  <button class="btn" onclick="showS('sMaze-rules')">[ 📜 ПРАВИЛА ]</button>
+  <button class="btn" style="border-color:var(--dg);color:var(--dg);margin-top:8px;" onclick="showS('game-menu')">[ ← НАЗАД ]</button>
+</div>
+
+<div class="screen hidden" id="sMaze-rules">
+  <div class="gmenu-title" style="font-size:.85rem;padding:10px 0 6px;">📜 ЛАБИРИНТ ЕНТ</div>
+  <div style="max-width:420px;font-size:.75rem;line-height:1.65;color:#aab;text-align:left;">
+    <p><b style="color:#5cff8f;">🗺 Тьма.</b> Лабиринт затемнён: видно только небольшую освещённую зону вокруг персонажей (у тебя она больше). Выход 🏁 мерцает маяком в темноте. Стены, коридоры, развилки. Каждый ход ты сам выбираешь, куда пойти: тапни подсвеченную соседнюю клетку. Боты тоже блуждают к выходу. Кто первым дошёл до 🏁 — победил.</p>
+    <p><b style="color:#97ce4c;">🟢 Путь.</b> Обычный вопрос ЕНТ. <b style="color:#ff3355;">🔴 Препятствие</b> — сложный вопрос: ошибся — пропускаешь следующий ход (❄). <b style="color:#ffd700;">⭐ Сокровище</b> — 3 варианта: верно — <b style="color:#ffd700;">бесплатный второй ход</b>.</p>
+    <p><b style="color:#ff6b35;">🔥 Испытание.</b> Введи термин по определению. Ошибся — <b style="color:#ff3355;">отброшен на клетку назад</b>. <b style="color:#c47aff;">🔄 Портал</b> — верный ответ открывает выбор: прыжок на 2 клетки к выходу себе ИЛИ отбросить соперника на 2 клетки к старту 😈.</p>
+    <p><b style="color:#97ce4c;">💰 Награда.</b> +2 монеты за каждый верный ответ, +20 за победу в забеге. Монеты за ответы зачисляются сразу.</p>
+  </div>
+  <button class="btn" style="margin-top:12px;border-color:var(--dg);color:var(--dg);" onclick="showS('sMaze-menu')">[ ← НАЗАД ]</button>
+</div>
+
+<div class="screen hidden" id="sMaze-game">
+  <div id="mz-over" class="hidden" style="position:absolute;inset:0;z-index:70;background:rgba(4,8,18,.95);flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;"></div>
+  
+  <div class="gmenu-title" style="font-size:.85rem;padding:6px 0;">🗺 ЛАБИРИНТ ЕНТ</div>
+  <div id="mz-players" style="display:flex;flex-direction:column;gap:5px;margin:8px 0;"></div>
+  <div id="mz-board" style="margin:10px 0;"></div>
+  <div id="mz-fb" style="min-height:2.6em;font-size:.72rem;color:#aab;text-align:center;padding:0 8px;"></div>
+  <button class="btn" style="border-color:#ff3355;color:#ff3355;font-size:.6rem;padding:6px 10px;" onclick="mazeExit()">[ ВЫХОД ]</button>
+  <div id="mz-q" class="hidden" style="position:absolute;inset:0;z-index:60;background:rgba(4,8,18,.95);flex-direction:column;align-items:center;justify-content:center;padding:18px;">
+    
+    <div id="mz-qlabel" style="font-size:.62rem;letter-spacing:1px;margin-bottom:8px;"></div>
+    <div id="mz-qt" style="max-width:400px;font-size:.85rem;line-height:1.5;color:#dde;text-align:center;margin-bottom:14px;"></div>
+    <div id="mz-qo" style="width:min(300px,90%);"></div>
+    <div id="mz-sol" class="hidden" style="margin-top:10px;font-size:.75rem;text-align:center;max-width:360px;"></div>
+  </div>
+  <div id="mz-term" class="hidden" style="position:absolute;inset:0;z-index:60;background:rgba(4,8,18,.95);flex-direction:column;align-items:center;justify-content:center;padding:18px;">
+    
+    <div style="font-size:.62rem;letter-spacing:1px;color:#ff6b35;margin-bottom:10px;">🔥 ИСПЫТАНИЕ — НАЗОВИ ТЕРМИН</div>
+    <div id="mz-termdef" style="max-width:360px;font-size:.85rem;color:#dde;text-align:center;margin-bottom:14px;"></div>
+    <input id="mz-terminp" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+      style="width:min(300px,86%);background:#f2f4f8;color:#0a0f20;border:2px solid #ff6b35;border-radius:10px;padding:12px;font-family:Orbitron,monospace;font-size:1rem;text-align:center;text-transform:uppercase;letter-spacing:2px;outline:none;"
+      onkeydown="if(event.key==='Enter')mzTermCheck()">
+    <div id="mz-termhint" style="font-size:.6rem;color:#889;margin-top:8px;"></div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="btn btn-gold" onclick="mzTermCheck()">[ ✓ ВВЕСТИ ]</button>
+    </div>
+  </div>
+  <div id="mz-portal" class="hidden" style="position:absolute;inset:0;z-index:60;background:rgba(4,8,18,.95);flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;">
+    
+    <div style="font-size:2rem;">🔄</div>
+    <div style="font-family:Orbitron,monospace;color:#c47aff;font-size:.95rem;margin:8px 0 16px;">ПОРТАЛ ОТКРЫТ</div>
+    <button class="btn btn-gold" style="width:min(300px,90%);margin:4px 0;" onclick="mzPortalChoice(true)">[ ⏩ ПРЫЖОК +2 СЕБЕ ]</button>
+    <button class="btn" style="width:min(300px,90%);margin:4px 0;border-color:#ff3355;color:#ff3355;" onclick="mzPortalChoice(false)">[ 😈 СОПЕРНИКА −2 НАЗАД ]</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="sPole-game" style="padding:0;overflow:hidden;">
+<style>
+#wof-hud{display:flex;justify-content:space-around;align-items:center;padding:8px 10px;background:#0a0f20;border-bottom:1px solid #1a2a4a;width:100%;flex-shrink:0;}
+#wof-body{flex:1;overflow-y:auto;padding:10px 12px 20px;width:100%;max-width:480px;margin:0 auto;}
+#wof-clue{background:#0d1a2e;border:1px solid #1a2a4a;border-radius:10px;padding:10px 12px;font-size:.78rem;color:#8fd7ff;font-style:italic;text-align:center;margin-bottom:10px;}
+#wof-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:10px;}
+.wof-slot{width:28px;height:38px;background:#f2f4f8;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:1.05rem;color:#0a0f20;box-shadow:0 2px 6px rgba(0,0,0,.4);animation:slotflip .3s ease;}
+@keyframes slotflip{from{transform:rotateX(90deg);}to{transform:rotateX(0);}}
+#wof-players{display:flex;gap:8px;justify-content:center;margin-bottom:10px;width:100%;}
+.wof-pl{flex:1;max-width:110px;background:#0d1a2e;border:1px solid #1a2a4a;border-radius:10px;padding:6px 4px;text-align:center;transition:all .2s;}
+.wof-pl.active{border-color:#ffd700;box-shadow:0 0 12px rgba(255,215,0,.35);}
+#wof-btnrow{display:flex;gap:8px;justify-content:center;margin-bottom:8px;}
+#wof-btnrow .btn{flex:1;font-size:.62rem;padding:9px 4px;}
+#mz-over,#mz-q,#mz-term,#mz-portal{display:none;}
+#mz-over:not(.hidden),#mz-q:not(.hidden),#mz-term:not(.hidden),#mz-portal:not(.hidden){display:flex;}
+.mz-row{display:flex;gap:6px;justify-content:center;margin-bottom:6px;}
+.mz-cell{width:50px;height:50px;border:1px solid var(--dg);border-radius:8px;background:rgba(255,255,255,.04);font-size:1.05rem;display:flex;align-items:center;justify-content:center;position:relative;}
+.mz-can{outline:2px solid #ffd700;outline-offset:-2px;box-shadow:0 0 10px #ffd7006e,inset 0 0 8px #ffd70033;}
+.mz-tok{position:absolute;bottom:2px;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.85);font-size:10px;line-height:13px;text-align:center;filter:drop-shadow(0 0 4px rgba(255,255,255,.5));}
+#wof-sayword{display:none;flex-direction:column;align-items:center;justify-content:center;}
+#wof-sayword:not(.hidden){display:flex;}
+#wof-wheelwrap{position:relative;width:190px;height:190px;margin:0 auto 6px;}
+.wof-ptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:5;color:#ffd700;font-size:1.3rem;text-shadow:0 0 8px #ffd700;}
+#wof-wheel{width:100%;height:100%;}
+#wof-spinbtn{display:block;margin:0 auto 8px;}
+#wof-fb{min-height:20px;text-align:center;font-size:.72rem;color:#aab;margin-bottom:8px;}
+#wof-keys{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.wof-key{background:#0a0f20;color:#dde;border:1px solid #1a2a4a;border-radius:8px;padding:9px 0;font-family:'Share Tech Mono',monospace;font-size:.85rem;cursor:pointer;transition:all .12s;}
+.wof-key:not(:disabled):active{border-color:#00f5ff;transform:scale(.93);}
+.wof-key.hit{background:#123a1a;border-color:#97ce4c;color:#97ce4c;}
+.wof-key.miss{opacity:.18;}
+#wof-worddone,#wof-over{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,8,18,.94);padding:20px;text-align:center;}
+#wof-worddone.hidden,#wof-over.hidden{display:none;}
+</style>
+  <div id="wof-hud"></div>
+  <div id="wof-body">
+    <div id="wof-players"></div>
+    <div id="wof-clue"></div>
+    <div id="wof-slots"></div>
+    <div id="wof-wheelwrap"><div id="wof-wheel"></div></div>
+    <div id="wof-btnrow">
+      <button class="btn btn-gold" id="wof-spinbtn" onclick="wofSpin()">🎡 КРУТИТЬ</button>
+      <button class="btn" id="wof-hintbtn" onclick="wofHint()">💡 ПОДСКАЗКА</button>
+      <button class="btn" id="wof-exitbtn" style="border-color:#ff3355;color:#ff3355;" onclick="wofExit()">ВЫХОД</button>
+    </div>
+    <button class="btn" id="wof-saybtn" style="width:100%;margin-bottom:8px;border-color:#97ce4c;color:#97ce4c;" onclick="wofSayWord()">📝 НАЗВАТЬ СЛОВО ЦЕЛИКОМ</button>
+    <div id="wof-fb">Крути колесо и угадывай буквы!</div>
+    <div id="wof-keys"></div>
+  </div>
+  <div id="wof-sayword" class="hidden" style="position:absolute;inset:0;z-index:60;background:rgba(4,8,18,.94);padding:20px;">
+    <div style="font-size:.8rem;color:#00f5ff;font-family:Orbitron,monospace;margin-bottom:12px;">НАЗОВИ СЛОВО ЦЕЛИКОМ</div>
+    <input id="wof-sayinp" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+      style="width:min(320px,86%);background:#f2f4f8;color:#0a0f20;border:2px solid #00f5ff;border-radius:10px;padding:12px;font-family:Orbitron,monospace;font-size:1.1rem;text-align:center;text-transform:uppercase;letter-spacing:3px;outline:none;">
+    <div style="font-size:.6rem;color:#889;margin-top:6px;">ошибёшься — ход перейдёт сопернику</div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="btn btn-gold" onclick="wofSayCheck()">[ ✓ ВВЕСТИ ]</button>
+      <button class="btn" style="border-color:var(--dg);color:var(--dg);" onclick="wofSayCancel()">[ ← ОТМЕНА ]</button>
+    </div>
+  </div>
+  <div id="wof-worddone" class="hidden"></div>
+  <div id="wof-over" class="hidden"></div>
+</div>
+
+<!-- ══ ЭКЗАМЕН ХРОНОСА (ЕНТ) ══ -->
+<div class="screen hidden" id="sEnt-menu">
+  <div style="font-size:2.4rem;">⏰</div>
+  <div class="gmenu-title" style="font-size:.95rem;line-height:1.3;">ЭКЗАМЕН<br>ХРОНОСА</div>
+  <div class="gmenu-sub" style="margin-bottom:10px;">// ЗАДАНИЯ ЕНТ · МАТЕМАТИКА · БАШНЯ //</div>
+  <div id="ent-best" style="color:#889;font-size:.62rem;letter-spacing:1px;margin-bottom:14px;text-align:center;"></div>
+  <button class="btn btn-gold" onclick="entStart()">[ 🎮 НАЧАТЬ ВОСХОЖДЕНИЕ ]</button>
+  <button class="btn" onclick="entRules()">[ 📜 ПРАВИЛА ]</button>
+  <button class="btn" style="border-color:var(--dg);color:var(--dg);margin-top:8px;" onclick="showS('game-menu')">[ ← НАЗАД ]</button>
+</div>
+
+<div class="screen hidden" id="sEnt-rules">
+  <div class="gmenu-title" style="font-size:.85rem;padding:10px 0 6px;">📜 ЭКЗАМЕН ХРОНОСА</div>
+  <div style="max-width:420px;font-size:.75rem;line-height:1.65;color:#aab;text-align:left;">
+    <p><b style="color:#00f5ff;">⏰ Стрелка Хроноса.</b> На каждый вопрос у тебя один оборот стрелки часов. С каждым этажом она быстрее. Стрелка дошла до 12:00 — ответ не принят.</p>
+    <p><b style="color:#ffd700;">⏳ Жизни-часы.</b> Ошибка или таймаут тратит один «час». У тебя 3 часа, максимум 5. Потерял все — забег окончен.</p>
+    <p><b style="color:#ff6b35;">🏗 Бесконечная башня.</b> Этажи идут без конца, вопросы ЕНТ усложняются: этажи 1–3 — база, 4–8 — средний, дальше — профильный уровень.</p>
+    <p><b style="color:#97ce4c;">🎁 Дары Хроноса.</b> Каждый 4-й этаж дарит выбор усиления: замедление стрелки, +1 час, 50/50, двойные монеты или щит.</p>
+    <p><b style="color:#00f5ff;">💰 Награда.</b> +3 монеты за верный ответ, +10 за каждую серию из 5. Монеты зачисляются в конце забега.</p>
+  </div>
+  <button class="btn" style="margin-top:12px;border-color:var(--dg);color:var(--dg);" onclick="showS('sEnt-menu')">[ ← НАЗАД ]</button>
+</div>
+
+<div class="screen hidden" id="sEnt-game" style="padding:0;overflow:hidden;">
+<style>
+#ent-hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0a0f20;border-bottom:1px solid #1a2a4a;width:100%;flex-shrink:0;}
+#ent-body{flex:1;overflow-y:auto;padding:10px 12px 20px;width:100%;max-width:480px;margin:0 auto;}
+#ent-clockwrap{display:flex;justify-content:center;margin:6px 0 2px;}
+#ent-qcard{background:#0d1a2e;border-radius:12px;padding:14px;border:2px solid #1a2a4a;transition:border-color .3s;}
+.ent-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#0a0f20;color:#dde;border:1px solid #1a2a4a;border-radius:10px;padding:11px 12px;margin-bottom:8px;font-size:.85rem;cursor:pointer;font-family:'Share Tech Mono',monospace;transition:all .15s;}
+.ent-opt:not(:disabled):active{border-color:#00f5ff;transform:scale(.98);}
+.ent-opt:disabled{cursor:default;}
+.ent-opt-l{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border:1px solid #2a3a5a;border-radius:8px;color:#00f5ff;font-size:.75rem;flex-shrink:0;}
+#ent-sol{margin-top:10px;font-size:.78rem;line-height:1.5;background:#0a0f20;border-radius:8px;padding:10px;}
+#ent-perks-row{min-height:16px;text-align:center;font-size:.7rem;color:#ffd700;margin-top:8px;letter-spacing:2px;}
+#ent-perk-modal,#ent-over{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,8,18,.94);padding:20px;text-align:center;}
+#ent-perk-modal.hidden,#ent-over.hidden{display:none;}
+.ent-perk{width:280px;max-width:88%;background:#0d1a2e;border:2px solid #2a4a1a;border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;color:#dde;font-family:'Share Tech Mono',monospace;font-size:.8rem;display:flex;flex-direction:column;gap:4px;transition:all .15s;}
+.ent-perk:active{border-color:#ffd700;transform:scale(.97);}
+#ent-over .btn{margin-top:10px;}
+</style>
+  <div id="ent-hud"></div>
+  <div id="ent-body">
+    <div id="ent-clockwrap">
+      <svg viewBox="0 0 200 200" style="width:110px;height:110px;">
+        <circle cx="100" cy="100" r="88" fill="none" stroke="#1a2a4a" stroke-width="5"/>
+        <g id="ent-ticks"></g>
+        <line id="ent-hand" x1="100" y1="112" x2="100" y2="34" stroke="#00f5ff" stroke-width="5" stroke-linecap="round" transform="rotate(0 100 100)"/>
+        <circle cx="100" cy="100" r="7" fill="#0a0f20" stroke="#00f5ff" stroke-width="3"/>
+        <text id="ent-secs" x="100" y="168" text-anchor="middle" fill="#00f5ff" font-size="30" font-family="Orbitron,monospace" font-weight="bold">60</text>
+      </svg>
+    </div>
+    <div id="ent-qcard"></div>
+    <div id="ent-perks-row"></div>
+  </div>
+  <div id="ent-perk-modal" class="hidden"></div>
+  <div id="ent-over" class="hidden"></div>
+</div>
+
+<!-- ══ ВЛАСТЕЛИНЫ ВРЕМЕНИ — МЕНЮ ══ -->
+<div class="screen hidden" id="vl-menu">
+  <div style="font-size:2.2rem;margin-bottom:4px;">⏳</div>
+  <div class="gmenu-title" style="font-size:.9rem;line-height:1.3;">ВЛАСТЕЛИНЫ<br>ВРЕМЕНИ</div>
+  <div class="gmenu-sub" style="margin-bottom:16px;">// 0–11 КЛАСС · ПУТЕШЕСТВИЕ ПО ЦИФЕРБЛАТУ //</div>
+  <button class="btn btn-gold" onclick="vlStart()">[ 🎮 ИГРАТЬ ]</button>
+  <button class="btn btn-gold" onclick="showS('vl-rules')">[ 📜 ПРАВИЛА ]</button>
+  <button class="btn" style="border-color:var(--dg);color:var(--dg);margin-top:8px;" onclick="showS('game-menu')">[ ← НАЗАД ]</button>
+</div>
+
+<!-- ══ ВЛАСТЕЛИНЫ — ИГРА ══ -->
+<div class="screen hidden" id="vl-game" style="padding:0;overflow:hidden;">
+<style>
+#vl-hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0a0f20;border-bottom:1px solid #1a2a4a;flex-shrink:0;}
+.vl-hud-cell{text-align:center;}
+.vl-hud-lbl{font-size:.62rem;color:#779;letter-spacing:1px;font-family:'Orbitron',monospace;}
+.vl-hud-val{font-size:.95rem;font-weight:700;font-family:'Orbitron',monospace;}
+#vl-board-wrap{position:relative;width:100%;padding-top:100%;flex-shrink:0;}
+#vl-board-canvas{position:absolute;top:0;left:0;width:100%;height:100%;}
+#vl-card-area{flex:1;overflow-y:auto;padding:10px 12px 8px;}
+#vl-question-card{background:#0d1a2e;border-radius:12px;padding:14px 14px 12px;border:2px solid #1a2a4a;position:relative;transition:border-color .3s;}
+#vl-q-badge{display:inline-block;font-size:.6rem;padding:3px 9px;border-radius:20px;font-weight:700;margin-bottom:8px;}
+#vl-q-text{font-size:.88rem;color:#ddeeff;line-height:1.5;margin-bottom:12px;}
+#vl-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.vl-opt{padding:10px 6px;background:rgba(255,255,255,.04);border:1px solid #1f3050;color:#aabbcc;border-radius:8px;font-size:.75rem;font-family:'Orbitron',monospace;cursor:pointer;text-align:center;transition:all .2s;line-height:1.3;}
+.vl-opt:active{transform:scale(.97);}
+/* КАРТЫ МИССИЙ */
+.vl-sector{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:18px 0 10px;padding:9px 12px;border-radius:8px;font-family:'Orbitron',monospace;font-size:.62rem;letter-spacing:1px;}
+.vl-sector.green{background:rgba(151,206,76,.1);border:1px solid rgba(151,206,76,.45);color:#97ce4c;}
+.vl-sector.yellow{background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.4);color:#ffd700;}
+.vl-sector.red{background:rgba(255,68,85,.08);border:1px solid rgba(255,68,85,.4);color:#ff4455;}
+.vl-sector.paradox{background:rgba(255,0,170,.08);border:1px solid rgba(255,0,170,.4);color:#ff00aa;}
+.vl-card{position:relative;background:rgba(255,255,255,.03);border:1px solid #1f3050;border-radius:12px;padding:14px 14px 12px;margin-bottom:10px;}
+.vl-pts{position:absolute;top:-9px;right:12px;padding:2px 9px;border-radius:10px;font-size:.55rem;font-family:'Orbitron',monospace;background:#0a0f20;}
+.vl-pts.green{border:1px solid #97ce4c;color:#97ce4c;}
+.vl-pts.yellow{border:1px solid #ffd700;color:#ffd700;}
+.vl-pts.red{border:1px solid #ff4455;color:#ff4455;}
+.vl-pts.paradox{border:1px solid #ff00aa;color:#ff00aa;}
+.vl-q{margin-top:3px;color:#cde;font-size:.7rem;line-height:1.55;}
+.vl-ans-btn{margin-top:10px;background:none;border:1px dashed #445;border-radius:8px;padding:8px 10px;width:100%;color:#8aa;font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:1px;cursor:pointer;transition:all .2s;}
+.vl-ans-btn:active{transform:scale(.97);border-color:var(--c1,#00f5ff);color:var(--c1,#00f5ff);}
+.vl-answer{display:none;margin-top:10px;padding:10px 11px;border-radius:8px;font-size:.63rem;line-height:1.5;color:#fff;}
+.vl-answer.green{background:rgba(151,206,76,.12);border:1px solid rgba(151,206,76,.45);}
+.vl-answer.yellow{background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.4);}
+.vl-answer.red{background:rgba(255,68,85,.1);border:1px solid rgba(255,68,85,.4);}
+.vl-answer.paradox{background:rgba(255,0,170,.1);border:1px solid rgba(255,0,170,.4);}
+.vl-opt.correct{background:rgba(0,255,136,.15);border-color:#97ce4c;color:#97ce4c;}
+.vl-opt.wrong{background:rgba(255,68,85,.15);border-color:#ff4455;color:#ff4455;}
+#vl-explanation{display:none;margin-top:10px;padding:10px 12px;background:rgba(0,0,0,.3);border-radius:8px;font-size:.75rem;color:#aabbcc;line-height:1.5;border-left:3px solid #ffd700;}
+#vl-dice-area{display:none;text-align:center;padding:10px 0 4px;}
+#vl-dice-num{font-size:2.5rem;display:inline-block;}
+#vl-action-btn{display:none;width:100%;padding:12px;background:rgba(255,215,0,.1);border:1px solid #ffd700;color:#ffd700;border-radius:8px;font-family:'Orbitron',monospace;font-size:.72rem;cursor:pointer;margin-top:8px;}
+/* ПАРАДОКС-карта */
+#vl-paradox-card{display:none;background:linear-gradient(135deg,#1a0a2e,#0a1a2e);border-radius:12px;padding:16px;border:2px solid #bb88ff;text-align:center;}
+#vl-paradox-text{font-size:.9rem;color:#ddeeff;margin:8px 0 14px;line-height:1.5;}
+/* Финальный экзамен */
+#vl-exam-area{display:none;padding:10px 12px;}
+#vl-exam-progress{font-size:.65rem;color:#556;text-align:center;margin-bottom:8px;font-family:'Orbitron',monospace;}
+/* Победа */
+#vl-win-screen{display:none;text-align:center;padding:30px 20px;}
+</style>
+
+  <!-- HUD -->
+  <div id="vl-hud">
+    <div class="vl-hud-cell">
+      <div class="vl-hud-lbl">ЖЕТОНЫ</div>
+      <div class="vl-hud-val" style="color:#ffd700;">⏳ <span id="vl-h-sand">0</span></div>
+    </div>
+    <div class="vl-hud-cell">
+      <div class="vl-hud-lbl">КЛЕТКА</div>
+      <div class="vl-hud-val" style="color:#97ce4c;"><span id="vl-h-pos">0</span>/49</div>
+    </div>
+    <div class="vl-hud-cell">
+      <div class="vl-hud-lbl">ДО ФИНИША</div>
+      <div class="vl-hud-val" style="color:#88aaff;"><span id="vl-h-left">50</span> кл.</div>
+    </div>
+    <button onclick="showS('vl-menu')" style="background:none;border:1px solid #223;color:#445;padding:4px 8px;border-radius:4px;font-family:'Orbitron',monospace;font-size:.55rem;cursor:pointer;">✕</button>
+  </div>
+
+  <!-- Игровое поле (canvas) -->
+  <div id="vl-board-wrap">
+    <canvas id="vl-board-canvas"></canvas>
+  </div>
+
+  <!-- Карточка вопроса / парадокса / кубик -->
+  <div id="vl-card-area">
+    <div id="vl-question-card">
+      <div id="vl-q-badge">⏳ ВОПРОС</div>
+      <div id="vl-q-text">Нажми «Начать ход» чтобы получить вопрос!</div>
+      <div id="vl-answers"></div>
+      <div id="vl-explanation"></div>
+      <div id="vl-dice-area">
+        <div style="font-size:.7rem;color:#ffd700;margin-bottom:4px;font-family:'Orbitron',monospace;">БРОСОК КУБИКА</div>
+        <div id="vl-dice-num">🎲</div>
+        <div id="vl-dice-result" style="font-size:.75rem;color:#aabbcc;margin-top:4px;"></div>
+      </div>
+    </div>
+    <div id="vl-paradox-card">
+      <div style="font-size:1.4rem;margin-bottom:4px;">⚡</div>
+      <div style="font-size:.65rem;color:#bb88ff;letter-spacing:2px;font-family:'Orbitron',monospace;">ВРЕМЕННОЙ ПАРАДОКС</div>
+      <div id="vl-paradox-text"></div>
+    </div>
+    <!-- Финальный экзамен -->
+    <div id="vl-exam-area">
+      <div id="vl-exam-progress">ФИНАЛЬНЫЙ ЭКЗАМЕН · ВОПРОС <span id="vl-exam-q">1</span>/5</div>
+      <div id="vl-exam-card" style="background:#0d1a2e;border-radius:12px;padding:14px;border:2px solid #ffd700;">
+        <div id="vl-exam-text" style="font-size:.88rem;color:#ddeeff;line-height:1.5;margin-bottom:12px;"></div>
+        <div id="vl-exam-answers" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+      </div>
+    </div>
+    <!-- Победный экран -->
+    <div id="vl-win-screen">
+      <div style="font-size:3rem;margin-bottom:8px;">🏆</div>
+      <div style="font-size:1rem;color:#ffd700;font-family:'Orbitron',monospace;letter-spacing:2px;">ПОБЕДИТЕЛЬ</div>
+      <div style="font-size:.75rem;color:#bb88ff;margin:4px 0 16px;font-family:'Orbitron',monospace;">⏳ ВЛАСТЕЛИН ВРЕМЕНИ</div>
+      <div id="vl-win-sand" style="font-size:.9rem;color:#aabbcc;margin-bottom:20px;"></div>
+      <button onclick="vlStart()" style="padding:12px 24px;background:rgba(255,215,0,.15);border:2px solid #ffd700;color:#ffd700;border-radius:10px;font-family:'Orbitron',monospace;font-size:.72rem;cursor:pointer;">[ 🔄 ИГРАТЬ СНОВА ]</button>
+      <button onclick="showS('vl-menu')" style="display:block;margin:10px auto 0;padding:10px 20px;background:none;border:1px solid #445;color:#667;border-radius:8px;font-family:'Orbitron',monospace;font-size:.65rem;cursor:pointer;">[ ← МЕНЮ ]</button>
+    </div>
+    <button id="vl-action-btn" onclick="vlActionBtn()">[ 🎲 НАЧАТЬ ХОД ]</button>
+  </div>
+</div>
+
+<!-- ══ ВЛАСТЕЛИНЫ — ПРАВИЛА ══ -->
+<div class="screen hidden" id="vl-rules" style="overflow-y:auto;padding:14px 16px 60px;">
+  <div class="gmenu-title" style="font-size:.85rem;padding:10px 0 6px;">📜 ПРАВИЛА</div>
+  <div style="color:#aabbcc;font-size:.78rem;line-height:1.8;font-family:inherit;">
+    <div style="color:#ffd700;font-size:.72rem;margin:8px 0 3px;">🎯 ЦЕЛЬ</div>
+    Первым дойти до 49-й клетки и пройти <b style="color:#ffd700">Финальный Экзамен</b>. Кто наберёт больше жетонов <b>⏳</b> — тот Властелин Времени!
+    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🎲 КАК ИГРАТЬ</div>
+    1. Нажми <b>«Начать ход»</b> — получишь карточку с вопросом<br>
+    2. Выбери правильный ответ<br>
+    3. <b style="color:#97ce4c">Верно</b> → получаешь жетоны + бросаешь кубик + двигаешься вперёд<br>
+    4. <b style="color:#ff4455">Неверно</b> → стоишь на месте, видишь объяснение
+    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🟢🟡🔴 КЛЕТКИ</div>
+    <b style="color:#97ce4c">🟢 Зелёные (1–20)</b> — лёгкие вопросы, +1 ⏳<br>
+    <b style="color:#ffd700">🟡 Жёлтые (21–40)</b> — средние вопросы, +2 ⏳<br>
+    <b style="color:#ff4455">🔴 Красные (41–48)</b> — сложные вопросы, +3 ⏳<br>
+    <b style="color:#bb88ff">⚡ Парадокс (10,20,30,40)</b> — бонус или штраф<br>
+    <b style="color:#ffd700">👑 Клетка 49</b> — Финальный Экзамен из 5 вопросов!
+    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🏆 ФИНАЛ</div>
+    На клетке 49 — ответь на 5 вопросов подряд. За каждый верный +3 ⏳. Пройди экзамен — и ты Властелин Времени!
+  </div>
+  <button class="btn" style="margin-top:16px;border-color:var(--dg);color:var(--dg);" onclick="showS('vl-menu')">[ ← НАЗАД ]</button>
+</div>
+
+<!-- ══ ХРАНИТЕЛИ ВРЕМЕНИ — МЕНЮ ══ -->
+<div class="screen hidden" id="hk-menu">
+  <div class="gmenu-title" style="font-size:.75rem;line-height:1.3;">⚗️ ХРАНИТЕЛИ ВРЕМЕНИ<br><span style="font-size:.55rem;color:#88aabb;letter-spacing:1px;">QUANTUM SHIFT</span></div>
+  <div class="gmenu-sub">// РЕАКТОР ВЗОРВАЛСЯ · СТАБИЛИЗИРУЙ ВРЕМЯ //</div>
+  <div id="hk-matchmaking" style="display:none;flex-direction:column;align-items:center;gap:12px;padding:20px;">
+    <div id="hk-mm-status" style="font-size:.7rem;color:#97ce4c;">Поиск соперника...</div>
+    <div id="hk-mm-spinner" style="width:40px;height:40px;border:3px solid #1a2a4a;border-top:3px solid #97ce4c;border-radius:50%;animation:spin 1s linear infinite;"></div>
+    <button class="btn" style="border-color:#ff4455;color:#ff4455;font-size:.6rem;padding:8px;" onclick="cancelMatchmaking()">[ ОТМЕНИТЬ ]</button>
+  </div>
+  <div id="hk-menu-buttons">
+    <button class="btn btn-gold" onclick="startMatchmaking()">[ 🎮 ИГРАТЬ ОНЛАЙН ]</button>
+    <button class="btn btn-gold" onclick="showS('hk-game');hkGameReset(true)">[ 🤖 ИГРАТЬ С БОТОМ ]</button>
+    <button class="btn btn-gold" onclick="showS('hk-cards')">[ 📋 МИССИИ ]</button>
+    <button class="btn btn-gold" onclick="showS('hk-rules')">[ 📜 ПРАВИЛА ]</button>
+  </div>
+  <button class="btn" style="border-color:var(--dg);color:var(--dg);margin-top:8px;" onclick="showS('game-menu')">[ ← НАЗАД ]</button>
+</div>
+
+<!-- HK MATCH RESULT SCREEN -->
+<div class="screen hidden" id="hk-result" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
+  <div id="hk-result-content" style="text-align:center;"></div>
+  <button class="btn btn-gold" style="margin-top:20px;" onclick="showS('hk-menu');document.getElementById('hk-matchmaking').style.display='none';document.getElementById('hk-menu-buttons').style.display='block';">[ В МЕНЮ ]</button>
+</div>
+
+<!-- ══ ХРАНИТЕЛИ — МИССИИ (карточки) ══ -->
+<div class="screen hidden" id="hk-cards" style="overflow-y:auto;padding-bottom:60px;">
+  <div class="gmenu-title" style="font-size:.8rem;padding:12px 0 4px;">📋 КАРТЫ МИССИЙ</div>
+
+  <div class="vl-sector green">⏱ СЕКУНДОМЕР — Простой уровень <span style="margin-left:auto;font-size:.6rem;opacity:.7">+1 💎</span></div>
+
+  <div class="vl-card green">
+    <div class="vl-pts green">+1 💎</div>
+    <div class="vl-q">⚡ <b>Временной прыжок.</b> Портал закроется через 3 ч 45 мин. Сейчас 22:30. Когда закроется портал?</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ ПОКАЗАТЬ ОТВЕТ ]</button>
+    <div class="vl-answer green"><span><b>02:15</b> — следующего дня</span></div>
+  </div>
+
+  <div class="vl-card green">
+    <div class="vl-pts green">+1 💎</div>
+    <div class="vl-q">🔧 <b>Сбой хронометра.</b> Часы спешат на 7 минут каждые 3 часа. Выставили 12:00. Что покажут в 21:00?</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ ПОКАЗАТЬ ОТВЕТ ]</button>
+    <div class="vl-answer green"><span>За 9 часов = 3 интервала × 7 мин = +21 мин → <b>21:21</b></span></div>
+  </div>
+
+  <div class="vl-card green">
+    <div class="vl-pts green">+1 💎</div>
+    <div class="vl-q">🌀 <b>Петля аномалии.</b> Время идёт вспять. Сейчас 14:00, через 2 ч 20 мин «вперёд» — какое время на обратных часах?</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ ПОКАЗАТЬ ОТВЕТ ]</button>
+    <div class="vl-answer green"><span>14:00 − 2:20 = <b>11:40</b></span></div>
+  </div>
+
+  <div class="vl-sector yellow">📅 КАЛЕНДАРЬ — Средний уровень <span style="margin-left:auto;font-size:.6rem;opacity:.7">+2 💎</span></div>
+
+  <div class="vl-card yellow">
+    <div class="vl-pts yellow">+2 💎</div>
+    <div class="vl-q">✈️ <b>Часовые пояса.</b> Вылет из Токио (GMT+9) в 14:00. Полёт 8 часов. Местное время в Лондоне (GMT+0)?</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ ПОКАЗАТЬ ОТВЕТ ]</button>
+    <div class="vl-answer yellow"><span>14:00 + 8ч = 22:00 (Токио) → 22:00 − 9ч = <b>13:00 Лондон</b></span></div>
+  </div>
+
+  <div class="vl-card yellow">
+    <div class="vl-pts yellow">+2 💎</div>
+    <div class="vl-q">📆 <b>Высокосный парадокс.</b> 28 февраля 2024 года + 3 дня. Какое число? (2024 — високосный?)</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ ПОКАЗАТЬ ОТВЕТ ]</button>
+    <div class="vl-answer yellow"><span>2024 — високосный → <b>2 марта 2024</b></span></div>
+  </div>
+
+  <div class="vl-card yellow">
+    <div class="vl-pts yellow">+2 💎</div>
+    <div class="vl-q">🌍 <b>Синхронизация.</b> В Алма-Ате 20:00 (GMT+5). Какое время сейчас в Нью-Йорке (GMT−5)?</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ ПОКАЗАТЬ ОТВЕТ ]</button>
+    <div class="vl-answer yellow"><span>20:00 − 10ч = <b>10:00</b></span></div>
+  </div>
+
+  <div class="vl-sector red">🌌 ПАРАДОКС — Сложный уровень <span style="margin-left:auto;font-size:.6rem;opacity:.7">+3 💎</span></div>
+
+  <div class="vl-card red">
+    <div class="vl-pts red">+3 💎</div>
+    <div class="vl-q">⚙️ <b>Квантовые сутки.</b> В этой аномалии сутки длятся 30 часов. Сейчас «18:00». Сколько «обычных» минут прошло с полуночи?</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ ПОКАЗАТЬ ОТВЕТ ]</button>
+    <div class="vl-answer red"><span>18 × 60 = <b>1080 минут</b> (то же самое — часы те же, только суток в них 30)</span></div>
+  </div>
+
+  <div class="vl-card red">
+    <div class="vl-pts red">+3 💎</div>
+    <div class="vl-q">🔄 <b>Обратный реактор.</b> Реактор считает время назад: старт в 23:59, финиш через 4 ч 01 мин. Какое время на реакторе?</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ ПОКАЗАТЬ ОТВЕТ ]</button>
+    <div class="vl-answer red"><span>23:59 − 4:01 = <b>19:58</b></span></div>
+  </div>
+
+  <div class="vl-card red">
+    <div class="vl-pts red">+3 💎</div>
+    <div class="vl-q">🧮 <b>Перегрузка хронометра.</b> Часы показывают 99:99. Переведи в нормальные сутки, часы и минуты.</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ ПОКАЗАТЬ ОТВЕТ ]</button>
+    <div class="vl-answer red"><span>99ч 99мин = 99ч + 1ч 39мин = 100ч 39мин = 4 суток 4ч 39мин → <b>04:39 на 5-е сутки</b></span></div>
+  </div>
+
+  <div class="vl-sector paradox">🃏 ХРОНО-МАГИЯ — Карты действий <span style="margin-left:auto;font-size:.6rem;opacity:.7">спецэффект</span></div>
+
+  <div class="vl-card paradox">
+    <div class="vl-pts paradox">🔁</div>
+    <div class="vl-q">⏪ <b>Временная петля.</b> Заставь соперника вычесть 45 минут из своего хронометра — и он решает задачу заново.</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ КАК ИГРАТЬ ]</button>
+    <div class="vl-answer paradox"><span>Сыграй эту карту в свой ход — выбери соперника, он откатывается на −45 мин и отвечает на новую задачу.</span></div>
+  </div>
+
+  <div class="vl-card paradox">
+    <div class="vl-pts paradox">😵</div>
+    <div class="vl-q">✈️ <b>Джетлаг.</b> Соперник решает следующую задачу не глядя на свои часы — только в уме.</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ КАК ИГРАТЬ ]</button>
+    <div class="vl-answer paradox"><span>Соперник переворачивает хронометр и решает задачу на память. Ошибся — теряет ход.</span></div>
+  </div>
+
+  <div class="vl-card paradox">
+    <div class="vl-pts paradox">🕰️</div>
+    <div class="vl-q">⏩ <b>Перевод стрелок.</b> Укради минуты у лидера — перепиши его прогресс на свой хронометр.</div>
+    <button class="vl-ans-btn" onclick="vlReveal(this)">[ КАК ИГРАТЬ ]</button>
+    <div class="vl-answer paradox"><span>Укради от 15 до 60 минут у игрока с наибольшим прогрессом. Его хронометр откатывается, твой — вперёд.</span></div>
+  </div>
+
+  <button class="btn" style="margin:14px 0 6px;border-color:var(--dg);color:var(--dg);" onclick="showS('hk-menu')">[ ← НАЗАД ]</button>
+</div>
+
+<!-- ══ ХРАНИТЕЛИ — ИГРА ══ -->
+<div class="screen hidden" id="hk-game">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#0a0f20;border-bottom:1px solid #1a2a4a;">
+    <span style="font-size:.65rem;color:#556;font-family:'Orbitron',monospace;letter-spacing:1px;">КВАНТОВЫЙ СДВИГ</span><span id="hk-opponent" style="font-size:.6rem;color:#ffd700;margin-left:8px;"></span>
+    <span style="font-size:.82rem;color:#97ce4c;">💎 <b id="hk-crystals">0</b> кристалла</span>
+    <button onclick="showS('hk-menu')" style="background:none;border:1px solid #334;color:#556;padding:3px 9px;border-radius:4px;font-family:'Orbitron',monospace;font-size:.6rem;cursor:pointer;">✕</button>
+  </div>
+  <div style="overflow-y:auto;padding:10px 12px 20px;">
+    <div id="hk-chrono-bar" style="display:flex;justify-content:space-between;padding:8px 12px;background:#0d1a2e;border-radius:8px;margin-bottom:10px;font-size:.72rem;">
+      <span style="color:#556;">🕰️ Хронометр:</span>
+      <span id="hk-chrono-display" style="color:#ffd700;font-weight:700;">—</span>
+    </div>
+    <div id="hk-card-display" style="background:#0d1a2e;border-radius:12px;padding:16px;margin-bottom:10px;border:2px solid #1a2a4a;position:relative;min-height:180px;">
+      <div id="hk-cd-sector" style="font-size:.65rem;letter-spacing:2px;margin-bottom:6px;color:#556;">—</div>
+      <div id="hk-cd-pts" style="position:absolute;top:12px;right:12px;font-size:.72rem;padding:3px 9px;border-radius:20px;display:none;font-weight:700;"></div>
+      <div id="hk-cd-q" style="font-size:.86rem;color:#ddeeff;line-height:1.5;margin:8px 0 14px;padding-right:44px;">Нажми «Следующая миссия» чтобы начать!</div>
+      <button id="hk-cd-reveal" onclick="hkGameReveal()" style="display:none;width:100%;padding:10px;background:rgba(255,255,255,.05);border:1px solid #2a3a5a;color:#88aabb;border-radius:7px;font-family:'Orbitron',monospace;font-size:.7rem;cursor:pointer;">[ 👁 ОТКРЫТЬ ОТВЕТ ]</button>
+      <div id="hk-cd-ans" style="display:none;padding:10px;background:rgba(0,0,0,.3);border-radius:7px;font-size:.78rem;color:#cce8ff;line-height:1.5;margin-top:8px;border-left:3px solid #97ce4c;"></div>
+      <div id="hk-cd-btns" style="display:none;gap:8px;margin-top:10px;">
+        <button onclick="hkGameNext(false)" style="flex:1;padding:10px 4px;border-radius:8px;font-family:'Orbitron',monospace;font-size:.62rem;cursor:pointer;border:1px solid #ff4455;background:rgba(255,68,85,.1);color:#ff4455;width:48%">✗ НЕВЕРНО<br>+0 💎</button>
+        <button onclick="hkGameNext(true)" style="flex:1;padding:10px 4px;border-radius:8px;font-family:'Orbitron',monospace;font-size:.62rem;cursor:pointer;border:1px solid #97ce4c;background:rgba(0,255,136,.1);color:#97ce4c;width:48%" id="hk-right-btn">✓ ВЕРНО<br><span id="hk-pts-lbl">+1 💎</span></button>
+      </div>
+    </div>
+    <button id="hk-deal-btn" onclick="hkGameDeal()" style="width:100%;padding:13px;background:rgba(0,255,136,.08);border:1px solid #97ce4c;color:#97ce4c;border-radius:8px;font-family:'Orbitron',monospace;font-size:.72rem;cursor:pointer;">[ ⚗️ СЛЕДУЮЩАЯ МИССИЯ ]</button>
+    <div id="hk-win-msg" style="display:none;text-align:center;padding:20px 12px;font-size:.9rem;color:#ffd700;">
+      🏆 ХРОНОМЕТР СИНХРОНИЗИРОВАН!<br>
+      <span style="font-size:.7rem;color:#aabbcc;">Ты собрал 5 Хроно-кристаллов и стабилизировал время.<br>Реактор перезапущен. Мир спасён. ⚗️</span><br>
+      <button onclick="hkGameReset()" style="margin-top:12px;padding:10px 20px;background:rgba(255,215,0,.1);border:1px solid #ffd700;color:#ffd700;border-radius:8px;font-family:'Orbitron',monospace;font-size:.68rem;cursor:pointer;">[ 🔄 ИГРАТЬ СНОВА ]</button>
+    </div>
+    <div style="text-align:center;padding:8px 0 0;font-size:.58rem;color:#334;">Собери 5 кристаллов 💎 → Хронометр синхронизирован!</div>
+  </div>
+</div>
+
+<!-- ══ ХРАНИТЕЛИ — ПРАВИЛА ══ -->
+<div class="screen hidden" id="hk-rules" style="overflow-y:auto;padding:14px 16px 60px;">
+  <div class="gmenu-title" style="font-size:.8rem;padding:10px 0 6px;">📜 ПРАВИЛА</div>
+  <div style="color:#aabbcc;font-size:.78rem;line-height:1.8;font-family:inherit;">
+    <div style="color:#97ce4c;font-size:.72rem;margin:8px 0 3px;">⚗️ СЕТТИНГ</div>
+    Вы — учёные-хрононавты. Временной реактор взорвался. Мир застрял в петлях. Цель — починить Хронометры и стабилизировать время раньше соперников.
+
+    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🎯 ЦЕЛЬ</div>
+    Первым собрать <b style="color:#ffd700">5 Хроно-кристаллов 💎</b> за правильные ответы — или синхронизировать Хронометр с Эталоном (<b>00:00</b>).
+
+    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🎲 СТАРТ</div>
+    Каждый игрок начинает с <b>поломанными часами</b> — случайное время (04:15, 18:40...). Нужно привести их к 00:00, решая задачи.
+
+    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">⏱🗓🌌 УРОВНИ</div>
+    <b style="color:#97ce4c">Секундомер</b> — часы и минуты в пределах суток, +1 💎<br>
+    <b style="color:#ffd700">Календарь</b> — дни, недели, часовые пояса, +2 💎<br>
+    <b style="color:#ff4455">Парадокс</b> — время вспять, нестандартные правила, +3 💎<br>
+    <b style="color:#bb88ff">🃏 Хроно-магия</b> — мешают соперникам или помогают себе
+
+    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🃏 КАРТЫ ХРОНО-МАГИИ</div>
+    <b>⏪ Временная петля</b> — соперник −45 мин и решает заново<br>
+    <b>😵 Джетлаг</b> — соперник решает задачу вслепую (без часов)<br>
+    <b>⏩ Перевод стрелок</b> — кражу минут у лидера себе
+
+    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🏆 ПОБЕДА</div>
+    Первым собрать 5 💎 — или синхронизировать хронометр с 00:00. Остальные могут доиграть до конца колоды для финального счёта.
+
+    <div style="margin-top:18px;padding:12px;background:rgba(0,255,136,.06);border-radius:8px;border:1px solid rgba(0,255,136,.2);text-align:center;font-size:.72rem;color:#88ddaa;line-height:1.7;">
+      <b style="color:#ffd700">— ЭПИЛОГ —</b><br>
+      Реактор перезапущен. Петли времени закрыты.<br>
+      Хрононавты возвращаются домой — каждый в своё время.<br>
+      <span style="opacity:.6;font-size:.65rem;">Главное — не забудьте перевести часы на зимнее время.</span>
+    </div>
+  </div>
+  <button class="btn" style="margin-top:14px;border-color:var(--dg);color:var(--dg);" onclick="showS('hk-menu')">[ ← НАЗАД ]</button>
+</div>
+
+
+<!-- ══ ИГРОВОЙ ЭКРАН ══ -->
+<div class="screen hidden" id="game-screen">
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hbox"><div class="lb">УРОВЕНЬ</div><div class="vl" id="h-lv">1</div></div>
+    <div class="hbox"><div class="lb">ВОПРОС</div><div class="vl" id="h-q">1/5</div></div>
+    <div class="hbox"><div class="lb">МОНЕТЫ</div><div class="vl" id="h-c">0🪙</div></div>
+    <div class="hbox"><div class="lb">ЖИЗНИ</div><div class="vl" id="h-l">❤️❤️❤️</div></div>
+  </div>
+  <!-- Вопрос -->
+  <div class="qbox">
+    <div class="qlb" id="qlb">УРОВЕНЬ 1</div>
+    <div class="qtx" id="qtx">Найди угол</div>
+    <div class="q-hint" id="q-hint" style="display:none"></div>
+  </div>
+  <!-- Часы -->
+  <div class="clock-wrap" id="clock-wrap">
+    <svg id="clk" viewBox="-90 -90 180 180">
+      <circle r="88" fill="rgba(0,10,0,.95)" stroke="#97ce4c" stroke-width="2"/>
+      <circle r="83" fill="none" stroke="rgba(151,206,76,.1)" stroke-width="1"/>
+      <g id="ticks"></g><g id="nums"></g>
+      <path id="arc" fill="rgba(255,255,0,.07)" stroke="rgba(255,255,0,.5)" stroke-width="1.5" d=""/>
+      <line id="hh" x1="0" y1="0" x2="0" y2="-46" stroke="#ff6b35" stroke-width="6" stroke-linecap="round" filter="drop-shadow(0 0 6px #ff6b35)"/>
+      <line id="mh" x1="0" y1="0" x2="0" y2="-65" stroke="#97ce4c" stroke-width="5" stroke-linecap="round" filter="drop-shadow(0 0 6px #97ce4c)"/>
+      <line id="sh" x1="0" y1="5" x2="0" y2="-72" stroke="#00ddff" stroke-width="3" stroke-linecap="round" filter="drop-shadow(0 0 5px #00ddff)"/>
+      <circle r="4" fill="#97ce4c" stroke="#000" stroke-width="1.5"/>
+    </svg>
+  </div>
+  <!-- Варианты -->
+  <div id="choices-wrap" style="min-height:80px;width:100%;"></div>
+  <!-- КНОПКА ПОДТВЕРЖДЕНИЯ — сразу под вариантами -->
+  <button id="confirm-btn" onclick="confirmMulti()">✓ ПОДТВЕРДИТЬ ВЫБОР</button>
+  <!-- Фидбэк -->
+  <div class="fb" id="fb"></div>
+  <!-- Классики — горизонтально в одну строку -->
+  <div class="hops-wrap">
+    <div class="hops-label">// КЛАССИКИ //</div>
+    <div class="hops-row-inline" id="hops"></div>
+  </div>
+  <!-- Нижние кнопки -->
+  <div class="bot-row">
+    <button class="hbtn" id="hint-btn" onclick="useHint()">💡 ПОДСКАЗКА (-15🪙)</button>
+    <button class="hbtn" id="ans-btn" onclick="useAns()" style="display:none">🎯 ОТВЕТ (1)</button>
+    <button class="mbtn" onclick="openSound()">🔊</button>
+    <button class="mbtn" onclick="goMenu()">← МЕНЮ</button>
+  </div>
+</div>
+
+<!-- ══ КОНЕЦ УРОВНЯ ══ -->
+<div class="screen hidden" id="result-screen">
+  <div class="rtitle" id="rt"></div>
+  <div class="rinfo" id="ri"></div>
+  <button class="btn" id="next-btn" onclick="nextLevel()">[ СЛЕДУЮЩЕЕ ИЗМЕРЕНИЕ ]</button>
+  <button class="btn" style="border-color:var(--dg);color:var(--dg);" onclick="goMenu()">[ МЕНЮ ]</button>
+</div>
+
+<!-- ══ ГЕЙМОВЕР ══ -->
+<div class="screen hidden" id="gameover-screen">
+  <img src="numbra_gameover.jpg" style="width:55%;max-width:190px;margin:0 auto 10px;display:block;border-radius:10px;border:1px solid rgba(255,49,49,.5);">
+  <div class="rtitle" style="color:#ff3131;text-shadow:0 0 18px #ff3131;">ПОРТАЛ СХЛОПНУЛСЯ</div>
+  <div class="rinfo" id="gi"></div>
+  <button class="btn" onclick="restartGame()">[ ПОПРОБОВАТЬ СНОВА ]</button>
+  <button class="btn" style="border-color:var(--dg);color:var(--dg);" onclick="goMenu()">[ МЕНЮ ]</button>
+</div>
+
+<!-- ══ ПОБЕДА ══ -->
+<div class="screen hidden" id="win-screen">
+  <div class="win-frame">
+    <img src="numbra_splash.jpg" style="width:55%;max-width:190px;margin:0 auto 10px;display:block;border-radius:10px;border:1px solid #97ce4c;">
+    <div class="win-badge">// ПОРТАЛ ОТКРЫТ — ДОСТУП ПОЛУЧЕН //</div>
+    <div class="win-title">🌀 ПОРТАЛ ОТКРЫТ!<br>МАШИНА ВРЕМЕНИ ЗАПУЩЕНА!</div>
+    <div class="win-text" id="win-text"></div>
+    <div class="win-stats" id="win-stats"></div>
+    <button class="btn" style="width:100%;margin-bottom:8px;" onclick="restartGame()">[ НОВОЕ ПУТЕШЕСТВИЕ ]</button>
+    <button class="btn" style="width:100%;border-color:var(--dg);color:var(--dg);" onclick="goMenu()">[ МЕНЮ ]</button>
+  </div>
+</div>
+
+<!-- ══ ЗВУК ══ -->
+<div class="popup-overlay hidden" id="sound-popup">
+  <div class="popup">
+    <div class="popup-title">🔊 НАСТРОЙКИ ЗВУКА</div>
+    <div class="vrow">
+      <label>МУЗЫКА</label>
+      <input type="range" id="vm" min="0" max="100" value="40" oninput="setMV(this.value)">
+      <span class="vv" id="vml">40%</span>
+    </div>
+    <div class="vrow">
+      <label>ЗВУКИ</label>
+      <input type="range" id="vs" min="0" max="100" value="70" oninput="setSV(this.value)">
+      <span class="vv" id="vsl">70%</span>
+    </div>
+    <button class="popup-close" onclick="closeSound()">ЗАКРЫТЬ</button>
+  </div>
+</div>
+
+<!-- ══ ДОСТИЖЕНИЯ ══ -->
+<div class="popup-overlay hidden" id="ach-popup">
+  <div class="popup">
+    <img src="numbra_trophy.png" style="width:38%;max-width:130px;margin:0 auto 8px;display:block;filter:drop-shadow(0 0 12px rgba(255,215,0,.5));">
+    <div class="popup-title">🏆 ДОСТИЖЕНИЯ</div>
+    <div id="ach-list"></div>
+    <button class="popup-close" onclick="closeAch()">ЗАКРЫТЬ</button>
+  </div>
+</div>
+
+<script src="qb.js"></script>
+<script src="ent.js"></script>
+<script src="ent_game.js"></script>
+<script src="pole.js"></script>
+<script src="maze.js"></script>
+<script>
+/* ══ РЕПЛИКИ РИКА ══ */
+const RICK_OK=['✓ ГЕНИАЛЬНО, МОРТИ!','✓ НАУКА ПОБЕДИЛА!','✓ РИК БЫ ГОРДИЛСЯ!','✓ ПОРТАЛ СТАБИЛЕН!','✓ ВОТ ЭТО Я ПОНИМАЮ, НАУКА!'];
+const RICK_NO=['✗ НЕВЕРНО, МОРТИ!','✗ НЕВЕРНО, НО НЕ ПАНИКУЙ!','✗ РИК ТАК НЕ ОШИБАЕТСЯ!','✗ ПОРТАЛ ЗАШИПЕЛ!','✗ МОРТИ, ТЫ СНОВА ПАНИКУЕШЬ!'];
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ══ ПОРТАЛЬНЫЙ ШУМ ══ */
+(()=>{
+  const c=document.getElementById('mc'),x=c.getContext('2d');
+  const rz=()=>{c.width=innerWidth;c.height=innerHeight;};rz();addEventListener('resize',rz);
+  const ch='∑∏∞ΔΩψ≈⧖×÷αβθ01<C137>'.split('');let dr=[];
+  const cols=()=>Math.floor(c.width/13);
+  setInterval(()=>{
+    if(dr.length!==cols())dr=Array.from({length:cols()},()=>Math.random()*c.height/13|0);
+    x.fillStyle='rgba(10,10,10,.08)';x.fillRect(0,0,c.width,c.height);
+    x.fillStyle='#97ce4c';x.font='11px Share Tech Mono';
+    dr.forEach((y,i)=>{x.fillText(ch[Math.random()*ch.length|0],i*13,y*13);
+      if(y*13>c.height&&Math.random()>.975)dr[i]=0;dr[i]++;});
+  },55);
+})();
+
+/* ══ РЕАЛЬНЫЕ ЧАСЫ ══ */
+
+
+/* ══ АДАПТИВНЫЙ РАЗМЕР ЧАСОВ ══ */
+function fitClock(){
+  // Считаем оставшееся место под часы
+  const gh = window.innerHeight;
+  // Примерно под остальные элементы уходит ~370px (hud+qbox+choices+confirm+fb+hops+botrow)
+  const reserved = ST.lv === 3 ? 340 : 320;
+  const available = Math.max(100, gh - reserved);
+  const size = Math.min(available, 180); // макс 180px
+  const svg = document.getElementById('clk');
+  svg.setAttribute('width', size);
+  svg.setAttribute('height', size);
+}
+
+/* ══ СОХРАНЕНИЕ ══ */
+const SAVE={coins:0,ach:[],lvCount:[0,0,0,0],ckWins:0,vlWins:0,vlBestSand:0,items:{hint:0,ans:0,shield:0},subs:{vt:0,vg:0,lt:0,lg:0}};
+function saveData(){
+  localStorage.setItem('cag_coins',SAVE.coins);
+  localStorage.setItem('cag_items',JSON.stringify(SAVE.items));
+  localStorage.setItem('cag_subs',JSON.stringify(SAVE.subs));
+  localStorage.setItem('cag_ach',JSON.stringify(SAVE.ach));
+  localStorage.setItem('cag_lv_cnt',JSON.stringify(SAVE.lvCount));
+  localStorage.setItem('cag_ck_wins',SAVE.ckWins);
+  localStorage.setItem('cag_vl_wins',SAVE.vlWins);
+  localStorage.setItem('cag_vl_best',SAVE.vlBestSand);
+}
+function loadData(){
+  SAVE.coins=parseInt(localStorage.getItem('cag_coins')||'0');
+  try{SAVE.items=JSON.parse(localStorage.getItem('cag_items')||'{"hint":0,"ans":0,"shield":0}');}catch(e){SAVE.items={hint:0,ans:0,shield:0};}
+  try{SAVE.subs=JSON.parse(localStorage.getItem('cag_subs')||'{"vt":0,"vg":0,"lt":0,"lg":0}');}catch(e){SAVE.subs={vt:0,vg:0,lt:0,lg:0};}
+  try{SAVE.ach=JSON.parse(localStorage.getItem('cag_ach')||'[]');}catch(e){SAVE.ach=[];}
+  try{SAVE.lvCount=JSON.parse(localStorage.getItem('cag_lv_cnt')||'[0,0,0,0]');}catch(e){SAVE.lvCount=[0,0,0,0];}
+  SAVE.ckWins=parseInt(localStorage.getItem('cag_ck_wins')||'0');
+  SAVE.vlWins=parseInt(localStorage.getItem('cag_vl_wins')||'0');
+  SAVE.vlBestSand=parseInt(localStorage.getItem('cag_vl_best')||'0');
+}
+loadData();
+// стартовый бонус 500 монет отключён
+
+/* ══ ИНТРО ══ */
+function maybeShowStory(){
+  // Welcome story — exactly once upon the first app launch
+  if(!localStorage.getItem('numbra_story_seen')){
+    localStorage.setItem('numbra_story_seen','1');
+    showS('intro-screen');
+    return true;
+  }
+  return false;
+}
+function checkIntro(){
+  updAccBtn();
+  if(isAuthorized()){
+    loadAchFromAccount();
+    showS('main-menu');
+    if(typeof loadStats==='function')loadStats();
+    maybeShowStory();
+  }else{
+    showS('sAuth');
+  }
+}
+function closeIntroAndStart(){
+  // После предыстории — сразу в игру
+  startGame();
+}
+
+/* ══ ДОСТИЖЕНИЯ ══ */
+const ACHIEVEMENTS=[
+  {id:'lv1',   icon:'🕵️',name:'Помощник хакера',         desc:'Пройди 1 уровень',        cond:s=>s.lvCount[0]>=1},
+  {id:'lv2',   icon:'💻', name:'Начинающий хакер',         desc:'Пройди 2 уровень',        cond:s=>s.lvCount[1]>=1},
+  {id:'lv3',   icon:'🔐', name:'Хакер',                    desc:'Пройди 3 уровень',        cond:s=>s.lvCount[2]>=1},
+  {id:'lv4',   icon:'🧠', name:'Хакер профессионал',       desc:'Пройди 4 уровень',        cond:s=>s.lvCount[3]>=1},
+  {id:'lv1x10',icon:'⏰', name:'Путешественник во времени',desc:'Пройди 1 уровень 10 раз', cond:s=>s.lvCount[0]>=10},
+  {id:'lv2x10',icon:'🌀', name:'Спец по путешествиям',     desc:'Пройди 2 уровень 10 раз', cond:s=>s.lvCount[1]>=10},
+  {id:'lv3x10',icon:'🌌', name:'Мастер путешествий',       desc:'Пройди 3 уровень 10 раз', cond:s=>s.lvCount[2]>=10},
+  {id:'lv4x10',icon:'👑', name:'Повелитель времени',       desc:'Пройди 4 уровень 10 раз', cond:s=>s.lvCount[3]>=10},
+  // ── ХРАНИТЕЛИ ВРЕМЕНИ: КВАНТОВЫЙ СДВИГ ──
+  {id:'ck1', icon:'🎓', name:'Бакалавр времени',             desc:'Победи в «Хранителях Времени» 1 раз',   cond:s=>s.ckWins>=1},
+  {id:'ck2', icon:'🌀', name:'Специалист временной петли',   desc:'Победи в «Хранителях Времени» 2 раза',  cond:s=>s.ckWins>=2},
+  {id:'ck3', icon:'🌌', name:'Магистр временного хаоса',     desc:'Победи в «Хранителях Времени» 3 раза',  cond:s=>s.ckWins>=3},
+  {id:'ck4', icon:'⚛️', name:'Академик часовой переменной',  desc:'Победи в «Хранителях Времени» 4 раза',  cond:s=>s.ckWins>=4},
+  {id:'ck5', icon:'👑', name:'Профессор минутного постоянства', desc:'Победи в «Хранителях Времени» 5 раз', cond:s=>s.ckWins>=5},
+  // ── ВЛАСТЕЛИНЫ ВРЕМЕНИ ──
+  {id:'vl1',  icon:'🎯', name:'Путешественник по циферблату', desc:'Пройди «Властелины Времени» 1 раз',  cond:s=>s.vlWins>=1},
+  {id:'vl3',  icon:'⏳', name:'Собиратель песка времени',      desc:'Пройди «Властелины Времени» 3 раза', cond:s=>s.vlWins>=3},
+  {id:'vl5',  icon:'🌟', name:'Мастер секторов',                desc:'Пройди «Властелины Времени» 5 раз',  cond:s=>s.vlWins>=5},
+  {id:'vl10', icon:'👑', name:'Властелин Времени',              desc:'Пройди «Властелины Времени» 10 раз', cond:s=>s.vlWins>=10},
+  {id:'vl50', icon:'💎', name:'Легенда циферблата',             desc:'Пройди «Властелины Времени» 50 раз', cond:s=>s.vlWins>=50},
+];
+function saveAchToAccount(id){
+  if(!isAuthorized()||getEmail()==='guest')return;
+  try{
+    fetch(SUPABASE_URL+'/rest/v1/rpc/save_progress',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_email:getEmail(),p_minigame:'ДОСТИЖЕНИЕ: '+id,p_score:1,p_gears:0,p_completed:true})}).catch(function(){});
+  }catch(e){}
+}
+async function loadAchFromAccount(){
+  if(!isAuthorized()||getEmail()==='guest')return;
+  try{
+    var rows=await fetch(SUPABASE_URL+'/rest/v1/game_progress?user_email=eq.'+encodeURIComponent(getEmail())+'&minigame=like.'+encodeURIComponent('ДОСТИЖЕНИЕ')+'*&select=minigame',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(r){return r.json();});
+    var ch=false;
+    var serverIds=[];
+    (rows||[]).forEach(function(r){
+      var id=(r.minigame||'').replace('ДОСТИЖЕНИЕ: ','').trim();
+      if(id)serverIds.push(id);
+      if(id&&ACHIEVEMENTS.some(function(a){return a.id===id;})&&!SAVE.ach.includes(id)){SAVE.ach.push(id);ch=true;}
+    });
+    if(ch)saveData();
+    // локальные достижения, которых нет на сервере — заливаем
+    SAVE.ach.forEach(function(id){if(serverIds.indexOf(id)<0)saveAchToAccount(id);});
+  }catch(e){}
+}
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(a=>{
+    if(!SAVE.ach.includes(a.id)&&a.cond(SAVE)){SAVE.ach.push(a.id);saveData();saveAchToAccount(a.id);showAchToast(a.icon+' '+a.name);}
+  });
+}
+let toastT=null;
+function showAchToast(msg){
+  const t=document.getElementById('ach-toast');t.textContent='🏆 '+msg;t.classList.add('show');
+  if(toastT)clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500);
+}
+function openAch(){
+  const list=document.getElementById('ach-list');list.innerHTML='';
+  ACHIEVEMENTS.forEach(a=>{
+    const done=SAVE.ach.includes(a.id);
+    const div=document.createElement('div');div.className='ach-item'+(done?' unlocked':'');
+    div.innerHTML=`<div class="ach-icon">${a.icon}</div>
+      <div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div></div>
+      <div class="ach-check">${done?'✅':'⬜'}</div>`;
+    list.appendChild(div);
+  });
+  document.getElementById('ach-popup').classList.remove('hidden');
+}
+function closeAch(){document.getElementById('ach-popup').classList.add('hidden');}
+function vlReveal(btn){
+  if(!btn)return;
+  var card=btn.closest('.vl-card');
+  var ans=card?card.querySelector('.vl-answer'):null;
+  if(!ans)return;
+  var show=ans.style.display!=='block';
+  ans.style.display=show?'block':'none';
+  btn.textContent=show?'[ СКРЫТЬ ОТВЕТ ]':'[ ПОКАЗАТЬ ОТВЕТ ]';
+}
+
+/* ══ АУДИО — Классическая мелодия (Пахельбель Канон) ══ */
+let AC,MG,SG;let mv=.4,sv=.7;
+try{var _mva=localStorage.getItem('cag_mv');if(_mva!==null)mv=_mva/100;var _sva=localStorage.getItem('cag_sv');if(_sva!==null)sv=_sva/100;}catch(e){}
+function setMV(v){mv=v/100;if(MG)MG.gain.value=mv*.25;var l=document.getElementById('vml');if(l)l.textContent=v+'%';try{localStorage.setItem('cag_mv',v);}catch(e){}}
+function setSV(v){sv=v/100;if(SG)SG.gain.value=sv;var l=document.getElementById('vsl');if(l)l.textContent=v+'%';try{localStorage.setItem('cag_sv',v);}catch(e){}}
+let bgMelody=null,bgBass=null;
+function initA(){
+  if(AC)return;
+  AC=new(window.AudioContext||window.webkitAudioContext)();
+  MG=AC.createGain();MG.gain.value=mv*.25;MG.connect(AC.destination);
+  SG=AC.createGain();SG.gain.value=sv;SG.connect(AC.destination);
+  // Канон Пахельбеля — мелодия (милисекунды = длительность)
+  const melody=[
+    [587.33,1200],[659.25,1200],[739.99,1200],[783.99,1200],
+    [880,1200],[739.99,1200],[783.99,1200],[659.25,1200],
+    [587.33,1200],[659.25,1200],[739.99,1200],[880,1200],
+    [987.77,1200],[880,1200],[783.99,1200],[739.99,1200],
+    [587.33,800],[523.25,400],[587.33,1200],[659.25,1200],
+    [739.99,1200],[659.25,1200],[587.33,1200],[523.25,1200],
+    [493.88,1200],[523.25,1200],[587.33,1200],[659.25,1200],
+    [587.33,1200],[523.25,1200],[493.88,1200],[440,1200]
+  ];
+  // Бас — аккордовая прогрессия D-A-Bm-F#m-G-D-G-A
+  const bass=[
+    [146.83,2400],[110,2400],[123.47,2400],[92.5,2400],
+    [98,2400],[146.83,2400],[98,2400],[110,2400],
+    [146.83,2400],[110,2400],[123.47,2400],[92.5,2400],
+    [98,2400],[146.83,2400],[98,2400],[110,2400]
+  ];
+  let mi=0,bi=0;
+  function playNote(freq,dur,type,vol,dest){
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(dest);o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(0,AC.currentTime);
+    g.gain.linearRampToValueAtTime(vol,AC.currentTime+0.08);
+    g.gain.linearRampToValueAtTime(vol*.7,AC.currentTime+dur*.5);
+    g.gain.linearRampToValueAtTime(0,AC.currentTime+dur/1000);
+    o.start(AC.currentTime);o.stop(AC.currentTime+dur/1000+.1);
+  }
+  bgMelody=setInterval(()=>{
+    if(!AC||AC.state==='suspended')return;
+    const n=melody[mi++%melody.length];
+    playNote(n[0],n[1],'sine',.3,MG);
+  },1200);
+  bgBass=setInterval(()=>{
+    if(!AC||AC.state==='suspended')return;
+    const b=bass[bi++%bass.length];
+    playNote(b[0],b[1],'sine',.2,MG);
+  },2400);
+}
+// Останавливаем музыку при сворачивании приложения
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&AC){AC.suspend();}
+  else if(!document.hidden&&AC){AC.resume();}
+});
+window.addEventListener('pagehide',()=>{if(AC)AC.suspend();});
+window.addEventListener('blur',()=>{if(AC)AC.suspend();});
+window.addEventListener('focus',()=>{if(AC&&AC.state==='suspended')AC.resume();});
+// Звуковые эффекты
+function sfx(t){
+  if(!AC)return;
+  if(t==='ok'){const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(SG);
+    o.type='sine';o.frequency.setValueAtTime(523,AC.currentTime);
+    o.frequency.linearRampToValueAtTime(784,AC.currentTime+0.1);
+    o.frequency.linearRampToValueAtTime(1047,AC.currentTime+0.2);
+    g.gain.setValueAtTime(.3,AC.currentTime);
+    g.gain.linearRampToValueAtTime(0,AC.currentTime+0.4);
+    o.start(AC.currentTime);o.stop(AC.currentTime+0.4);}
+  else if(t==='no'){const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(SG);
+    o.type='sawtooth';o.frequency.setValueAtTime(200,AC.currentTime);
+    o.frequency.linearRampToValueAtTime(80,AC.currentTime+0.3);
+    g.gain.setValueAtTime(.25,AC.currentTime);
+    g.gain.linearRampToValueAtTime(0,AC.currentTime+0.3);
+    o.start(AC.currentTime);o.stop(AC.currentTime+0.3);}
+  else if(t==='up'){const notes=[523,659,784,1047];notes.forEach((f,i)=>{
+    const oo=AC.createOscillator(),gg=AC.createGain();oo.connect(gg);gg.connect(SG);
+    oo.frequency.value=f;gg.gain.setValueAtTime(.25,AC.currentTime+i*0.12);
+    gg.gain.linearRampToValueAtTime(0,AC.currentTime+i*0.12+0.25);
+    oo.start(AC.currentTime+i*0.12);oo.stop(AC.currentTime+i*0.12+0.25);});}
+}
+function openSound(){
+  try{
+    var a=localStorage.getItem('cag_mv'),b=localStorage.getItem('cag_sv');
+    if(a!==null){document.getElementById('vm').value=a;document.getElementById('vml').textContent=a+'%';}
+    if(b!==null){document.getElementById('vs').value=b;document.getElementById('vsl').textContent=b+'%';}
+  }catch(e){}
+  document.getElementById('sound-popup').classList.remove('hidden');
+}
+function closeSound(){document.getElementById('sound-popup').classList.add('hidden');}
+
+/* ══ УРОВНИ ══ */
+const LVS=[
+  {title:'УРОВЕНЬ 1',desc:'МИНУТНАЯ ↔ СЕКУНДНАЯ',type:'ms', qc:5,cp:1},
+  {title:'УРОВЕНЬ 2',desc:'ЧАСОВАЯ ↔ СЕКУНДНАЯ', type:'hs', qc:5,cp:2},
+  {title:'УРОВЕНЬ 3',desc:'ЧАСОВАЯ ↔ МИНУТНАЯ',  type:'hm', qc:5,cp:4},
+  {title:'УРОВЕНЬ 4',desc:'ВСЕ УГЛЫ',             type:'all',qc:5,cp:6},
+];
+const HOP_AFTER=[1,3,5,8];
+const WIN_YEARS=[
+  {y:300, era:'до н.э.',place:'Древняя Греция',desc:'эпоха Александра Македонского'},
+  {y:44,  era:'до н.э.',place:'Древний Рим',   desc:'год гибели Юлия Цезаря'},
+  {y:776, era:'до н.э.',place:'Олимпия',       desc:'первые Олимпийские игры'},
+  {y:2560,era:'до н.э.',place:'Египет',        desc:'строительство пирамиды Хеопса'},
+  {y:509, era:'до н.э.',place:'Рим',           desc:'основание Римской республики'},
+  {y:490, era:'до н.э.',place:'Марафон',       desc:'битва при Марафоне'},
+  {y:1000,era:'до н.э.',place:'Китай',         desc:'расцвет династии Чжоу'},
+  {y:1274,era:'до н.э.',place:'Египет',        desc:'битва при Кадеше'},
+];
+
+/* ══ СОСТОЯНИЕ ══ */
+let ST={lv:0,qi:0,lives:3,hops:0,time:{h:0,m:0,s:0}};
+let locked=false, hintUsed=false;
+let single_correctIdx=0, single_opts=[];
+let multi_correctVals=[], multi_opts=[], multi_selected=new Set();
+
+/* ══ МАТЕМАТИКА ══ */
+function rndTime(){return{h:Math.floor(Math.random()*12),m:Math.floor(Math.random()*60),s:Math.floor(Math.random()*60)};}
+/* 5 unique questions per level: no repeated clock times within a level run */
+let usedTimes=new Set();
+function uniqueTime(){
+  const B=QBANK['lv'+(ST.lv+1)]||[];
+  let idx,t,tries=0;
+  do{ idx=Math.floor(Math.random()*B.length); tries++;
+      const e=B[idx]; t={h:e[0],m:e[1],s:e[2]};
+  }while(usedTimes.has(idx)&&tries<500);
+  usedTimes.add(idx);
+  return t;
+}
+function calcAngles(t){
+  return{s:t.s*6, m:t.m*6+t.s*0.1, h:(t.h%12)*30+t.m*0.5+t.s/120};
+}
+function angleBetween(a,b){let d=Math.abs(a-b)%360;return d>180?360-d:d;}
+function r1(x){return Math.round(x*10)/10;}
+
+function getCorrectAngle(){
+  const a=calcAngles(ST.time),tp=LVS[ST.lv].type;
+  if(tp==='ms')return r1(angleBetween(a.m,a.s));
+  if(tp==='hs')return r1(angleBetween(a.h,a.s));
+  return r1(angleBetween(a.h,a.m));
+}
+function getCorrectAnglesL4(){
+  const a=calcAngles(ST.time);
+  const all=[r1(angleBetween(a.m,a.s)),r1(angleBetween(a.h,a.s)),r1(angleBetween(a.h,a.m))];
+  const unique=[...new Set(all)];
+  const count=Math.min(Math.floor(Math.random()*3)+1,unique.length);
+  return unique.sort(()=>Math.random()-.5).slice(0,count);
+}
+function makeOpts4(cv){
+  const set=new Set([cv]);let tries=0;
+  while(set.size<4&&tries<80){tries++;
+    let d=(Math.floor(Math.random()*9)+1)*5*(Math.random()>.5?1:-1);
+    let v=r1(((cv+d)%360+360)%360);if(v>180)v=r1(360-v);
+    if(v>=1&&v<=179&&!set.has(v))set.add(v);}
+  const fb=[15,30,45,60,75,90,105,120,135,150,165];let fi=0;
+  while(set.size<4){const v=fb[fi++%fb.length];if(!set.has(v))set.add(v);}
+  const arr=Array.from(set).slice(0,4);
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+function makeOpts8(cvs){
+  const cSet=new Set(cvs),set=new Set(cvs);let tries=0;
+  while(set.size<8&&tries<150){tries++;
+    const base=cvs[Math.floor(Math.random()*cvs.length)];
+    let d=(Math.floor(Math.random()*10)+2)*5*(Math.random()>.5?1:-1);
+    let v=r1(((base+d)%360+360)%360);if(v>180)v=r1(360-v);
+    if(v>=1&&v<=179&&!cSet.has(v)&&!set.has(v))set.add(v);}
+  const fb=[8,16,24,32,40,48,56,64,72,88,96,104,112,128,136,144,152,160];let fi=0;
+  while(set.size<8){const v=fb[fi++%fb.length];if(!set.has(v))set.add(v);}
+  const arr=Array.from(set).slice(0,8);
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+
+/* ══ ЦИФЕРБЛАТ ══ */
+function drawTicks(){
+  const tg=document.getElementById('ticks'),ng=document.getElementById('nums');
+  tg.innerHTML='';ng.innerHTML='';
+  for(let i=0;i<60;i++){
+    const rad=i*6*Math.PI/180,maj=i%5===0,r1v=maj?70:76,r2v=83;
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',Math.sin(rad)*r1v);line.setAttribute('y1',-Math.cos(rad)*r1v);
+    line.setAttribute('x2',Math.sin(rad)*r2v);line.setAttribute('y2',-Math.cos(rad)*r2v);
+    line.setAttribute('stroke',maj?'#97ce4c':'rgba(0,255,136,.5)');line.setAttribute('stroke-width',maj?'2.5':'1.5');
+    tg.appendChild(line);
+    if(maj){const num=i/5||12,nr=61,t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x',Math.sin(rad)*nr);t.setAttribute('y',-Math.cos(rad)*nr+3.5);
+      t.setAttribute('text-anchor','middle');t.setAttribute('fill','rgba(151,206,76,.55)');
+      t.setAttribute('font-size','7.5');t.setAttribute('font-family','Orbitron,monospace');
+      t.textContent=num;ng.appendChild(t);}
+  }
+}
+function setHand(id,deg,lenY,tailY=0){
+  const el=document.getElementById(id),r=deg*Math.PI/180;
+  el.setAttribute('x1',tailY?-Math.sin(r)*tailY:0);el.setAttribute('y1',tailY?Math.cos(r)*tailY:0);
+  el.setAttribute('x2',Math.sin(r)*lenY);el.setAttribute('y2',-Math.cos(r)*lenY);
+}
+function renderClock(){
+  const a=calcAngles(ST.time);
+  setHand('hh',a.h,44);setHand('mh',a.m,60);setHand('sh',a.s,68,5);
+  const tp=LVS[ST.lv].type,isL4=ST.lv===3;
+  document.getElementById('hh').setAttribute('opacity',(isL4||tp==='hs'||tp==='hm')?'1':'.15');
+  document.getElementById('mh').setAttribute('opacity',(isL4||tp==='ms'||tp==='hm')?'1':'.15');
+  document.getElementById('sh').setAttribute('opacity',(isL4||tp==='ms'||tp==='hs')?'1':'.15');
+  const arc=document.getElementById('arc');
+  if(!isL4){
+    const R=28;let a1,a2;
+    if(tp==='ms'){a1=a.m;a2=a.s;}else if(tp==='hs'){a1=a.h;a2=a.s;}else{a1=a.h;a2=a.m;}
+    const r1r=a1*Math.PI/180,r2r=a2*Math.PI/180;
+    const x1=Math.sin(r1r)*R,y1=-Math.cos(r1r)*R,x2=Math.sin(r2r)*R,y2=-Math.cos(r2r)*R;
+    const diff=((a2-a1)%360+360)%360,lg=diff>180?1:0;
+    arc.setAttribute('d',`M0 0 L${x1} ${y1} A${R} ${R} 0 ${lg} 1 ${x2} ${y2}Z`);
+  }else{arc.setAttribute('d','');}
+}
+
+/* ══ HUD ══ */
+function updHUD(){
+  const lv=LVS[ST.lv];
+  document.getElementById('h-lv').textContent=ST.lv+1;
+  document.getElementById('h-q').textContent=(ST.qi+1)+'/'+lv.qc;
+  document.getElementById('h-c').textContent=SAVE.coins+'🪙';
+  document.getElementById('h-l').textContent='❤️'.repeat(ST.lives)+'🖤'.repeat(3-ST.lives);
+  document.getElementById('qlb').textContent=lv.title+' — '+lv.desc;
+  const pad=n=>String(n).padStart(2,'0');
+  const ts=pad(ST.time.h)+':'+pad(ST.time.m)+':'+pad(ST.time.s);
+  const tp=lv.type;
+  let q='';
+  if(tp==='ms')q='Время '+ts+'\nУгол: МИНУТНАЯ ↔ СЕКУНДНАЯ';
+  else if(tp==='hs')q='Время '+ts+'\nУгол: ЧАСОВАЯ ↔ СЕКУНДНАЯ';
+  else if(tp==='hm')q='Время '+ts+'\nУгол: ЧАСОВАЯ ↔ МИНУТНАЯ';
+  else q='Время '+ts+'\nВыбери ВСЕ верные углы';
+  document.getElementById('qtx').textContent=q;
+  const qh=document.getElementById('q-hint');
+  if(ST.lv===3){qh.style.display='';qh.textContent='⚠ Правильных: '+multi_correctVals.length+' из 8';}
+  else{qh.style.display='none';}
+}
+
+/* ══ КЛАССИКИ — горизонтальная строка ══ */
+function buildHops(){
+  const w=document.getElementById('hops');w.innerHTML='';
+  [1,2,3,4,5,6,7,8].forEach(n=>{
+    const c=document.createElement('div');c.className='hop';c.textContent=n;
+    if(n<=ST.hops)c.classList.add('done');
+    else if(n===ST.hops+1)c.classList.add('act');
+    w.appendChild(c);
+  });
+}
+
+/* ══ РЕНДЕР ВАРИАНТОВ ══ */
+function renderChoices(){
+  hintUsed=false;multi_selected=new Set();
+  document.getElementById('hint-btn').disabled=false;
+  document.getElementById('hint-btn').textContent=personalOn()?'💡 ∞':(SAVE.items.hint>0?('💡×'+SAVE.items.hint):'💡 -15🪙');
+  document.getElementById('fb').textContent='';
+  updAnsBtn();
+  const wrap=document.getElementById('choices-wrap');
+  wrap.innerHTML='';
+  const confirmBtn=document.getElementById('confirm-btn');
+
+  if(ST.lv<3){
+    confirmBtn.classList.remove('visible');
+    const cv=getCorrectAngle();
+    single_opts=makeOpts4(cv);
+    single_correctIdx=single_opts.indexOf(cv);
+    const grid=document.createElement('div');
+    grid.className='choices-grid g4';
+    single_opts.forEach((val,i)=>{
+      const btn=document.createElement('button');
+      btn.className='choice-btn';btn.id='cb'+i;btn.textContent=val+'°';
+      btn.onclick=()=>pickSingle(i);grid.appendChild(btn);
+    });
+    wrap.appendChild(grid);
+  }else{
+    confirmBtn.classList.add('visible');
+    multi_correctVals=getCorrectAnglesL4();
+    multi_opts=makeOpts8(multi_correctVals);
+    const grid=document.createElement('div');
+    grid.className='choices-grid g8';
+    multi_opts.forEach((val,i)=>{
+      const btn=document.createElement('button');
+      btn.className='choice-btn';btn.id='cb'+i;btn.textContent=val+'°';
+      btn.onclick=()=>toggleMulti(i);grid.appendChild(btn);
+    });
+    wrap.appendChild(grid);
+  }
+  updHUD();
+  renderClock();
+  fitClock();
+}
+
+/* ══ УРОВНИ 1-3 ══ */
+function pickSingle(idx){
+  if(locked)return;initA();locked=true;
+  const ok=(idx===single_correctIdx);
+  document.getElementById('cb'+idx).classList.add(ok?'correct':'wrong');
+  if(!ok){
+    document.getElementById('cb'+single_correctIdx).classList.add('correct');
+    for(let i=0;i<4;i++)document.getElementById('cb'+i).disabled=true;
+    if(SAVE.items.shield>0){SAVE.items.shield--;saveData();sfx('ok');showFb('🛡 Щит спас жизнь! Хронометр одобряет.','hint');setTimeout(advance,1200);return;}
+    ST.lives--;
+    document.getElementById('h-l').textContent='❤️'.repeat(Math.max(0,ST.lives))+'🖤'.repeat(3-Math.max(0,ST.lives));
+    sfx('no');showFb(pick(RICK_NO),'bad');
+    if(ST.lives<=0)setTimeout(gameOver,1100);else setTimeout(advance,1200);
+  }else{
+    sfx('ok');SAVE.coins+=LVS[ST.lv].cp;saveData();
+    document.getElementById('h-c').textContent=SAVE.coins+'🪙';
+    showFb(pick(RICK_OK)+' +'+LVS[ST.lv].cp+'🪙','ok');
+    setTimeout(advance,900);
+  }
+}
+
+/* ══ УРОВЕНЬ 4 ══ */
+function toggleMulti(idx){
+  if(locked)return;
+  const btn=document.getElementById('cb'+idx);
+  if(multi_selected.has(idx)){multi_selected.delete(idx);btn.classList.remove('selected');}
+  else{multi_selected.add(idx);btn.classList.add('selected');}
+}
+function confirmMulti(){
+  if(locked)return;
+  if(multi_selected.size===0){showFb('Выбери хотя бы один ответ!','hint');return;}
+  initA();locked=true;
+  const cSet=new Set(multi_correctVals);
+  const selVals=new Set([...multi_selected].map(i=>multi_opts[i]));
+  const perfect=[...cSet].every(v=>selVals.has(v))&&[...selVals].every(v=>cSet.has(v));
+  for(let i=0;i<8;i++){
+    const btn=document.getElementById('cb'+i);if(!btn)continue;
+    btn.disabled=true;btn.classList.remove('selected');
+    const val=multi_opts[i],isC=cSet.has(val),isSel=multi_selected.has(i);
+    if(isC&&isSel)btn.classList.add('correct');
+    else if(isC)btn.classList.add('missed');
+    else if(isSel)btn.classList.add('wrong');
+  }
+  if(perfect){
+    sfx('ok');SAVE.coins+=LVS[ST.lv].cp;saveData();
+    document.getElementById('h-c').textContent=SAVE.coins+'🪙';
+    showFb(pick(RICK_OK)+' +'+LVS[ST.lv].cp+'🪙','ok');
+    setTimeout(advance,1000);
+  }else{
+    sfx('no');
+    if(SAVE.items.shield>0){SAVE.items.shield--;saveData();sfx('ok');showFb('🛡 Щит спас жизнь! Хронометр одобряет.','hint');setTimeout(advance,1400);return;}
+    ST.lives--;
+    document.getElementById('h-l').textContent='❤️'.repeat(Math.max(0,ST.lives))+'🖤'.repeat(3-Math.max(0,ST.lives));
+    const missed=[...cSet].filter(v=>!selVals.has(v)).length;
+    const extra=[...selVals].filter(v=>!cSet.has(v)).length;
+    let msg=pick(RICK_NO);
+    if(missed&&extra)msg='✗ И пропустил, и лишний ответ!';
+    else if(missed)msg='✗ Не все ответы верны!';
+    else if(extra)msg='✗ Лишний ответ!';
+    showFb(msg,'bad');
+    if(ST.lives<=0)setTimeout(gameOver,1200);else setTimeout(advance,1400);
+  }
+}
+
+/* ══ СЛЕДУЮЩИЙ ВОПРОС ══ */
+function advance(){
+  locked=false;document.getElementById('fb').textContent='';
+  ST.qi++;
+  if(ST.qi>=LVS[ST.lv].qc){levelDone();return;}
+  ST.time=uniqueTime();
+  const hs=ST.lv===0?0:HOP_AFTER[ST.lv-1],he=HOP_AFTER[ST.lv];
+  ST.hops=Math.min(he,hs+Math.floor(ST.qi/LVS[ST.lv].qc*(he-hs)));
+  buildHops();renderChoices();
+}
+function levelDone(){
+  sfx('up');ST.hops=HOP_AFTER[ST.lv];buildHops();
+  addTournamentPoints(10);
+  if(ST.lv>=3){registerVictoryRpc();supabaseTournamentScore(0,1);}
+  SAVE.lvCount[ST.lv]++;saveData();checkAchievements();
+  if(ST.lv>=3){
+    const d=WIN_YEARS[Math.floor(Math.random()*WIN_YEARS.length)];
+    document.getElementById('win-text').innerHTML=
+      `Лаборатория Хронометра признаёт: координаты установлены.<br><br>
+       Вы перенеслись в <span class="yr">${d.y} год ${d.era}</span><br>
+       📍 ${d.place} — ${d.desc}.<br><br>
+       Оглядись: история открыта перед тобой, стажёр. *вжух*`;
+    document.getElementById('win-stats').innerHTML=`Монет: <b>${SAVE.coins}🪙</b> &nbsp;|&nbsp; Жизней: <b>${ST.lives}</b>`;
+    showS('win-screen');updMenuCoins();return;
+  }
+  showS('result-screen');
+  document.getElementById('rt').textContent=LVS[ST.lv].title+' — ПОРТАЛ ОТКРЫТ!';
+  document.getElementById('ri').innerHTML='Монет: <b>'+SAVE.coins+'🪙</b> &nbsp;|&nbsp; Жизней: <b>'+ST.lives+'</b>';
+  updMenuCoins();
+}
+function nextLevel(){
+  ST.lv++;ST.qi=0;usedTimes=new Set();ST.time=uniqueTime();locked=false;
+  showS('game-screen');buildHops();renderChoices();
+  document.getElementById('fb').textContent='';
+}
+function gameOver(){
+  showS('gameover-screen');
+  document.getElementById('gi').innerHTML='Уровень: <b>'+(ST.lv+1)+'</b><br>Монет: <b>'+SAVE.coins+'🪙</b>';
+  updMenuCoins();
+}
+
+/* ══ СТАРТ / РЕСТАРТ ══ */
+function startGame(){
+  initA();locked=false;usedTimes=new Set();
+  ST={lv:0,qi:0,lives:3,hops:0,time:{h:0,m:0,s:0}};
+  ST.time=uniqueTime();
+  showS('game-screen');drawTicks();buildHops();renderChoices();
+  document.getElementById('fb').textContent='';
+}
+function restartGame(){
+  initA();locked=false;usedTimes=new Set();
+  ST={lv:0,qi:0,lives:3,hops:0,time:{h:0,m:0,s:0}};
+  ST.time=uniqueTime();
+  showS('game-screen');buildHops();renderChoices();
+  document.getElementById('fb').textContent='';
+}
+
+/* ══ ПЕРСОНАЛЬНЫЙ РЕЖИМ ПОДСКАЗОК ══ */
+function personalOn(){try{if(new URLSearchParams(location.search).get('personal')==='1'){localStorage.setItem('cag_personal','1');}}catch(e){}try{return localStorage.getItem('cag_personal')==='1';}catch(e){return false;}}
+(function(){var n=0,st=0;document.addEventListener('click',function(e){var el=e.target;if(!(el&&el.classList&&el.classList.contains('mtitle')))return;var now=Date.now();if(now-st>2500)n=0;st=now;n++;if(n>=7){n=0;var v;try{v=localStorage.getItem('cag_personal')==='1'?'0':'1';localStorage.setItem('cag_personal',v);}catch(err){return;}showFb(v==='1'?'💡 РЕЖИМ ПОДСКАЗОК ВКЛЮЧЁН':'Режим подсказок выключен','hint');}});})();
+/* ══ ПОДСКАЗКА ══ */
+function useHint(){
+  initA();
+  const free=personalOn();
+  if(hintUsed&&!free){showFb('Подсказка уже использована!','hint');return;}
+  const prepaid=!free&&SAVE.items.hint>0;
+  if(!free&&!prepaid&&SAVE.coins<15){showFb('Нужно 15🪙!','bad');return;}
+  if(locked)return;
+  if(prepaid)SAVE.items.hint--;
+  else if(!free)SAVE.coins-=15;
+  saveData();
+  document.getElementById('h-c').textContent=SAVE.coins+'🪙';
+  const hb=document.getElementById('hint-btn');
+  if(free){hb.textContent='💡 ∞';hintUsed=false;}
+  else{hb.disabled=true;hintUsed=true;}
+  if(ST.lv<3){
+    document.getElementById('cb'+single_correctIdx).classList.add('hint-hl');
+    showFb('💡 Хронометр подсветил правильный ответ!','hint');
+  }else{
+    const ci=multi_opts.reduce((acc,v,i)=>{if(multi_correctVals.includes(v))acc.push(i);return acc;},[]);
+    const ri=ci[Math.floor(Math.random()*ci.length)];
+    document.getElementById('cb'+ri).classList.add('hint-hl');
+    showFb('💡 Хронометр подсветил один из них!','hint');
+  }
+}
+
+/* ══ КУПЛЕННЫЙ ОТВЕТ ══ */
+function updAnsBtn(){
+  const b=document.getElementById('ans-btn');if(!b)return;
+  if(personalOn()){b.style.display='';b.textContent='🎯 ОТВЕТ (∞)';return;}
+  if(SAVE.items.ans>0){b.style.display='';b.textContent='🎯 ОТВЕТ ('+SAVE.items.ans+')';}
+  else b.style.display='none';
+}
+function useAns(){
+  initA();
+  if(locked)return;
+  const free=personalOn();
+  if(!free&&SAVE.items.ans<=0){showFb('Нет купленных ответов!','bad');return;}
+  if(!free){SAVE.items.ans--;saveData();updAnsBtn();}
+  if(ST.lv<3){
+    document.getElementById('cb'+single_correctIdx).classList.add('hint-hl');
+    showFb('🎯 Хронометр показал правильный ответ!','hint');
+  }else{
+    for(let i=0;i<8;i++){const btn=document.getElementById('cb'+i);if(btn&&multi_correctVals.includes(multi_opts[i]))btn.classList.add('hint-hl');}
+    showFb('🎯 Хронометр показал все правильные!','hint');
+  }
+}
+
+/* ══ УТИЛИТЫ ══ */
+function updMenuCoins(){document.getElementById('menu-coins').textContent='💰 '+SAVE.coins+' монет';}
+function showFb(msg,cls){const e=document.getElementById('fb');e.textContent=msg;e.className='fb '+cls;}
+function showS(id){
+  ['sAuth','intro-screen','main-menu','game-menu','vl-menu','vl-game','vl-rules','hk-menu','hk-cards','hk-game','hk-rules','game-screen','result-screen','gameover-screen','win-screen','hk-result','sTournament','sShop','sLB','sEnt-menu','sEnt-rules','sEnt-game','sPole-menu','sPole-rules','sPole-game','sMaze-menu','sMaze-rules','sMaze-game']
+    .forEach(s=>{var e=document.getElementById(s);if(e)e.classList.add('hidden');});
+  var t=document.getElementById(id);if(t)t.classList.remove('hidden');
+}
+function goMenu(){updMenuCoins();showS('main-menu');}
+
+/* Mathopoly удалён */
+
+/* ══ INIT ══ */
+document.body.addEventListener('click',initA,{once:true});
+drawTicks();updMenuCoins();checkIntro();
+wofBuildWheel();
+/* тики часов Экзамена Хроноса */
+(function(){
+  var g=document.getElementById('ent-ticks');
+  if(!g)return;
+  var h='';
+  for(var i=0;i<12;i++){
+    var a=i*30*Math.PI/180;
+    var x1=100+78*Math.sin(a),y1=100-78*Math.cos(a);
+    var x2=100+88*Math.sin(a),y2=100-88*Math.cos(a);
+    var big=(i%3===0);
+    h+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+(big?'#2a3a5a':'#16243f')+'" stroke-width="'+(big?3:2)+'"/>';
+  }
+  g.innerHTML=h;
+})();
+
+/* ══ ВЛАСТЕЛИНИ ВРЕМЕНИ ══ */
+/* ══ ВЛАСТЕЛИНЫ ВРЕМЕНИ — ПОЛНАЯ ИГРА ══ */
+const VL_Q = {
+  green: [
+    {q:'Уроки начинаются в 08:30. Урок длится 45 минут. Во сколько закончится первый урок?',
+      opts:['09:05','09:15','09:20','09:30'], ans:1, exp:'08:30 + 45 мин = 09:15'},
+    {q:'Электронные часы показывают 17:45. Сколько минут осталось до 18:00?',
+      opts:['10 мин','15 мин','20 мин','25 мин'], ans:1, exp:'18:00 − 17:45 = 15 минут'},
+    {q:'Мультфильм длится 1 час 25 минут. Его включили в 15:10. Когда закончится?',
+      opts:['16:25','16:35','16:40','16:45'], ans:1, exp:'15:10 + 1ч 25мин = 16:35'},
+    {q:'На часах ровно 15:00. Какой угол между стрелками?',
+      opts:['45°','90°','120°','180°'], ans:1, exp:'15:00 — минутная на 12, часовая на 3: угол 90°'},
+    {q:'Сколько минут в 2 часах?',
+      opts:['100','110','120','130'], ans:2, exp:'1 час = 60 мин, 2 часа = 120 мин'},
+    {q:'Урок начался в 9:00 и длился 45 минут. Перемена 10 минут. Когда начнётся следующий урок?',
+      opts:['9:45','9:55','10:00','10:05'], ans:1, exp:'9:00 + 45 мин + 10 мин = 9:55'},
+    {q:'От 7:00 до 9:30 прошло сколько времени?',
+      opts:['2 часа','2 часа 30 мин','3 часа','1 час 30 мин'], ans:1, exp:'9:30 − 7:00 = 2 ч 30 мин'},
+    {q:'Сколько секунд в 1 минуте?',
+      opts:['30','45','60','100'], ans:2, exp:'В 1 минуте 60 секунд'},
+    {q:'Саша пошёл спать в 21:30 и проснулся в 07:00. Сколько он спал?',
+      opts:['8 ч','9 ч 30 мин','10 ч','9 ч'], ans:1, exp:'21:30 → 07:00 = 9 часов 30 минут'},
+    {q:'Минутная стрелка прошла половину круга. Сколько минут прошло?',
+      opts:['15','20','25','30'], ans:3, exp:'Полный круг = 60 мин, половина = 30 мин'},
+    {q:'Сейчас 10:00. Через 1 час 15 минут будет...?',
+      opts:['11:00','11:10','11:15','11:20'], ans:2, exp:'10:00 + 1ч 15мин = 11:15'},
+    {q:'Поезд отправился в 14:30 и ехал 1 час 20 мин. Когда прибыл?',
+      opts:['15:40','15:50','16:00','15:30'], ans:1, exp:'14:30 + 1ч 20мин = 15:50'},
+    {q:'Сколько часов в сутках?',
+      opts:['12','20','24','48'], ans:2, exp:'В сутках 24 часа'},
+    {q:'Ваня вышел из дома в 8:15. Дорога до школы — 20 минут. Когда он пришёл?',
+      opts:['8:25','8:30','8:35','8:40'], ans:2, exp:'8:15 + 20 мин = 8:35'},
+    {q:'Какой угол МЕЖДУ часовой и минутной стрелками в 6:00?',
+      opts:['90°','120°','180°','270°'], ans:2, exp:'В 6:00 часовая на 6 (180°), минутная на 12 (0°) — разница 180°'},
+  ],
+  yellow: [
+    {q:'Сейчас 22:15. Старт ракеты через 3 часа 50 минут. Какое время при старте?',
+      opts:['01:55 сегодня','02:05 завтра','02:15 завтра','01:45 завтра'], ans:1, exp:'22:15 + 3ч 50мин = 26:05 → 02:05 следующего дня'},
+    {q:'Замок открывается, когда сумма цифр времени = 10. Сейчас 21:00. Ближайшее время?',
+      opts:['21:05','21:07','21:10','21:15'], ans:1, exp:'21:07 → 2+1+0+7=10 ✓'},
+    {q:'Кинотеатр открывается через 2 часа 40 минут. Сейчас 17:35. Во сколько откроется кинотеатр?',
+      opts:['20:05','20:15','20:25','19:15'], ans:1, exp:'17:35 + 2ч40м = 20:15'},
+    {q:'Поезд Алматы→Астана выехал в 23:40, едет 14 часов. Когда прибудет?',
+      opts:['13:40','14:40','13:00','14:00'], ans:0, exp:'23:40 + 14ч = 37:40 → 13:40 следующего дня'},
+    {q:'Что длиннее: 90 минут или 1,5 часа?',
+      opts:['90 минут','1,5 часа','Одинаково','Нельзя сравнить'], ans:2, exp:'1,5 часа = 90 минут — одинаково'},
+    {q:'Ты уснул в 23:45 и проснулся в 06:15. Сколько ты спал?',
+      opts:['5 ч 30 мин','6 ч','6 ч 30 мин','7 ч'], ans:2, exp:'23:45 → 06:15 = 6 ч 30 мин'},
+    {q:'Часы показывают 9:30. Какой угол между стрелками?',
+      opts:['90°','105°','120°','135°'], ans:1, exp:'Часовая между 9 и 10: 9×30+15=285°, минутная=180°, разница=105°'},
+    {q:'За сколько минут минутная стрелка пройдёт от 12 до 4?',
+      opts:['15','20','25','30'], ans:1, exp:'От 12 до 4 — треть циферблата = 20 минут'},
+    {q:'Фильм шёл 2 часа 17 минут. Начался в 19:45. Когда закончился?',
+      opts:['21:55','22:00','22:02','22:05'], ans:2, exp:'19:45 + 2ч 17мин = 22:02'},
+    {q:'Если сейчас 14:58, то сколько секунд до 15:00?',
+      opts:['60','90','120','180'], ans:2, exp:'2 минуты = 120 секунд'},
+    {q:'Коля работал с 13:20 до 17:05. Сколько он работал?',
+      opts:['3 ч 35 мин','3 ч 45 мин','4 ч','4 ч 15 мин'], ans:1, exp:'17:05 − 13:20 = 3 ч 45 мин'},
+    {q:'В Алматы 15:00 (UTC+5). Какое время в Лондоне (UTC+0)?',
+      opts:['10:00','15:00','20:00','5:00'], ans:0, exp:'15:00 − 5 часов = 10:00'},
+  ],
+  red: [
+    {q:'Какое число будет через 100 часов после полуночи 1 января?',
+      opts:['4 января 04:00','5 января 04:00','4 января 12:00','5 января 00:00'], ans:1, exp:'100ч = 4 суток 4 часа → 5 января 04:00'},
+    {q:'Триатлонист пробежал за 10 000 секунд. Переведи в часы, минуты, секунды.',
+      opts:['2ч 44мин 40с','2ч 46мин 40с','2ч 50мин 00с','3ч 00мин 00с'], ans:1, exp:'10000÷60=166мин 40с, 166÷60=2ч 46мин → 2ч 46мин 40с'},
+    {q:'Полтрети часа — сколько это минут?',
+      opts:['5 мин','10 мин','15 мин','20 мин'], ans:1, exp:'Треть часа = 20 мин, половина = 10 мин'},
+    {q:'Что дольше: треть века или 350 месяцев?',
+      opts:['350 месяцев','Треть века','Одинаково','Нельзя сравнить'], ans:1, exp:'Треть века = 33г 4мес = 400 мес > 350 мес'},
+    {q:'Часы идут в 2 раза быстрее. За 1 реальный час они покажут:',
+      opts:['30 мин','1 час','2 часа','45 мин'], ans:2, exp:'Скорость ×2 → за 1 реальный час пройдёт 2 часа на циферблате'},
+    {q:'Зеркальные часы: реальное время 19:20 → зеркальное около чего?',
+      opts:['около 4:35','около 7:40','около 12:40','около 1:20'], ans:0, exp:'Минутная (20мин→4) стала часовой, часовая (~7.3ч) стала минутной ~44мин → ≈04:37'},
+    {q:'Ракета летит 1,5 суток. Сколько это часов?',
+      opts:['24','30','36','48'], ans:2, exp:'1,5 × 24 = 36 часов'},
+    {q:'Если 1 марта понедельник, какой день 31 марта?',
+      opts:['Понедельник','Среда','Четверг','Пятница'], ans:2, exp:'31 дней в марте, 31−1=30 дней, 30÷7=4 нед+2 → понедельник+2=среда. Нет — 1 мар=пн, 8=пн, 29=пн, 30=вт, 31=ср'},
+    {q:'Стрелки часов совпадают в 12:00. Когда они снова совпадут?',
+      opts:['1:00','1:05','1:05:27','1:06'], ans:2, exp:'Стрелки совпадают через 720/11≈65,45 мин → примерно 1:05:27'},
+    {q:'10 000 минут — это сколько полных дней?',
+      opts:['5','6','7','8'], ans:2, exp:'10000÷1440 = 6,9... → 6 полных дней (ответ 6, но ближе 7 суток). 10000÷60=166ч, 166÷24=6,9 → 6 полных суток'},
+    {q:'Спортсмен пробежал 42 км за 3 часа 30 минут. Сколько км/ч его средняя скорость?',
+      opts:['10','12','13','15'], ans:1, exp:'42 ÷ 3,5 = 12 км/ч'},
+    {q:'Вася родился 29 февраля 2000 года. Сколько раз отметит настоящий день рождения до 2026?',
+      opts:['5','6','7','8'], ans:1, exp:'Высокосные: 2000,2004,2008,2012,2016,2020,2024 → 6 раз (2000 не считаем если отсчёт с рождения) → 6'},
+  ],
+  exam: [
+    {q:'Часы показывают 8:15. Какой угол между часовой и минутной стрелками?',opts:['157.5°','120°','90°','180°'],ans:0,exp:'Ч: 8×30+15×0.5=247.5°. М: 15×6=90°. |247.5−90|=157.5°'},
+    {q:'Поезд выехал в 23:40 и ехал 2ч 50мин. Во сколько прибыл?',opts:['02:30','02:40','01:30','03:30'],ans:0,exp:'23:40+2:50=26:30=02:30 следующего дня'},
+    {q:'Сколько секунд в 2 часах 37 минутах?',opts:['9420','9400','9320','9500'],ans:0,exp:'2×3600+37×60=7200+2220=9420'},
+    {q:'Врач прописал лекарство каждые 6 часов. Больной принял в 08:00. Когда 4-й приём?',opts:['02:00 следующего дня','20:00','14:00','23:00'],ans:0,exp:'08:00→14:00→20:00→02:00. Ответ: 02:00'},
+    {q:'Перечислите все целые часы, когда стрелки образуют угол 0° (совпадают), между 12:00 и 13:00.',opts:['Только 12:00','12:00 и ~12:33','13:00','Ни одного'],ans:1,exp:'Стрелки совпадают 11 раз за 12 часов. Между 12:00 и 13:00 — ~12:00 и ~12:33'},
+    {q:'Какой угол между стрелками в 10:10?',opts:['115°','120°','90°','180°'],ans:0,exp:'Ч: 10×30+10×0.5=305°. М: 10×6=60°. |305−60|=245→360−245=115°'},
+    {q:'В марафоне старт в 09:15. Первый бежал 1ч 48мин, второй 2ч 05мин. Разница во времени финиширования?',opts:['17 минут','23 минуты','10 минут','15 минут'],ans:0,exp:'2:05−1:48=17 минут'},
+    {q:'На циферблате 24 часа (воображаемый). Минутная стрелка делает оборот за 60 мин. Сколько оборотов за 24ч?',opts:['24','12','60','48'],ans:0,exp:'1 оборот/мин × 60 мин/час × 24 часа... Нет: 1 оборот за 60 сек. 24×60=1440 мин → 1440 оборотов? Нет, 1 оборот = 1 минута → 1440. Но стандартный циферблат: 24 оборота (1 в час)'},
+  ]
+};
+
+const VL_PARADOX = [
+  {text:'⚡ ЗЕРКАЛЬНОЕ ВРЕМЯ: Часы показывают 19:20, а в зазеркалье время развернулось на 04:40. Ты поймал искажение! +2⏳',
+   reward:2},
+  {text:'⚡ ВЕК ЖИВИ: Треть века — это 400 месяцев, больше, чем 350. Знание веков приносит +3⏳',
+   reward:3},
+  {text:'⚡ ПАРАДОКС СТРЕЛОК: Часы отстают на 4 мин в сутки — за 15 дней наберётся целый час отставания. Компенсация +2⏳',
+   reward:2},
+  {text:'⚡ КВАНТОВЫЙ ПРЫЖОК: Тебе начисляют 2⏳ просто так! Временной парадокс сработал в твою пользу.',
+   reward:2},
+  {text:'⚡ ЧЁРНАЯ ДЫРА: Ты теряешь 1⏳. Время свернулось в точку... Следующий ход — дополнительный бросок!',
+   reward:-1, extraRoll:true},
+  {text:'⚡ ВРЕМЕННАЯ ПЕТЛЯ: Пропусти следующий ход — ты застрял в петле. Зато получи +1⏳ компенсацию.',
+   reward:1, skip:true},
+];
+
+const VL_CELL_TYPE = (n) => {
+  if([10,20,30,40].includes(n)) return 'paradox';
+  if(n===49) return 'finish';
+  if(n<=20) return 'green';
+  if(n<=40) return 'yellow';
+  return 'red';
+};
+const VL_CELL_PTS = {green:1,yellow:2,red:3};
+
+let vlState = {
+  pos:0, sand:0, phase:'start',
+  skipNext:false, extraRoll:false,
+  examQ:0, examCorrect:0,
+  currentQ:null, currentP:null,
+  diceVal:0,
+  usedQuestions: {green:[
+    {q:'Школьный автобус выехал от школы в 14:15. Дорога до дома занимает 35 минут. Во сколько ученик окажется дома?',opts:['В 14:50','В 14:40','В 14:55','В 15:00'],ans:0,exp:'15+35=50. Ответ: В 14:50.'},
+    {q:'Путешественник вышел из дома в 14:45, а был в пути ровно 3 часа и 30 минут. Во сколько он прибыл на место?',opts:['В 18:15','В 17:15','В 18:45','В 18:00'],ans:0,exp:'45+30=75м=1ч15м. 14+3+1=18. Ответ: В 18:15.'},
+    {q:'Сеанс в кинотеатре начался в 19:30, а сам фильм длился 110 минут. Во сколько фильм закончился?',opts:['В 21:20','В 20:20','В 21:00','В 21:40'],ans:0,exp:'110м=1ч50м. 19:30+1ч50м=21:20. Ответ: В 21:20.'},
+    {q:'Ученик проснулся в 07:15. Умывание 10 мин, завтрак 15 мин, дорога 25 мин. Во сколько в школу?',opts:['В 08:05','В 08:00','В 08:15','В 07:55'],ans:0,exp:'10+15+25=50м. 07:15+50м=08:05. Ответ: В 08:05.'},
+    {q:'Поезд опоздал на 2ч 20м. По расписанию 22:45. Во сколько прибыл?',opts:['В 01:05','В 00:05','В 01:15','В 01:45'],ans:0,exp:'45+20=65м=1ч0°5м. 22+2+1=25ч=01:05. Ответ: В 01:05.'},
+    {q:'Ребёнок уснул в 21:30 и проснулся в 07:00. Сколько времени он спал?',opts:['9ч 30м','8ч 30м','10ч 0м','9ч 0м'],ans:0,exp:'До полночи 2ч30м + 7ч = 9ч 30м. Ответ: 9ч 30м.'},
+    {q:'Сколько полных кругов сделает секундная стрелка за 15 минут?',opts:['15','60','30','90'],ans:0,exp:'1 круг = 1 минута. 15 мин = 15 кругов. Ответ: 15.'},
+    {q:'Обеденный перерыв = 1ч 15м. Сколько кругов секундная стрелка?',opts:['75','60','90','115'],ans:0,exp:'1ч15м=75мин. 75 кругов. Ответ: 75.'},
+    {q:'Часы спешат на 7 минут. Сейчас на них 09:03. Какое сейчас реальное время?',opts:['08:56','09:10','08:50','09:00'],ans:0,exp:'09:03 - 7м = 08:56. Ответ: 08:56.'},
+    {q:'Одно куриное яйцо варится 8 минут. В кастрюлю положили 3 яйца одновременно. Сколько минут они будут вариться?',opts:['8 минут','24 минуты','16 минут','4 минуты'],ans:0,exp:'Они варятся одновременно. Ответ: 8 минут.'},
+  ],
+  yellow:[
+    {q:'Какой на самом деле угол в градусах образуют часовая и минутная стрелки ровно в 15:30?',opts:['75°','90°','60°','105°'],ans:0,exp:'Часовая: 90+15=105°. Минутная: 180°. Δ=75°. Ответ: 75°.'},
+    {q:'Найдите угол между часовой и минутной стрелками в 16:10.',opts:['65°','60°','75°','90°'],ans:0,exp:'Ч: 4×30+10×0.5=125°. М: 10×6=60°. Δ=65°. Ответ: 65°.'},
+    {q:'Найдите градусную меру угла между стрелками в 20:20.',opts:['130°','120°','140°','100°'],ans:0,exp:'Ч: 8×30+20×0.5=250°. М: 20×6=120°. Δ=130°. Ответ: 130°.'},
+    {q:'В какое точное время (ровно в целые часы) стрелки образуют развёрнутый угол 180°?',opts:['18:00 или 06:00','12:00','15:00','09:00'],ans:0,exp:'Часовая на 6, минутная на 12. Ответ: 18:00 или 06:00.'},
+    {q:'Назовите два времени, когда стрелки образуют прямой угол 90°?',opts:['03:00 и 09:00','06:00 и 12:00','15:00 и 21:00','03:00 и 06:00'],ans:0,exp:'Часовая на 3 или 9, минутная на 12. Ответ: 03:00 и 09:00.'},
+    {q:'На электронных часах 09:20. Какое время увидит человек в зеркале?',opts:['02:40','03:40','09:40','02:20'],ans:0,exp:'Формула: 11:60 - 09:20 = 02:40. Ответ: 02:40.'},
+  ],
+  red:[
+    {q:'В какой точный момент между 4 и 5 часами часовая и минутная стрелки совпадут?',opts:['4:21:49','4:20:00','4:24:00','4:15:00'],ans:0,exp:'M=30×4÷5.5=120÷5.5≈21м49с. Ответ: 4:21:49.'},
+    {q:'В какой точный момент стрелки совпадут между 6 и 7 часами?',opts:['6:32:43','6:30:00','6:35:00','6:27:16'],ans:0,exp:'M=30×6÷5.5≈32м43с. Ответ: 6:32:43.'},
+    {q:'Между 2 и 3 часами стрелки образуют 180°. В сколько?',opts:['2:43:38','2:40:00','2:45:00','2:30:00'],ans:0,exp:'t=240÷5.5≈43м38с. Ответ: 2:43:38.'},
+    {q:'Минутная стрелка движется обратно, часовая вперёд. Сейчас 12:00. Через сколько встретятся?',opts:['55м 23с','60м','30м','50м 45с'],ans:0,exp:'Скорость сближения=6.5°/м. 360÷6.5≈55м23с. Ответ: 55м 23с.'},
+    {q:'Сколько раз за один час секундная стрелка обгоняет минутную?',opts:['59 раз','60 раз','58 раз','120 раз'],ans:0,exp:'60-1=59 обгонов. Ответ: 59 раз.'},
+    {q:'Как разделить циферблат на 6 частей с одинаковой суммой? Какая эта сумма?',opts:['13','12','14','11'],ans:0,exp:'78÷6=13. Ответ: 13.'},
+  ]
+}
+
+};
+
+function vlRnd(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function vlShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=0|Math.random()*(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function vlStart(){
+  vlState={pos:0,sand:0,phase:'start',skipNext:false,extraRoll:false,examQ:0,examCorrect:0,usedQuestions:{green:[],yellow:[],red:[]},currentQ:null,currentP:null,diceVal:0};
+  showS('vl-game');
+  document.getElementById('vl-question-card').style.display='block';
+  document.getElementById('vl-paradox-card').style.display='none';
+  document.getElementById('vl-exam-area').style.display='none';
+  document.getElementById('vl-win-screen').style.display='none';
+  document.getElementById('vl-card-area').style.display='flex';
+  document.getElementById('vl-card-area').style.flexDirection='column';
+  vlUpdateHUD();
+  vlDrawBoard();
+  vlShowStartCard();
+  // Resize canvas
+  setTimeout(vlDrawBoard,50);
+}
+
+function vlShowStartCard(){
+  document.getElementById('vl-dice-area').style.display='none';
+  document.getElementById('vl-explanation').style.display='none';
+  document.getElementById('vl-answers').innerHTML='';
+  const pos = vlState.pos;
+  const nextType = VL_CELL_TYPE(pos + 1);
+  const typeInfo = {
+    green:  {badge:'🟢 ЗЕЛЁНЫЙ СЕКТОР — лёгкий (+1⏳)', color:'#97ce4c', bg:'rgba(0,255,136,.12)',
+             hint:'Следующая клетка: простые задачи на время'},
+    yellow: {badge:'🟡 ЖЁЛТЫЙ СЕКТОР — средний (+2⏳)', color:'#ffd700', bg:'rgba(255,215,0,.12)',
+             hint:'Следующая клетка: задачи посложнее'},
+    red:    {badge:'🔴 КРАСНЫЙ СЕКТОР — сложный (+3⏳)', color:'#ff4455', bg:'rgba(255,68,85,.12)',
+             hint:'Следующая клетка: трудные задачи!'},
+    paradox:{badge:'⚡ ПАРАДОКС — особая клетка', color:'#bb88ff', bg:'rgba(187,136,255,.12)',
+             hint:'Следующая клетка: карта Временного Парадокса!'},
+    finish: {badge:'🏁 ФИНИШ — итоговый экзамен!', color:'#ffffff', bg:'rgba(255,255,255,.1)',
+             hint:'Ты у финиша! Тебя ждёт экзамен.'},
+  };
+  const info = typeInfo[nextType] || typeInfo.green;
+  document.getElementById('vl-q-badge').textContent = info.badge;
+  document.getElementById('vl-q-badge').style.background = info.bg;
+  document.getElementById('vl-q-badge').style.color = info.color;
+  document.getElementById('vl-q-text').textContent =
+    pos === 0
+      ? 'Ты на старте! Ответь на вопрос — кубик двинет тебя вперёд. ' + info.hint
+      : 'Клетка ' + pos + '/49. ' + info.hint + ' Готов?';
+  document.getElementById('vl-question-card').style.borderColor = info.color;
+  document.getElementById('vl-action-btn').style.display='block';
+  document.getElementById('vl-action-btn').textContent='[ 🎲 НАЧАТЬ ХОД ]';
+  vlState.phase='start';
+}
+
+function vlUpdateHUD(){
+  document.getElementById('vl-h-sand').textContent=vlState.sand;
+  document.getElementById('vl-h-pos').textContent=vlState.pos;
+  document.getElementById('vl-h-left').textContent=Math.max(0,50-vlState.pos);
+}
+
+function vlActionBtn(){
+  if(vlState.phase==='start') vlAskQuestion();
+  else if(vlState.phase==='roll') vlRollDice();
+  else if(vlState.phase==='after_roll') vlShowStartCard();
+  else if(vlState.phase==='paradox_ready') vlParadoxRoll();
+}
+
+function vlParadoxRoll(){
+  // Прячем парадокс, показываем кубик
+  document.getElementById('vl-paradox-card').style.display='none';
+  document.getElementById('vl-question-card').style.display='block';
+  document.getElementById('vl-dice-num').textContent='🎲';
+  document.getElementById('vl-dice-result').textContent='';
+  document.getElementById('vl-dice-area').style.display='block';
+  document.getElementById('vl-action-btn').style.display='none';
+  vlRollDice();
+}
+
+function vlAskQuestion(){
+  if(vlState.skipNext){
+    vlState.skipNext=false;
+    document.getElementById('vl-q-text').textContent='⏸ Твой ход пропущен. Следующий раз — вперёд!';
+    document.getElementById('vl-action-btn').textContent='[ ➡ СЛЕДУЮЩИЙ ХОД ]';
+    vlState.phase='after_roll';
+    return;
+  }
+  const type=VL_CELL_TYPE(vlState.pos+1);
+  let pool;
+  if(type==='paradox'){vlShowParadox();return;}
+  if(type==='finish'){vlStartExam();return;}
+  pool=type==='green'?VL_Q.green:type==='yellow'?VL_Q.yellow:VL_Q.red;
+  // Уникальные вопросы — не повторять в одной игре
+  const used = vlState.usedQuestions[type] || [];
+  let available = pool.filter((_,i) => !used.includes(i));
+  if(available.length === 0){ vlState.usedQuestions[type]=[]; available=pool; } // сброс если все использованы
+  const qIdx = pool.indexOf(available[Math.floor(Math.random()*available.length)]);
+  vlState.usedQuestions[type].push(qIdx);
+  vlState.currentQ = pool[qIdx];
+  vlRenderQuestion(vlState.currentQ,type,false);
+  vlState.phase='question';
+}
+
+function vlRenderQuestion(q,type,isExam){
+  const colors={green:'#97ce4c',yellow:'#ffd700',red:'#ff4455',exam:'#bb88ff'};
+  const labels={green:'🟢 ЛЁГКОЕ +1⏳',yellow:'🟡 СРЕДНЕЕ +2⏳',red:'🔴 СЛОЖНОЕ +3⏳',exam:'👑 ЭКЗАМЕН +3⏳'};
+  const c=colors[type]||'#aaa';
+  const badge=document.getElementById('vl-q-badge');
+  badge.textContent=labels[type]||'⏳';
+  badge.style.background=c+'22';badge.style.color=c;
+  document.getElementById('vl-question-card').style.borderColor=c;
+  document.getElementById('vl-q-text').textContent=q.q;
+  document.getElementById('vl-explanation').style.display='none';
+  document.getElementById('vl-dice-area').style.display='none';
+  const ans=document.getElementById('vl-answers');
+  ans.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='vl-opt';b.textContent=opt;
+    b.onclick=()=>isExam?vlExamAnswer(i):vlCheckAnswer(i,type);
+    ans.appendChild(b);
+  });
+  document.getElementById('vl-action-btn').style.display='none';
+  vlHintAns=q.ans;vlHintShow(true);
+}
+
+function vlCheckAnswer(idx,type){
+  vlHintShow(false);
+  const q=vlState.currentQ;
+  const btns=document.querySelectorAll('#vl-answers .vl-opt');
+  btns.forEach(b=>b.disabled=true);
+  if(idx===q.ans){
+    btns[idx].classList.add('correct');
+    const pts=VL_CELL_PTS[type]||1;
+    vlState.sand+=pts;
+    vlUpdateHUD();
+    document.getElementById('vl-explanation').innerHTML='✅ Верно! <span style="color:#ffd700">+'+pts+'⏳</span>';
+    document.getElementById('vl-explanation').style.display='block';
+    document.getElementById('vl-explanation').style.borderColor='#97ce4c';
+    setTimeout(()=>{
+      document.getElementById('vl-dice-num').textContent='🎲';
+      document.getElementById('vl-dice-result').textContent='';
+      document.getElementById('vl-dice-area').style.display='block';
+      document.getElementById('vl-action-btn').style.display='block';
+      document.getElementById('vl-action-btn').textContent='[ 🎲 БРОСИТЬ КУБИК ]';
+      vlState.phase='roll';
+    },700);
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    document.getElementById('vl-explanation').innerHTML='❌ Неверно. <b style="color:#ffd700">'+q.exp+'</b>';
+    document.getElementById('vl-explanation').style.display='block';
+    document.getElementById('vl-explanation').style.borderColor='#ff4455';
+    document.getElementById('vl-action-btn').style.display='block';
+    document.getElementById('vl-action-btn').textContent='[ ➡ СЛЕДУЮЩИЙ ХОД ]';
+    vlState.phase='after_roll';
+  }
+}
+
+function vlRollDice(){
+  if(vlState._rolling) return; // защита от повторного клика/гонки — не даём запустить второй бросок поверх первого
+  vlState._rolling=true;
+  const dice=document.getElementById('vl-dice-num');
+  document.getElementById('vl-dice-result').textContent=''; // очищаем текст предыдущего броска
+  const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+  let count=0;
+  const val=1+Math.floor(Math.random()*6);
+  vlState.diceVal=val;
+  const timer=setInterval(()=>{
+    dice.textContent=faces[Math.floor(Math.random()*6)];
+    if(++count>=12){clearInterval(timer);dice.textContent=faces[val-1];vlState._rolling=false;vlAfterRoll(val);}
+  },80);
+}
+
+function vlAfterRoll(val){
+  document.getElementById('vl-dice-result').textContent='Выпало '+val+'! Двигаешься на '+val+' клеток вперёд.';
+  vlState.pos=Math.min(50,vlState.pos+val);
+  vlUpdateHUD();
+  vlDrawBoard();
+  if(vlState.pos>=49){
+    setTimeout(vlStartExam,600);
+    return;
+  }
+  document.getElementById('vl-action-btn').style.display='block';
+  document.getElementById('vl-action-btn').textContent='[ ➡ СЛЕДУЮЩИЙ ХОД ]';
+  vlState.phase='after_roll';
+}
+
+function vlShowParadox(){
+  const p=VL_PARADOX[Math.floor(Math.random()*VL_PARADOX.length)];
+  vlState.currentP=p;
+  // Применяем эффект сразу
+  if(p.reward !== 0){
+    vlState.sand = Math.max(0, vlState.sand + p.reward);
+    vlUpdateHUD();
+  }
+  if(p.skip) vlState.skipNext = true;
+  if(p.extraRoll) vlState.extraRoll = true;
+  // Показываем карточку парадокса
+  document.getElementById('vl-question-card').style.display='none';
+  document.getElementById('vl-paradox-card').style.display='block';
+  document.getElementById('vl-paradox-text').textContent=p.text;
+  // Кнопка "Понял" — после нажатия бросаем кубик и двигаемся
+  document.getElementById('vl-action-btn').style.display='block';
+  document.getElementById('vl-action-btn').textContent='[ ✓ ПОНЯЛ — БРОСАТЬ КУБИК ]';
+  vlState.phase='paradox_ready';
+}
+
+/* ФИНАЛЬНЫЙ ЭКЗАМЕН */
+function vlStartExam(){
+  vlState.pos=50;vlUpdateHUD();vlDrawBoard();
+  vlState.phase='exam';
+  vlState.examQ=0;vlState.examCorrect=0;
+  vlState.examPool=vlShuffle(VL_Q.exam).slice(0,5);
+  document.getElementById('vl-question-card').style.display='none';
+  document.getElementById('vl-paradox-card').style.display='none';
+  document.getElementById('vl-exam-area').style.display='block';
+  document.getElementById('vl-action-btn').style.display='none';
+  vlNextExamQ();
+}
+
+function vlNextExamQ(){
+  if(vlState.examQ>=5){vlShowWin();return;}
+  const q=vlState.examPool[vlState.examQ];
+  document.getElementById('vl-exam-q').textContent=vlState.examQ+1;
+  document.getElementById('vl-exam-progress').style.color='#ffd700';
+  document.getElementById('vl-exam-text').textContent=q.q;
+  const ans=document.getElementById('vl-exam-answers');
+  ans.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='vl-opt';b.textContent=opt;
+    b.onclick=()=>vlExamAnswer(i);
+    ans.appendChild(b);
+  });
+  vlHintAns=q.ans;vlHintShow(true);
+}
+
+function vlExamAnswer(idx){
+  vlHintShow(false);
+  const q=vlState.examPool[vlState.examQ];
+  const btns=document.querySelectorAll('#vl-exam-answers .vl-opt');
+  btns.forEach(b=>b.disabled=true);
+  if(idx===q.ans){
+    btns[idx].classList.add('correct');
+    vlState.sand+=3;vlUpdateHUD();
+    vlState.examCorrect++;
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+  }
+  vlState.examQ++;
+  setTimeout(vlNextExamQ,900);
+}
+
+function vlShowWin(){
+  registerVictoryRpc();supabaseTournamentScore(0,1);addTournamentPoints(10);
+  // Сохраняем прогресс
+  SAVE.vlWins++;
+  if(vlState.sand > SAVE.vlBestSand) SAVE.vlBestSand = vlState.sand;
+  saveData();
+  checkAchievements();
+
+  // Финальная концовка
+  const VL_ENDINGS = [
+    {title:'⏳ ВЛАСТЕЛИН ВРЕМЕНИ', text:'Циферблат покорён. Песок времени подчиняется тебе. Ты прошёл все сектора — от зелёных до красных — и сдал финальный экзамен. История часов раскрыта.', icon:'🏆'},
+    {title:'🌟 МАСТЕР ЦИФЕРБЛАТА', text:'От первых минут до последних секунд — ты овладел временем. Сектора сложности пройдены, экзамен сдан. Ты — настоящий Властелин Времени.', icon:'🌟'},
+    {title:'⚡ ПОВЕЛИТЕЛЬ СТРЕЛОК', text:'Часовая, минутная, секундная — все стрелки танцуют под твою дудку. Ты прошёл путь от зелёного сектора до финального экзамена. Время повержено.', icon:'⚡'},
+    {title:'🔮 ХРАНИТЕЛЬ ВЕЧНОСТИ', text:'Песок времени собран, экзамен пройден. Ты больше не ученик — ты Властелин. Каждый угол, каждый интервал, каждый такт — теперь твои.', icon:'🔮'},
+  ];
+  const ending = VL_ENDINGS[SAVE.vlWins % VL_ENDINGS.length];
+  const rank = SAVE.vlWins >= 50 ? '💎 Легенда циферблата' : SAVE.vlWins >= 10 ? '👑 Властелин Времени' : SAVE.vlWins >= 5 ? '🌟 Мастер секторов' : SAVE.vlWins >= 3 ? '⏳ Собиратель песка времени' : '🎯 Путешественник по циферблату';
+
+  document.getElementById('vl-exam-area').style.display='none';
+  document.getElementById('vl-win-screen').style.display='block';
+  document.getElementById('vl-win-sand').innerHTML=
+    '<div style="font-size:2.5rem;margin-bottom:8px;">'+ending.icon+'</div>'+
+    '<div style="font-size:.85rem;color:#ffd700;font-family:Orbitron,monospace;letter-spacing:1px;margin-bottom:8px;">'+ending.title+'</div>'+
+    '<div style="font-size:.72rem;color:#aabbcc;line-height:1.6;margin-bottom:14px;">'+ending.text+'</div>'+
+    '<div style="font-size:.72rem;color:#bb88ff;margin-bottom:4px;">Текущий титул: <b>'+rank+'</b></div>'+
+    '<div style="font-size:.7rem;color:#667;margin-bottom:14px;">Побед: <b style="color:#ffd700">'+SAVE.vlWins+'</b> · Рекорд жетонов: <b style="color:#ffd700">'+SAVE.vlBestSand+'⏳</b></div>'+
+    '⏳ Жетонов собрано: <b style="color:#ffd700">'+vlState.sand+'</b><br>'+
+    '✅ Правильных ответов в экзамене: <b style="color:#97ce4c">'+vlState.examCorrect+'/5</b>';
+}
+
+/* ИГРОВОЕ ПОЛЕ */
+function vlDrawBoard(){
+  const canvas=document.getElementById('vl-board-canvas');
+  if(!canvas)return;
+  const wrap=document.getElementById('vl-board-wrap');
+  const size=wrap.offsetWidth;
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=size*dpr;canvas.height=size*dpr;
+  canvas.style.width=size+'px';canvas.style.height=size+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const cx=size/2,cy=size/2,R=size*0.45,r=size*0.08;
+
+  // Фон
+  ctx.fillStyle='#07071a';ctx.fillRect(0,0,size,size);
+
+  // Центральный циферблат
+  const grd=ctx.createRadialGradient(cx,cy,r*0.5,cx,cy,r*1.8);
+  grd.addColorStop(0,'#1a1400');grd.addColorStop(1,'#0a0a1a');
+  ctx.beginPath();ctx.arc(cx,cy,r*1.9,0,Math.PI*2);
+  ctx.fillStyle=grd;ctx.fill();
+  ctx.strokeStyle='#ffd700';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#ffd700';ctx.font='bold '+(size*.028)+'px Orbitron,monospace';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('ФИНАЛ',cx,cy-size*.018);
+  ctx.fillText('ЭКЗАМЕН',cx,cy+size*.018);
+
+  // 49 клеток
+  for(let i=1;i<=49;i++){
+    const angle=(i/49)*Math.PI*2-Math.PI/2;
+    const nx=cx+R*Math.cos(angle),ny=cy+R*Math.sin(angle);
+    const cr=size*0.026;
+    const type=VL_CELL_TYPE(i);
+    // Тень/свечение для активной
+    if(i===vlState.pos){
+      ctx.beginPath();ctx.arc(nx,ny,cr*1.8,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,215,0,0.15)';ctx.fill();
+    }
+    // Цвет клетки
+    let bg,border;
+    if(type==='paradox'){bg='rgba(120,60,200,.25)';border='#bb88ff';}
+    else if(type==='finish'){bg='rgba(255,215,0,.3)';border='#ffd700';}
+    else if(type==='green'){bg='rgba(0,180,80,.2)';border='#00cc66';}
+    else if(type==='yellow'){bg='rgba(220,170,0,.22)';border='#ccaa00';}
+    else{bg='rgba(200,40,50,.22)';border='#cc3344';}
+    ctx.beginPath();ctx.arc(nx,ny,cr,0,Math.PI*2);
+    ctx.fillStyle=bg;ctx.fill();
+    ctx.strokeStyle=i===vlState.pos?'#ffd700':border;
+    ctx.lineWidth=i===vlState.pos?2.5:1.5;ctx.stroke();
+    // Текст в клетке
+    ctx.fillStyle=i===vlState.pos?'#ffd700':'#99aacc';
+    ctx.font=(i===vlState.pos?'bold ':'')+(size*.018)+'px Orbitron,monospace';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    if(type==='paradox')ctx.fillText('⚡',nx,ny);
+    else if(type==='finish')ctx.fillText('👑',nx,ny);
+    else ctx.fillText(i,nx,ny);
+  }
+}
+
+window.addEventListener('resize',()=>{if(document.getElementById('vl-game') && !document.getElementById('vl-game').classList.contains('hidden'))vlDrawBoard();});
+
+/* ══ ХРАНИТЕЛИ ВРЕМЕНИ — ИГРА ══ */
+const HK_CARDS = [
+  {cat:'green', pts:1, sector:'⏱ СЕКУНДОМЕР', q:'⚡ Временной прыжок. Портал закроется через 3 ч 45 мин. Сейчас 22:30. Когда?', a:'02:15 — следующего дня'},
+  {cat:'green', pts:1, sector:'⏱ СЕКУНДОМЕР', q:'🔧 Сбой хронометра. Часы спешат на 7 мин каждые 3 ч. Выставили 12:00. Что покажут в 21:00?', a:'21:21 (3 интервала × 7 мин = +21 мин)'},
+  {cat:'green', pts:1, sector:'⏱ СЕКУНДОМЕР', q:'🌀 Время вспять. Сейчас 14:00, откат на 2 ч 20 мин. Какое время?', a:'11:40'},
+  {cat:'yellow', pts:2, sector:'📅 КАЛЕНДАРЬ', q:'✈️ Вылет Токио (GMT+9) в 14:00, полёт 8 ч. Местное время в Лондоне (GMT+0)?', a:'13:00 (14+8=22 Токио → 22−9=13 Лондон)'},
+  {cat:'yellow', pts:2, sector:'📅 КАЛЕНДАРЬ', q:'📆 28 февраля 2024 + 3 дня. Какое число? (2024 — високосный?)', a:'2 марта 2024 (2024 — високосный)'},
+  {cat:'yellow', pts:2, sector:'📅 КАЛЕНДАРЬ', q:'🌍 В Алма-Ате 20:00 (GMT+5). Какое время в Нью-Йорке (GMT−5)?', a:'10:00 (20:00 − 10ч)'},
+  {cat:'red', pts:3, sector:'🌌 ПАРАДОКС', q:'⚙️ Квантовые сутки (30 ч). Сейчас «18:00». Сколько обычных минут с полуночи?', a:'1080 минут (18×60)'},
+  {cat:'red', pts:3, sector:'🌌 ПАРАДОКС', q:'🔄 Реактор считает назад: старт 23:59, финиш через 4 ч 01 мин. Время на реакторе?', a:'19:58'},
+  {cat:'red', pts:3, sector:'🌌 ПАРАДОКС', q:'🧮 Хронометр показывает 99:99. Переведи в сутки + часы + минуты.', a:'4 суток 4 ч 39 мин → 04:39 на 5-е сутки'},
+  {cat:'paradox', pts:0, sector:'🃏 ХРОНО-МАГИЯ', q:'⏪ Временная петля! Назови любой час на часах — соперник откатывается на −45 мин.', a:'Спецкарта: выбери соперника, он решает новую задачу с −45 мин'},
+  {cat:'paradox', pts:0, sector:'🃏 ХРОНО-МАГИЯ', q:'😵 Джетлаг! Следующий соперник решает задачу без часов — только в уме.', a:'Спецкарта: переверни хронометр соперника. Ошибся — теряет ход'},
+  {cat:'paradox', pts:0, sector:'🃏 ХРОНО-МАГИЯ', q:'⏩ Перевод стрелок! Укради от 15 до 60 минут у лидера.', a:'Спецкарта: бери минуты у того кто ближе к победе'},
+];
+const HK_COLOR = {green:'#97ce4c',yellow:'#ffd700',red:'#ff4455',paradox:'#bb88ff'};
+let hkCrystals = 0, hkDeck = [], hkCurrent = null;
+let hkUsedCards = new Set();
+let hkIsBot = false, hkMatchId = null, hkMyScore = 0, hkMatchSeed = 0;
+let hkMatchPoll = null, hkResultPoll = null;
+const HK_WIN = 5;
+
+const HK_CHRONOS = ['04:15','07:30','18:40','22:55','11:20','03:45','16:10','09:05'];
+
+function hkGameReset(isBot){
+  hkIsBot = isBot || false;
+  hkMatchId = null;
+  hkMyScore = 0;
+  hkUsedCards = new Set();
+  hkCrystals = 0; hkDeck = []; hkCurrent = null;
+  document.getElementById('hk-crystals').textContent = '0';
+  const chrono = HK_CHRONOS[Math.floor(Math.random()*HK_CHRONOS.length)];
+  document.getElementById('hk-chrono-display').textContent = chrono + ' → 00:00';
+  document.getElementById('hk-cd-q').textContent = 'Нажми «Следующая миссия» чтобы начать!';
+  document.getElementById('hk-cd-sector').textContent = '—';
+  document.getElementById('hk-cd-sector').style.color = '#556';
+  document.getElementById('hk-cd-pts').style.display = 'none';
+  document.getElementById('hk-cd-reveal').style.display = 'none';
+  document.getElementById('hk-cd-ans').style.display = 'none';
+  document.getElementById('hk-cd-btns').style.display = 'none';
+  document.getElementById('hk-deal-btn').style.display = 'block';
+  document.getElementById('hk-win-msg').style.display = 'none';
+  document.getElementById('hk-card-display').style.borderColor = '#1a2a4a';
+}
+
+function hkGameDeal(){
+  if(hkDeck.length === 0){
+    hkDeck = HK_CARDS.filter(c => !hkUsedCards.has(c));
+    if(hkDeck.length === 0){
+      hkUsedCards = new Set();
+      hkDeck = HK_CARDS.slice();
+    }
+    hkDeck.sort(()=>Math.random()-.5);
+  }
+  hkCurrent = hkDeck.pop();
+  if(hkCurrent) hkUsedCards.add(hkCurrent);
+  const c = HK_COLOR[hkCurrent.cat]||'#aaa';
+  document.getElementById('hk-card-display').style.borderColor = c;
+  document.getElementById('hk-cd-sector').innerHTML = '<span style="color:'+c+'">'+hkCurrent.sector+'</span>';
+  const pts = document.getElementById('hk-cd-pts');
+  pts.style.display = 'block';
+  pts.textContent = hkCurrent.pts > 0 ? '+'+hkCurrent.pts+' 💎' : '🃏';
+  pts.style.background = c+'33'; pts.style.color = c;
+  document.getElementById('hk-cd-q').textContent = hkCurrent.q;
+  document.getElementById('hk-pts-lbl').textContent = '+'+hkCurrent.pts+' 💎';
+  document.getElementById('hk-cd-ans').style.display = 'none';
+  document.getElementById('hk-cd-ans').style.borderColor = c;
+  document.getElementById('hk-cd-reveal').style.display = hkCurrent.pts > 0 ? 'block' : 'none';
+  document.getElementById('hk-cd-btns').style.display = 'none';
+  document.getElementById('hk-deal-btn').style.display = 'none';
+  // Спецкарты сразу показывают ответ
+  if(hkCurrent.pts === 0){
+    document.getElementById('hk-cd-ans').textContent = hkCurrent.a;
+    document.getElementById('hk-cd-ans').style.display = 'block';
+    document.getElementById('hk-deal-btn').style.display = 'block';
+  }
+}
+
+function hkGameReveal(){
+  if(!hkCurrent) return;
+  document.getElementById('hk-cd-ans').textContent = '✓ '+hkCurrent.a;
+  document.getElementById('hk-cd-ans').style.display = 'block';
+  document.getElementById('hk-cd-reveal').style.display = 'none';
+  document.getElementById('hk-cd-btns').style.display = 'flex';
+}
+
+function hkGameNext(correct){
+  if(!hkCurrent) return;
+  if(correct && hkCurrent.pts > 0){
+    hkCrystals += hkCurrent.pts;
+    document.getElementById('hk-crystals').textContent = hkCrystals;
+  }
+  document.getElementById('hk-cd-btns').style.display = 'none';
+  hkCurrent = null;
+  if(hkCrystals >= HK_WIN){
+    document.getElementById('hk-deal-btn').style.display = 'none';
+    document.getElementById('hk-win-msg').style.display = 'block';
+  } else {
+    document.getElementById('hk-deal-btn').style.display = 'block';
+  }
+}
+
+
+// SUPABASE
+const SUPABASE_URL='https://usulgiwtqdxmgonqhpck.supabase.co';
+const SUPABASE_KEY='sb_publishable_8aX2OBxUMsOKWTiGum8dcA_z8-peLRM';
+function isAuthorized(){return localStorage.getItem('game_email')!==null;}
+function getEmail(){return localStorage.getItem('game_email')||'';}
+function getUser(){try{return JSON.parse(localStorage.getItem('game_user')||'null');}catch(e){return null;}}
+async function doAuth(){
+  var n=document.getElementById('authName').value.trim(),em=document.getElementById('authEmail').value.trim();
+  if(!em){alert('Введите email');return;}if(!n)n=em.split('@')[0];
+  try{var r=await fetch(SUPABASE_URL+'/rest/v1/rpc/auth_user',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_email:em,p_name:n})}).then(r=>r.json());
+  if(r.ok){localStorage.setItem('game_email',em);localStorage.setItem('game_user',JSON.stringify(r.user));if(typeof r.user.coins==='number'&&r.user.coins>(SAVE.coins||0)){SAVE.coins=r.user.coins;saveData();}showS('main-menu');if(typeof loadStats==='function')loadStats();updAccBtn();loadAchFromAccount();maybeShowStory();}else alert('Ошибка');}catch(e){alert('Сеть: '+e.message);}
+}
+function skipAuth(){localStorage.setItem('game_email','guest');updAccBtn();showS('main-menu');maybeShowStory();}
+/* ══ ПРОФИЛЬ АККАУНТА ══ */
+setInterval(function(){try{localStorage.setItem('cag_playtime',(parseInt(localStorage.getItem('cag_playtime')||'0')+10));}catch(e){}},10000);
+function fmtPlaytime(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return (h?h+' ч ':'')+m+' мин';}
+function updAccBtn(){
+  var b=document.getElementById('acc-btn');if(!b)return;
+  var on=isAuthorized()&&getEmail()!=='guest';
+  b.style.display=on?'':'none';
+  if(on){var u=getUser();var nm=(u&&(u.full_name||u.email))||getEmail();var n=document.getElementById('acc-name');if(n)n.textContent=nm;}
+}
+function closeProfile(){var m=document.getElementById('profile-modal');if(m)m.style.display='none';}
+function prRow(l,v){return '<div style="background:#101d33;border:1px solid #223;border-radius:8px;padding:8px;display:flex;justify-content:space-between;font-size:.65rem;"><span style="color:#556;">'+l+'</span><span style="color:#ffd700;">'+v+'</span></div>';}
+function prStatsHtml(sc,gears,wins,sec,achDone,achAll){
+  return '<div style="display:flex;flex-direction:column;gap:6px;">'
+    +prRow('\u{1F4B0} Монеты',SAVE.coins)
+    +prRow('\u2699 Шестерни',gears)
+    +prRow('\u{1F3C5} Победы',wins)
+    +prRow('\u2B50 Очки',sc)
+    +prRow('\u23F1 В игре',fmtPlaytime(sec))
+    +prRow('\u{1F3C6} Достижения',achDone+' / '+achAll)
+    +'</div>';
+}
+async function openProfile(){
+  var u=getUser()||{},em=getEmail();
+  document.getElementById('pr-name').textContent=u.full_name||em;
+  document.getElementById('pr-email').textContent='📧 '+em;
+  document.getElementById('pr-rank').textContent=u.current_rank?('\u{1F396} '+u.current_rank):'';
+  var sec=parseInt(localStorage.getItem('cag_playtime')||'0')||0;
+  var achDone=SAVE.ach.length,achAll=ACHIEVEMENTS.length;
+  document.getElementById('pr-stats').innerHTML=prStatsHtml('-','-', '-',sec,achDone,achAll);
+  document.getElementById('pr-achcnt').textContent=achDone+' / '+achAll;
+  var icons=ACHIEVEMENTS.filter(function(a){return SAVE.ach.includes(a.id);}).map(function(a){return a.icon;}).join(' ');
+  document.getElementById('pr-ach').textContent=icons||'пока нет';
+  var m=document.getElementById('profile-modal');m.style.display='flex';
+  updAccBtn();
+  try{
+    var HG={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+    var r=await fetch(SUPABASE_URL+'/rest/v1/leaderboard?user_email=eq.'+encodeURIComponent(em)+'&select=score,total_gears,total_wins',{headers:HG}).then(function(r){return r.json();});
+    var urow=await fetch(SUPABASE_URL+'/rest/v1/users?email=eq.'+encodeURIComponent(em)+'&select=total_gears,total_wins',{headers:HG}).then(function(r){return r.json();});
+    if(r&&r.length&&urow&&urow.length){
+      var ug=urow[0].total_gears||0;
+      var wins=Math.max(r[0].total_wins||0,urow[0].total_wins||0);
+      var gears=Math.max(r[0].total_gears||0,ug);
+      var score=gears+wins*10;
+      if((r[0].total_gears||0)<ug||(r[0].score||0)!==score){
+        try{await fetch(SUPABASE_URL+'/rest/v1/leaderboard?user_email=eq.'+encodeURIComponent(em),{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({total_gears:gears,total_wins:wins,score:score})});}catch(e2){}
+      }
+      var sl=document.getElementById('pr-stats');
+      if(sl)sl.innerHTML=prStatsHtml(score,gears,wins,sec,achDone,achAll);
+    }
+  }catch(e){}
+}
+function hkExitBtnsInit(){
+  var gameScreens=['game-screen','vl-game','hk-game'];
+  ['vl-menu','vl-game','vl-rules','hk-menu','hk-cards','hk-game','hk-rules','game-screen','hk-result','sShop','sTournament','sLB'].forEach(function(id){
+    var sc=document.getElementById(id);if(!sc)return;
+    if(sc.querySelector('.hk-exit-btn'))return;
+    var b=document.createElement('button');
+    b.className='hk-exit-btn';b.textContent='\u{1F3E0} МЕНЮ';
+    var top=(gameScreens.indexOf(id)>=0)?'42px':'10px';
+    b.setAttribute('style','position:fixed;top:'+top+';left:10px;z-index:120;background:rgba(13,26,46,.9);border:1px solid rgba(255,215,0,.5);border-radius:14px;padding:6px 10px;color:#ffd700;font-family:Orbitron,monospace;font-size:.55rem;cursor:pointer;');
+    b.onclick=function(){
+      if(gameScreens.indexOf(id)>=0){if(!confirm('Выйти на главный экран? Прогресс текущей игры будет потерян.'))return;}
+      goMenu();
+    };
+    sc.appendChild(b);
+  });
+}
+hkExitBtnsInit();
+function accBtnWatchdog(){
+  var b=document.getElementById('acc-btn');
+  if(!b){
+    document.body.insertAdjacentHTML('beforeend','<button id="acc-btn" onclick="openProfile()" style="display:none;position:fixed;top:10px;right:10px;z-index:150;background:rgba(13,26,46,.9);border:1px solid rgba(0,245,255,.5);border-radius:20px;padding:6px 12px;color:#0ff;font-family:Orbitron,monospace;font-size:.6rem;cursor:pointer;max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">\u{1F464} <span id="acc-name">Игрок</span></button>');
+  }
+  updAccBtn();
+}
+setInterval(accBtnWatchdog, 3000);
+function accLogout(){
+  try{localStorage.removeItem('game_email');localStorage.removeItem('game_user');}catch(e){}
+  closeProfile();updAccBtn();showS('sAuth');
+}
+function loadStats(){updMenuCoins();}
+async function syncProgress(g,s,w){if(!isAuthorized()||getEmail()==='guest')return;try{await fetch(SUPABASE_URL+'/rest/v1/rpc/save_progress',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_email:getEmail(),p_game:g,p_score:s,p_wins:w})});}catch(e){}}
+async function addGearsToAccount(delta){
+  if(!isAuthorized()||getEmail()==='guest')return;
+  if(!(delta>0))delta=0;
+  try{
+    var H={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+    var HG={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+    var u=await fetch(SUPABASE_URL+'/rest/v1/users?email=eq.'+encodeURIComponent(getEmail())+'&select=total_gears,total_wins',{headers:HG}).then(function(r){return r.json();});
+    var lbr=await fetch(SUPABASE_URL+'/rest/v1/leaderboard?user_email=eq.'+encodeURIComponent(getEmail())+'&select=total_gears,total_wins',{headers:HG}).then(function(r){return r.json();});
+    var ug=Math.max((u&&u.length&&u[0].total_gears)||0,(lbr&&lbr.length&&lbr[0].total_gears)||0);
+    var w=Math.max((u&&u.length&&u[0].total_wins)||0,(lbr&&lbr.length&&lbr[0].total_wins)||0);
+    await fetch(SUPABASE_URL+'/rest/v1/users?email=eq.'+encodeURIComponent(getEmail()),{method:'PATCH',headers:H,body:JSON.stringify({total_gears:ug+delta})});
+    await fetch(SUPABASE_URL+'/rest/v1/leaderboard?user_email=eq.'+encodeURIComponent(getEmail()),{method:'PATCH',headers:H,body:JSON.stringify({total_gears:ug+delta,score:ug+delta+w*10})});
+  }catch(e){}
+}
+async function syncVictory(gears){
+  if(!isAuthorized()||getEmail()==='guest')return;
+  try{await fetch(SUPABASE_URL+'/rest/v1/rpc/register_victory',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_mail:getEmail()})});}catch(e){}
+  try{await addGearsToAccount(gears);}catch(e){}
+  try{supabaseTournamentScore(gears,1);}catch(e){}
+}
+async function addTournamentPoints(pts){
+  if(!pts||!isAuthorized()||getEmail()==='guest')return;
+  try{
+    var HG={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+    var tr=await fetch(SUPABASE_URL+'/rest/v1/tournament?user_email=eq.'+encodeURIComponent(getEmail())+'&select=score,gears',{headers:HG}).then(function(r){return r.json();});
+    var sc=(tr&&tr.length&&tr[0].score)||0;
+    var gg=(tr&&tr.length&&tr[0].gears)||0;
+    await fetch(SUPABASE_URL+'/rest/v1/rpc/update_tournament_score',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_mail:getEmail(),p_score:sc+pts,p_gears:gg})});
+  }catch(e){}
+}
+async function registerVictoryRpc(){
+  if(!isAuthorized()||getEmail()==='guest')return;
+  try{await fetch(SUPABASE_URL+'/rest/v1/rpc/register_victory',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_mail:getEmail()})});}catch(e){}
+}
+async function supabaseTournamentScore(g,w){
+  if(!isAuthorized()||getEmail()==='guest')return;
+  try{
+    var HG={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+    var tr=await fetch(SUPABASE_URL+'/rest/v1/tournament?user_email=eq.'+encodeURIComponent(getEmail())+'&select=score,gears',{headers:HG}).then(function(r){return r.json();});
+    var sc=(tr&&tr.length&&tr[0].score)||0;
+    var gg=(tr&&tr.length&&tr[0].gears)||0;
+    await fetch(SUPABASE_URL+'/rest/v1/rpc/update_tournament_score',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_mail:getEmail(),p_score:sc+(g||0)+(w||0)*10,p_gears:gg+(g||0)})});
+  }catch(e){}
+}
+var TOUR_GOAL=150,TOUR_PRIZE=1000,TOUR_MARKER='ТУРНИР-150-PRIZE';
+async function updTournamentProgress(){
+  var el=document.getElementById('tMyProgress');var cb=document.getElementById('tClaimBtn');
+  if(!el||!cb)return;
+  if(!isAuthorized()||getEmail()==='guest'){el.textContent='Войди в аккаунт, чтобы участвовать';cb.style.display='none';return;}
+  try{
+    var HG={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+    var tr=await fetch(SUPABASE_URL+'/rest/v1/tournament?user_email=eq.'+encodeURIComponent(getEmail())+'&select=score',{headers:HG}).then(function(r){return r.json();});
+    var sc=(tr&&tr.length&&tr[0].score)||0;
+    var cl=await fetch(SUPABASE_URL+'/rest/v1/game_progress?user_email=eq.'+encodeURIComponent(getEmail())+'&minigame=eq.'+encodeURIComponent(TOUR_MARKER)+'&select=best_score',{headers:HG}).then(function(r){return r.json();});
+    var claimed=!!(cl&&cl.length);
+    el.innerHTML='Мой счёт: <b style="color:#ffd700;">'+sc+'</b> / '+TOUR_GOAL+(sc>=TOUR_GOAL?' ✅':'');
+    if(claimed){cb.style.display='';cb.disabled=true;cb.textContent='✓ ПРИЗ ПОЛУЧЕН';}
+    else if(sc>=TOUR_GOAL){cb.style.display='';cb.disabled=false;cb.textContent='ЗАБРАТЬ '+TOUR_PRIZE+' 🪙';}
+    else cb.style.display='none';
+  }catch(e){el.textContent='Мой счёт: —';}
+}
+async function claimTournamentPrize(){
+  if(!isAuthorized()||getEmail()==='guest'){alert('Войди в аккаунт, чтобы получить приз');return;}
+  var cb=document.getElementById('tClaimBtn');if(cb)cb.disabled=true;
+  try{
+    var H={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+    var HG={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+    var em=getEmail();
+    var tr=await fetch(SUPABASE_URL+'/rest/v1/tournament?user_email=eq.'+encodeURIComponent(em)+'&select=score',{headers:HG}).then(function(r){return r.json();});
+    var sc=(tr&&tr.length&&tr[0].score)||0;
+    if(sc<TOUR_GOAL){alert('Нужно набрать '+TOUR_GOAL+' очков! Сейчас: '+sc);if(cb)cb.disabled=false;return;}
+    var cl=await fetch(SUPABASE_URL+'/rest/v1/game_progress?user_email=eq.'+encodeURIComponent(em)+'&minigame=eq.'+encodeURIComponent(TOUR_MARKER)+'&select=best_score',{headers:HG}).then(function(r){return r.json();});
+    if(cl&&cl.length){alert('Приз уже получен');updTournamentProgress();return;}
+    var u=await fetch(SUPABASE_URL+'/rest/v1/users?email=eq.'+encodeURIComponent(em)+'&select=coins',{headers:HG}).then(function(r){return r.json();});
+    var srvCoins=(u&&u.length&&typeof u[0].coins==='number')?u[0].coins:0;
+    var newCoins=Math.max(srvCoins,(SAVE.coins||0))+TOUR_PRIZE;
+    await fetch(SUPABASE_URL+'/rest/v1/users?email=eq.'+encodeURIComponent(em),{method:'PATCH',headers:H,body:JSON.stringify({coins:newCoins})});
+    SAVE.coins=newCoins;saveData();updMenuCoins();
+    await fetch(SUPABASE_URL+'/rest/v1/rpc/save_progress',{method:'POST',headers:H,body:JSON.stringify({p_email:em,p_minigame:TOUR_MARKER,p_score:1,p_gears:0,p_completed:true})});
+    alert('🏆 ПОЗДРАВЛЯЕМ! +'+TOUR_PRIZE+' монет зачислено на счёт!');
+    updTournamentProgress();
+  }catch(e){alert('Сеть: '+e.message);if(cb)cb.disabled=false;}
+}
+async function showTournament(){showS('sTournament');updTournamentProgress();var l=document.getElementById('tList');l.innerHTML='<div style="text-align:center;color:#556;padding:20px;">Загрузка...</div>';try{var pr=fetchPlayersCount();var r=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_tournament',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_limit:20})}).then(r=>r.json());if(r.ok&&r.leaderboard&&r.leaderboard.length>0){var rows=r.leaderboard.map(function(p,i){var m=i===0?'1':i===1?'2':i===2?'3':(i+1);return '<div style="display:flex;align-items:center;gap:10px;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:8px;"><div style="width:30px;text-align:center;">'+m+'</div><div style="flex:1;"><div style="font-size:.75rem;color:#fff;">'+p.display_name+'</div><div style="font-size:.55rem;color:#556;">'+p.gears+' / '+p.wins+'</div></div><div style="color:#ffd700;">'+p.score+'</div></div>';}).join('');var tc=await pr;l.innerHTML=lbCountHtml(tc)+rows;}else{var tc2=await pr;l.innerHTML=lbCountHtml(tc2)+'<div style="text-align:center;color:#556;padding:20px;">Пока нет игроков</div>';}}catch(e){l.innerHTML='<div style="text-align:center;color:#556;padding:20px;">Ошибка</div>';}}
+const SUB_LINKS=[
+  {id:'vt',name:'TikTok @vestaa33',url:'https://www.tiktok.com/@vestaa33'},
+  {id:'vg',name:'Telegram @Vestikst',url:'https://t.me/Vestikst'},
+  {id:'lt',name:'TikTok @lizabet7934',url:'https://www.tiktok.com/@lizabet7934'},
+  {id:'lg',name:'Telegram @lyrikst',url:'https://t.me/lyrikst'}
+];
+function renderSubs(){
+  document.getElementById('subItems').innerHTML=SUB_LINKS.map(function(sl){
+    var done=SAVE.subs[sl.id];
+    return '<div style="display:flex;gap:10px;align-items:center;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:14px;margin-bottom:10px;"><div style="flex:1;font-size:.75rem;color:#fff;">'+sl.name+'<div style="font-size:.55rem;color:#556;">'+(done?'✅ бонус получен':'подпишись и получи 100 монет')+'</div></div>'+(done?'<div style="font-size:.7rem;color:#97ce4c;">✅</div>':'<button onclick="claimSub(\''+sl.id+'\')" style="background:#97ce4c;color:#000;border:none;border-radius:8px;padding:8px 14px;font-size:.7rem;font-weight:bold;cursor:pointer;">+100🪙</button>')+'</div>';
+  }).join('');
+}
+function claimSub(id){
+  initA();
+  var sl=null;
+  for(var i=0;i<SUB_LINKS.length;i++)if(SUB_LINKS[i].id===id)sl=SUB_LINKS[i];
+  if(!sl)return;
+  if(SAVE.subs[id]){alert('Бонус за эту подписку уже получен!');return;}
+  var w=window.open(sl.url,'_blank');
+  if(!w)window.location.href=sl.url;
+  if(confirm('Ты подписался на '+sl.name+'? Забрать 100 монет?')){
+    SAVE.subs[id]=1;SAVE.coins+=100;saveData();updMenuCoins();showShop();
+    alert('+100 монет! Спасибо за подписку!');
+  }
+}
+function showShop(){
+  showS('sShop');
+  document.getElementById('shopCoins').textContent=SAVE.coins+' монет';
+  var inv=[
+    {id:'hint15',name:'💡 Подсказка',cost:10,own:SAVE.items.hint},
+    {id:'hint30',name:'💡 Подсказка ×2',cost:18,own:SAVE.items.hint},
+    {id:'showans',name:'🎯 Показать ответ',cost:20,own:SAVE.items.ans},
+    {id:'shield',name:'🛡 Щит (спасает жизнь)',cost:30,own:SAVE.items.shield}
+  ];
+  document.getElementById('shopItems').innerHTML=inv.map(function(it){return '<div style="display:flex;gap:10px;align-items:center;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:14px;margin-bottom:10px;"><div style="flex:1;font-size:.75rem;color:#fff;">'+it.name+'<div style="font-size:.55rem;color:#556;">куплено: '+it.own+'</div></div><button onclick="buyItem(\''+it.id+'\','+it.cost+')" style="background:#00f5ff;color:#000;border:none;border-radius:8px;padding:8px 14px;font-size:.7rem;font-weight:bold;cursor:pointer;">'+it.cost+'🪙</button></div>';}).join('');
+  renderSubs();
+}
+function getCoins(){return SAVE.coins;}
+function claimDaily(){
+  var today=new Date().toISOString().slice(0,10);
+  if((localStorage.getItem('cag_daily')||'')===today){alert('Ежедневный бонус уже получен!');return;}
+  localStorage.setItem('cag_daily',today);
+  SAVE.coins+=5;saveData();showShop();updMenuCoins();alert('+5 монет!');
+}
+var adBusy=false;
+function watchAd(){
+  if(!window.NumbraAds)return;
+  if(adBusy)return;
+  if(!NumbraAds.isAvailable()){showFb('\u23F3 Реклама ещё загружается, попробуй чуть позже','hint');return;}
+  adBusy=true;
+  var b=document.getElementById('adBtn');if(b){b.style.opacity=.4;}
+  NumbraAds.show();
+}
+window.__adState=function(ready){
+  var b=document.getElementById('adBtn');
+  if(b&&window.NumbraAds)b.style.display='block';
+}
+window.onAdReward=function(){
+  adBusy=false;var b=document.getElementById('adBtn');if(b)b.style.opacity=1;
+  SAVE.coins+=50;saveData();showShop();updMenuCoins();
+  showFb('💰 +50 монет за просмотр!','ok');
+}
+window.__adFail=function(){
+  adBusy=false;var b=document.getElementById('adBtn');if(b)b.style.opacity=1;
+  showFb('Реклама недоступна, попробуй позже','hint');
+}
+function initAdsUI(){
+  if(window.NumbraAds){
+    var b=document.getElementById('adBtn');if(b)b.style.display='block';
+  }
+}
+function buyItem(id,cost){
+  initA();
+  if(SAVE.coins<cost){alert('Недостаточно монет!');return;}
+  SAVE.coins-=cost;
+  if(id==='hint15')SAVE.items.hint+=1;
+  else if(id==='hint30')SAVE.items.hint+=2;
+  else if(id==='showans')SAVE.items.ans+=1;
+  else if(id==='shield')SAVE.items.shield+=1;
+  saveData();showShop();updMenuCoins();
+}
+async function fetchPlayersCount(){try{var r=await fetch(SUPABASE_URL+'/rest/v1/users?select=id',{method:'HEAD',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'count=exact'}});var cr=r.headers.get('content-range');if(cr){var n=parseInt(cr.split('/')[1]);if(!isNaN(n))return n;}}catch(e){}return null;}
+function lbCountHtml(n){return '';}
+
+async function showLeaderboard(){showS('sLB');var l=document.getElementById('lbList');l.innerHTML='<div style="text-align:center;color:#556;padding:20px;">Загрузка...</div>';try{var pr=fetchPlayersCount();var r=await fetch(SUPABASE_URL+'/rest/v1/leaderboard?order=score.desc&limit=20',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(r=>r.json());if(r&&r.length>0){var rows=r.map(function(p,i){var m=i===0?'1':i===1?'2':i===2?'3':(i+1);return '<div style="display:flex;align-items:center;gap:10px;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:8px;"><div style="width:30px;text-align:center;">'+m+'</div><div style="flex:1;"><div style="font-size:.75rem;color:#fff;">'+(p.display_name||p.full_name||'Игрок')+'</div><div style="font-size:.55rem;color:#556;">'+(p.total_gears||0)+' / '+(p.total_wins||0)+'</div></div><div style="color:#ffd700;">'+(p.score||0)+'</div></div>';}).join('');var tc=await pr;l.innerHTML=lbCountHtml(tc)+rows;}else{var tc2=await pr;l.innerHTML=lbCountHtml(tc2)+'<div style="text-align:center;color:#556;padding:20px;">Пока нет игроков</div>';}}catch(e){l.innerHTML='<div style="text-align:center;color:#556;padding:20px;">Ошибка</div>';}}
+
+
+
+// ═══ МАТЧМЕЙКИНГ ЧЕРЕЗ SUPABASE ═══
+async function startMatchmaking(){
+  if(!isAuthorized() || getEmail()==='guest'){
+    alert('Войдите чтобы играть онлайн');
+    showS('sAuth');
+    return;
+  }
+  var email = getEmail();
+  var name = (getUser() && getUser().full_name) || email.split('@')[0];
+  
+  // Show matchmaking UI
+  document.getElementById('hk-menu-buttons').style.display = 'none';
+  document.getElementById('hk-matchmaking').style.display = 'flex';
+  document.getElementById('hk-mm-status').textContent = 'Поиск соперника...';
+  document.getElementById('hk-mm-spinner').style.display = 'block';
+  
+  try {
+    var r = await fetch(SUPABASE_URL+'/rest/v1/rpc/join_matchmaking',{
+      method:'POST',
+      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_email:email,p_name:name})
+    }).then(r=>r.json());
+    
+    if(r.ok && r.status === 'matched'){
+      // Matched immediately
+      startOnlineGame(r);
+    } else if(r.ok && r.status === 'waiting'){
+      // Wait for opponent
+      document.getElementById('hk-mm-status').textContent = 'Ожидание соперника...';
+      hkMatchPoll = setInterval(pollMatchmaking, 2000);
+    } else if(r.ok && r.status === 'already_waiting'){
+      document.getElementById('hk-mm-status').textContent = 'Ожидание соперника...';
+      hkMatchPoll = setInterval(pollMatchmaking, 2000);
+    } else {
+      document.getElementById('hk-mm-status').textContent = 'Ошибка. Попробуйте снова.';
+      document.getElementById('hk-mm-spinner').style.display = 'none';
+    }
+  } catch(e) {
+    document.getElementById('hk-mm-status').textContent = 'Ошибка сети';
+    document.getElementById('hk-mm-spinner').style.display = 'none';
+  }
+}
+
+async function pollMatchmaking(){
+  var email = getEmail();
+  try {
+    var r = await fetch(SUPABASE_URL+'/rest/v1/rpc/check_matchmaking',{
+      method:'POST',
+      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_email:email})
+    }).then(r=>r.json());
+    
+    if(r.ok && r.status === 'matched'){
+      clearInterval(hkMatchPoll);
+      hkMatchPoll = null;
+      startOnlineGame(r);
+    } else if(!r.ok){
+      // Error or not in queue
+      clearInterval(hkMatchPoll);
+      hkMatchPoll = null;
+      document.getElementById('hk-mm-status').textContent = 'Поиск отменён';
+      document.getElementById('hk-mm-spinner').style.display = 'none';
+    }
+  } catch(e){
+    // Keep polling
+  }
+}
+
+function cancelMatchmaking(){
+  if(hkMatchPoll){clearInterval(hkMatchPoll);hkMatchPoll=null;}
+  var email = getEmail();
+  fetch(SUPABASE_URL+'/rest/v1/rpc/cancel_matchmaking',{
+    method:'POST',
+    headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_email:email})
+  }).catch(function(){});
+  
+  document.getElementById('hk-matchmaking').style.display = 'none';
+  document.getElementById('hk-menu-buttons').style.display = 'block';
+}
+
+function startOnlineGame(matchData){
+  hkIsBot = false;
+  hkMatchId = matchData.match_id;
+  hkMatchSeed = matchData.seed;
+  hkMyScore = 0;
+  hkUsedCards = new Set();
+  
+  document.getElementById('hk-matchmaking').style.display = 'none';
+  document.getElementById('hk-menu-buttons').style.display = 'block';
+  
+  // Show opponent name in game
+  var oppName = matchData.opponent_name || 'Соперник';
+  var oppEl = document.getElementById('hk-opponent');
+  if(oppEl) oppEl.textContent = 'vs ' + oppName;
+  
+  hkGameReset(false);
+  
+  // Use seeded shuffle for same questions as opponent (AFTER reset which clears deck)
+  hkDeck = seededShuffle(HK_CARDS.slice(), hkMatchSeed);
+  
+  showS('hk-game');
+}
+
+// Seeded shuffle - both players get same question order
+function seededShuffle(arr, seed){
+  var result = arr.slice();
+  var s = seed;
+  for(var i = result.length - 1; i > 0; i--){
+    s = (s * 9301 + 49297) % 233280;
+    var j = Math.floor((s / 233280) * (i + 1));
+    var tmp = result[i];
+    result[i] = result[j];
+    result[j] = tmp;
+  }
+  return result;
+}
+
+// Update hkGameNext to submit score when game ends
+var _origHkGameNext = hkGameNext;
+hkGameNext = function(correct){
+  if(!hkCurrent) return;
+  if(correct && hkCurrent.pts > 0){
+    hkCrystals += hkCurrent.pts;
+    document.getElementById('hk-crystals').textContent = hkCrystals;
+  }
+  document.getElementById('hk-cd-btns').style.display = 'none';
+  hkCurrent = null;
+  if(hkCrystals >= HK_WIN){
+    document.getElementById('hk-deal-btn').style.display = 'none';
+    document.getElementById('hk-win-msg').style.display = 'block';
+    hkMyScore = hkCrystals;
+    if(!hkIsBot && hkMatchId){
+      submitOnlineScore();
+    } else if(hkIsBot){
+      // Bot game - just show win
+      if(typeof syncVictory === 'function') syncVictory(hkCrystals);
+    }
+  } else {
+    document.getElementById('hk-deal-btn').style.display = 'block';
+  }
+};
+
+async function submitOnlineScore(){
+  try {
+    var r = await fetch(SUPABASE_URL+'/rest/v1/rpc/submit_game_score',{
+      method:'POST',
+      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_email:getEmail(),p_match_id:hkMatchId,p_score:hkMyScore})
+    }).then(r=>r.json());
+    
+    if(r.ok && r.status === 'finished'){
+      showMatchResult(r);
+    } else if(r.ok && r.status === 'waiting_opponent'){
+      // Wait for opponent to finish
+      document.getElementById('hk-win-msg').innerHTML = '🏆 Победа!<br><span style="font-size:.6rem;color:#aabbcc;">Ожидание соперника...</span>';
+      hkResultPoll = setInterval(pollGameResult, 3000);
+    }
+  } catch(e){
+    document.getElementById('hk-win-msg').innerHTML = '🏆 Победа!<br><span style="font-size:.6rem;color:#aabbcc;">Результат сохранён</span>';
+  }
+}
+
+async function pollGameResult(){
+  try {
+    var r = await fetch(SUPABASE_URL+'/rest/v1/rpc/get_game_result',{
+      method:'POST',
+      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_email:getEmail(),p_match_id:hkMatchId})
+    }).then(r=>r.json());
+    
+    if(r.ok && r.status === 'finished'){
+      clearInterval(hkResultPoll);
+      hkResultPoll = null;
+      showMatchResult(r);
+    } else if(r.ok && r.my_done && r.opponent_done){
+      clearInterval(hkResultPoll);
+      hkResultPoll = null;
+      showMatchResult(r);
+    }
+  } catch(e){}
+}
+
+function showMatchResult(result){
+  var won = result.won !== undefined ? result.won : (result.my_score > result.opponent_score);
+  var tie = result.my_score === result.opponent_score;
+  var html = '';
+  if(tie){
+    html = '<div style="font-size:2rem;">🤝</div><div style="font-size:.9rem;color:#ffd700;margin:12px 0;">Ничья!</div>';
+  } else if(won){
+    html = '<div style="font-size:2rem;">🏆</div><div style="font-size:.9rem;color:#97ce4c;margin:12px 0;">Победа!</div>';
+    if(typeof syncVictory === 'function') syncVictory(hkMyScore);
+  } else {
+    html = '<div style="font-size:2rem;">💪</div><div style="font-size:.9rem;color:#ff4455;margin:12px 0;">Поражение</div>';
+  }
+  html += '<div style="display:flex;gap:20px;justify-content:center;margin:20px 0;">';
+  html += '<div style="text-align:center;"><div style="font-size:.6rem;color:#556;">ВЫ</div><div style="font-size:1.5rem;color:#97ce4c;">'+result.my_score+'💎</div></div>';
+  html += '<div style="text-align:center;"><div style="font-size:.6rem;color:#556;">'+(result.opponent_name||'Соперник')+'</div><div style="font-size:1.5rem;color:#ff4455;">'+result.opponent_score+'💎</div></div>';
+  html += '</div>';
+  
+  var el = document.getElementById('hk-result-content');
+  if(el) el.innerHTML = html;
+  showS('hk-result');
+}
+
+// Bot logic for single-player mode
+var _botTimer = null;
+function hkBotMove(){
+  // Bot answers correctly 60% of the time
+  if(_botTimer) clearTimeout(_botTimer);
+  _botTimer = setTimeout(function(){
+    if(hkCurrent && hkCurrent.pts > 0){
+      if(Math.random() < 0.6){
+        // Bot answers correctly
+        hkGameNext(true);
+      } else {
+        // Bot answers wrong
+        hkGameNext(false);
+      }
+    }
+  }, 3000 + Math.random() * 4000);
+}
+
+</script>
+<!-- vlastelini-overlay удалён: теперь используются screen-ы -->
+
+<button id="acc-btn" onclick="openProfile()" style="display:none;position:fixed;top:10px;right:10px;z-index:150;background:rgba(13,26,46,.9);border:1px solid rgba(0,245,255,.5);border-radius:20px;padding:6px 12px;color:#0ff;font-family:'Orbitron',monospace;font-size:.6rem;cursor:pointer;max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">👤 <span id="acc-name">Игрок</span></button>
+<div id="profile-modal" onclick="if(event.target===this)closeProfile()" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#0d1a2e;border:1px solid rgba(0,245,255,.4);border-radius:14px;padding:18px;max-width:340px;width:100%;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:'Orbitron',monospace;color:#cde;">
+    <div style="text-align:center;color:#00f5ff;letter-spacing:3px;font-size:.8rem;">// ПРОФИЛЬ //</div>
+    <div id="pr-name" style="text-align:center;color:#fff;font-size:1rem;margin:8px 0 2px;"></div>
+    <div id="pr-email" style="text-align:center;color:#9ab;font-size:.7rem;margin-bottom:8px;word-break:break-all;">📧 </div>
+    <div id="pr-rank" style="text-align:center;color:#ffd700;font-size:.6rem;margin-bottom:12px;"></div>
+    <div id="pr-stats"></div>
+    <div style="margin:12px 0 6px;color:#00f5ff;font-size:.6rem;letter-spacing:2px;">ДОСТИЖЕНИЯ <span id="pr-achcnt" style="color:#ffd700;"></span></div>
+    <div id="pr-ach" style="font-size:1.15rem;line-height:1.7;text-align:center;letter-spacing:2px;"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button onclick="accLogout()" style="flex:1;background:rgba(255,80,80,.15);border:1px solid rgba(255,80,80,.6);border-radius:8px;padding:9px;color:#ff6b6b;font-size:.6rem;cursor:pointer;font-family:inherit;">ВЫЙТИ ИЗ АККАУНТА</button>
+      <button onclick="closeProfile()" style="flex:1;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.5);border-radius:8px;padding:9px;color:#0ff;font-size:.6rem;cursor:pointer;font-family:inherit;">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+</div>
+<button id="vl-hint-btn" onclick="vlUseHint()" title="Подсказка" style="display:none;position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(13,26,46,.92);border:1px solid rgba(255,215,0,.6);border-radius:50%;width:38px;height:38px;font-size:1rem;cursor:pointer;">💡<span id="vl-hint-cnt" style="position:absolute;right:-3px;top:-3px;background:#ffd700;color:#000;border-radius:8px;padding:0 4px;font-size:.5rem;font-weight:bold;"></span></button>
+<script>
+function vlHintRefresh(){
+  var b=document.getElementById('vl-hint-btn');if(!b)return;
+  var c=document.getElementById('vl-hint-cnt');if(c)c.textContent=(SAVE.items.hint||0);
+}
+function vlHintShow(v){var b=document.getElementById('vl-hint-btn');if(b){b.style.display=v?'':'none';vlHintRefresh();}}
+function vlUseHint(){
+  var free=personalOn();
+  if(!free&&(SAVE.items.hint||0)<=0){alert('Нет подсказок! Купи в магазине (10 монет)');return;}
+  var btns=document.querySelectorAll('#vl-answers .vl-opt');
+  if(!btns.length)btns=document.querySelectorAll('#vl-exam-answers .vl-opt');
+  if(!btns.length||typeof vlHintAns==='undefined'||vlHintAns==null){alert('Нет активного вопроса');return;}
+  var b=btns[vlHintAns];
+  if(b){b.style.borderColor='#ffd700';b.style.background='rgba(255,215,0,.18)';}
+  if(!free){SAVE.items.hint--;saveData();vlHintRefresh();}
+}
+</script>
+<script>document.addEventListener("DOMContentLoaded",initAdsUI);</script>
+
+<!-- Счётчик посещений (без регистрации): визиты за сессию + уникальные устройства -->
+<script>
+(function(){
+  try{
+    var NS='numbra-clock-angle-game';
+    function bump(key){try{fetch('https://abacus.jasoncameron.dev/hit/'+NS+'/'+key,{cache:'no-store'}).catch(function(){});}catch(e){}}
+    if(!sessionStorage.getItem('nv_s')){sessionStorage.setItem('nv_s','1');bump('visits');}
+    if(!localStorage.getItem('nv_u')){localStorage.setItem('nv_u','1');bump('unique');}
+  }catch(e){}
+})();
+</script>
+
+</body>
+</html>

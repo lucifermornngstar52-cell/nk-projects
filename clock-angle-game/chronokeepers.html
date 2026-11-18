@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Хранители Времени</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+:root{
+  --c1:#00f5ff;--c2:#7b2fff;--c3:#ff00aa;--c4:#97ce4c;
+  --bg:#04040f;--panel:rgba(4,4,20,.97);--border:rgba(0,245,255,.2);
+  --gold:#ffd700;--red:#ff3131;--green:#97ce4c;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{width:100%;height:100%;background:var(--bg);color:#fff;font-family:'Share Tech Mono',monospace;overflow:hidden;}
+
+/* CANVAS BG */
+#bgCanvas{position:fixed;inset:0;z-index:0;opacity:.35;pointer-events:none;}
+.scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:14px;overflow-y:auto;}
+.screen.hidden{display:none!important;}
+
+/* ── ЛОББИ ── */
+#sLobby{gap:10px;background:radial-gradient(ellipse at 50% 20%,rgba(123,47,255,.2),transparent 70%);}
+.logo{font-family:'Orbitron',monospace;font-size:clamp(1.1rem,5vw,1.6rem);font-weight:900;
+  color:var(--c1);text-shadow:0 0 20px var(--c1),0 0 40px var(--c2);text-align:center;
+  letter-spacing:3px;line-height:1.3;animation:flicker 4s infinite;}
+.logo-sub{font-size:.55rem;color:rgba(0,245,255,.5);letter-spacing:4px;text-align:center;}
+@keyframes flicker{0%,95%,100%{opacity:1;}96%{opacity:.85;}97%{opacity:1;}98%{opacity:.9;}}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:16px;max-width:360px;width:100%;}
+.lbl{font-size:.5rem;color:var(--c2);letter-spacing:3px;margin-bottom:6px;text-transform:uppercase;}
+.inp{width:100%;background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:6px;
+  color:#fff;font-family:'Share Tech Mono',monospace;font-size:1rem;padding:10px 12px;
+  letter-spacing:3px;text-transform:uppercase;outline:none;margin-bottom:10px;}
+.inp:focus{border-color:var(--c1);}
+.btn{font-family:'Orbitron',monospace;font-size:.75rem;border-radius:8px;padding:12px;
+  cursor:pointer;letter-spacing:2px;width:100%;text-align:center;transition:all .2s;border:2px solid;
+  background:transparent;}
+.btn-cyan{border-color:var(--c1);color:var(--c1);}
+.btn-cyan:active{background:rgba(0,245,255,.15);}
+.btn-purple{border-color:var(--c2);color:var(--c2);}
+.btn-purple:active{background:rgba(123,47,255,.2);}
+.btn-gold{border-color:var(--gold);color:var(--gold);}
+.btn-gold:active{background:rgba(255,215,0,.15);}
+.btn-green{border-color:var(--green);color:var(--green);}
+.btn-green:active{background:rgba(0,255,136,.15);}
+.btn-red{border-color:var(--red);color:var(--red);}
+.btn-gray{border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.3);font-size:.6rem;}
+.divider{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.2);font-size:.55rem;margin:6px 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08);}
+.status{font-size:.6rem;text-align:center;min-height:14px;letter-spacing:1px;margin-top:6px;}
+.ok{color:var(--green);}.err{color:var(--red);}.wait{color:var(--c1);animation:blink .9s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* ── ОЖИДАНИЕ ── */
+#sWait{gap:16px;background:radial-gradient(ellipse at 50% 50%,rgba(0,245,255,.1),transparent 70%);}
+.code-display{font-family:'Orbitron',monospace;font-size:2.5rem;color:var(--gold);
+  text-shadow:0 0 30px var(--gold);letter-spacing:12px;text-align:center;}
+.players-list{width:100%;max-width:340px;display:flex;flex-direction:column;gap:6px;}
+.player-slot{background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:8px;
+  padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:.75rem;}
+.player-slot.filled{border-color:var(--green);}
+.picon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;}
+
+/* ── ИСТОРИЯ ── */
+#sStory{background:radial-gradient(ellipse at 50% 30%,rgba(123,47,255,.25),var(--bg) 70%);
+  gap:0;justify-content:center;}
+.story-box{max-width:380px;width:100%;text-align:center;padding:20px;}
+.story-title{font-family:'Orbitron',monospace;font-size:1rem;color:var(--gold);
+  text-shadow:0 0 15px var(--gold);letter-spacing:3px;margin-bottom:16px;}
+.story-text{font-size:.72rem;color:rgba(255,255,255,.85);line-height:2;letter-spacing:.5px;}
+.story-text b{color:var(--c1);}
+.story-bar{width:100%;height:3px;background:rgba(255,255,255,.1);border-radius:2px;
+  margin-top:20px;overflow:hidden;}
+.story-fill{height:100%;background:linear-gradient(90deg,var(--c2),var(--c1));
+  width:0%;transition:width .1s linear;}
+
+/* ── ИГРОВОЕ ПОЛЕ ── */
+#sGame{padding:0;justify-content:flex-start;background:var(--bg);}
+
+/* HUD */
+.hud{position:fixed;top:0;left:0;right:0;z-index:50;
+  background:rgba(2,2,12,.98);border-bottom:1px solid var(--border);
+  padding:6px 10px;display:flex;align-items:center;gap:6px;}
+.hud-player{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.hud-name{font-size:.48rem;color:rgba(255,255,255,.5);letter-spacing:1px;text-transform:uppercase;}
+.hud-clock{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;}
+.hud-clock.mine{color:var(--c1);text-shadow:0 0 8px var(--c1);}
+.hud-clock.theirs{color:var(--c3);text-shadow:0 0 8px var(--c3);}
+.hud-crystals{font-size:.65rem;letter-spacing:1px;}
+.hud-vs{font-family:'Orbitron',monospace;font-size:.6rem;color:rgba(255,255,255,.3);}
+
+/* MAIN AREA */
+.game-area{position:fixed;top:72px;left:0;right:0;bottom:0;overflow-y:auto;
+  display:flex;flex-direction:column;align-items:center;padding:10px 12px 12px;}
+
+/* CLOCK VISUAL */
+.clock-visual{position:relative;width:130px;height:130px;margin:4px auto;}
+.clock-svg{width:100%;height:100%;}
+
+/* QUESTION PANEL */
+.q-panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:14px;width:100%;max-width:380px;margin-top:6px;}
+.q-level{font-size:.48rem;color:var(--c2);letter-spacing:3px;margin-bottom:6px;}
+.q-text{font-size:.82rem;color:#fff;line-height:1.6;margin-bottom:12px;min-height:40px;}
+.q-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ans-btn{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);
+  border-radius:8px;color:#fff;font-family:'Share Tech Mono',monospace;
+  font-size:.75rem;padding:10px 6px;cursor:pointer;text-align:center;transition:all .2s;}
+.ans-btn:active{background:rgba(0,245,255,.1);border-color:var(--c1);}
+.ans-btn.correct{background:rgba(0,255,136,.15);border-color:var(--green);color:var(--green);}
+.ans-btn.wrong{background:rgba(255,49,49,.15);border-color:var(--red);color:var(--red);}
+
+/* CARDS */
+.cards-section{width:100%;max-width:380px;margin-top:8px;}
+.cards-title{font-size:.5rem;color:rgba(255,255,255,.4);letter-spacing:2px;margin-bottom:6px;}
+.cards-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;}
+.cards-row::-webkit-scrollbar{height:2px;}
+.cards-row::-webkit-scrollbar-thumb{background:var(--c2);}
+.time-card{min-width:68px;height:80px;background:var(--panel);
+  border:1px solid var(--c2);border-radius:8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:6px;transition:all .2s;flex-shrink:0;}
+.time-card:active{transform:scale(.95);background:rgba(123,47,255,.2);}
+.time-card.magic{border-color:var(--c3);}
+.time-card.magic:active{background:rgba(255,0,170,.15);}
+.card-icon{font-size:1.3rem;}
+.card-label{font-size:.5rem;color:rgba(255,255,255,.7);text-align:center;letter-spacing:.5px;line-height:1.3;}
+.card-empty{font-size:.55rem;color:rgba(255,255,255,.2);text-align:center;padding:10px;}
+
+/* CRYSTALS */
+.crystals-row{display:flex;gap:6px;margin:6px 0;}
+.crystal{font-size:1.2rem;filter:grayscale(1);transition:.3s;}
+.crystal.earned{filter:none;animation:sparkle .4s ease;}
+@keyframes sparkle{0%{transform:scale(1);}50%{transform:scale(1.4);}100%{transform:scale(1);}}
+
+/* TOAST */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.9);border:1px solid var(--c1);border-radius:20px;
+  padding:8px 20px;font-size:.72rem;color:var(--c1);z-index:200;
+  white-space:nowrap;transition:opacity .3s;pointer-events:none;}
+.toast.hidden{opacity:0;}
+
+/* ── ФИНАЛ ── */
+#sEnd{gap:16px;background:radial-gradient(ellipse at 50% 30%,rgba(255,215,0,.2),var(--bg) 70%);}
+.end-title{font-family:'Orbitron',monospace;font-size:clamp(1rem,4vw,1.5rem);font-weight:900;
+  color:var(--gold);text-shadow:0 0 30px var(--gold);text-align:center;letter-spacing:4px;}
+.end-badge{font-size:3rem;animation:float 2s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.end-sub{font-size:.65rem;color:rgba(255,255,255,.6);text-align:center;letter-spacing:2px;}
+.end-stats{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:14px;max-width:320px;width:100%;font-size:.7rem;
+  display:flex;flex-direction:column;gap:8px;}
+.stat-row{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:6px;}
+
+/* FINAL MISSION */
+#sFinal{gap:10px;background:radial-gradient(ellipse at 50% 50%,rgba(255,0,170,.15),var(--bg) 70%);}
+.final-title{font-family:'Orbitron',monospace;font-size:1rem;color:var(--c3);
+  text-shadow:0 0 20px var(--c3);text-align:center;letter-spacing:3px;}
+.final-clock{font-family:'Orbitron',monospace;font-size:2rem;text-align:center;margin:8px 0;}
+.countdown{font-family:'Orbitron',monospace;font-size:1.4rem;color:var(--red);
+  text-shadow:0 0 15px var(--red);text-align:center;}
+
+/* EFFECT OVERLAY */
+.fx-overlay{position:fixed;inset:0;z-index:100;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;}
+.fx-overlay.show{opacity:1;}
+.fx-text{font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;
+  text-shadow:0 0 30px currentColor;text-align:center;animation:zoomIn .4s ease;}
+@keyframes zoomIn{0%{transform:scale(.5);}100%{transform:scale(1);}}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.8);
+  display:flex;align-items:center;justify-content:center;padding:16px;}
+.modal-bg.hidden{display:none!important;}
+.modal{background:var(--panel);border:1px solid var(--c2);border-radius:16px;
+  padding:20px;max-width:340px;width:100%;text-align:center;}
+.modal-title{font-family:'Orbitron',monospace;font-size:.85rem;color:var(--c2);
+  letter-spacing:2px;margin-bottom:12px;}
+.modal-text{font-size:.7rem;color:rgba(255,255,255,.7);line-height:1.7;margin-bottom:16px;}
+.modal-btns{display:flex;gap:8px;}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div class="scanlines"></div>
+<div class="toast hidden" id="toast"></div>
+<div class="fx-overlay" id="fxOverlay"><div class="fx-text" id="fxText"></div></div>
+
+<!-- MODAL -->
+<div class="modal-bg hidden" id="modalBg">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-text" id="modalText"></div>
+    <div class="modal-btns" id="modalBtns"></div>
+  </div>
+</div>
+
+<!-- ══ ЛОББИ ══ -->
+<div class="screen" id="sAuth" style="justify-content:center;align-items:center;min-height:100vh;padding:20px;">
+  <div style="text-align:center;margin-bottom:30px;">
+    <div style="font-size:3rem;">⏰</div>
+    <div style="font-size:1.2rem;color:#fff;font-weight:bold;margin-top:10px;">Хранители Времени</div>
+    <div style="font-size:.6rem;color:var(--dg);margin-top:5px;">Войди чтобы сохранять прогресс</div>
+  </div>
+  <div style="width:100%;max-width:320px;">
+    <input id="authEmail" type="email" placeholder="Email" style="width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;color:#fff;font-size:.8rem;margin-bottom:10px;outline:none;">
+    <input id="authName" type="text" placeholder="Имя (необязательно)" style="width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;color:#fff;font-size:.8rem;margin-bottom:10px;outline:none;">
+    <div id="authErr" style="color:var(--y);font-size:.6rem;min-height:20px;margin-bottom:8px;"></div>
+    <button onclick="doAuth()" style="width:100%;background:linear-gradient(135deg,var(--c1),#0099aa);color:#001;border:none;border-radius:10px;padding:14px;font-size:.8rem;font-weight:bold;cursor:pointer;margin-bottom:8px;">ВОЙТИ</button>
+    <button onclick="skipAuth()" style="width:100%;background:var(--panel);color:var(--dg);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:.7rem;cursor:pointer;">Играть без входа</button>
+  </div>
+</div>
+<div class="screen" id="sLobby">
+  <div class="logo">⚡ ХРАНИТЕЛИ<br>ВРЕМЕНИ</div>
+  <div class="logo-sub">QUANTUM SHIFT</div>
+  <div class="card" style="margin-top:12px;">
+    <div class="lbl">Ваше имя</div>
+    <input class="inp" id="nameInp" placeholder="ВВЕДИ ИМЯ" maxlength="12">
+    <div id="hkMmIdle">
+      <button class="btn btn-gold" onclick="startAutoMatch()" style="margin-bottom:8px;">🎲 СЛУЧАЙНЫЙ СОПЕРНИК</button>
+      <div class="divider">ИЛИ ПО КОДУ</div>
+      <button class="btn btn-gold" onclick="createRoom()" style="margin-bottom:8px;">⚡ СОЗДАТЬ КОМНАТУ</button>
+      <div class="divider">ИЛИ</div>
+      <div class="lbl" style="margin-top:8px;">Код комнаты</div>
+      <input class="inp" id="codeInp" placeholder="КОД" maxlength="6">
+      <button class="btn btn-cyan" onclick="joinRoom()">🔗 ВОЙТИ В КОМНАТУ</button>
+    </div>
+    <div id="hkMmSearching" style="display:none;text-align:center;padding:12px 0;">
+      <div style="width:36px;height:36px;margin:0 auto 10px;border:3px solid rgba(255,255,255,.15);border-top:3px solid var(--gold,#ffd700);border-radius:50%;animation:hkspin 1s linear infinite;"></div>
+      <div style="font-size:.68rem;color:var(--gold,#ffd700);">Ищем соперника...</div>
+      <button class="btn btn-cyan" style="margin-top:10px;" onclick="cancelAutoMatch()">ОТМЕНА</button>
+    </div>
+    <div class="status" id="lobbyStatus"></div>
+  </div>
+  <div style="font-size:.5rem;color:rgba(255,255,255,.15);margin-top:8px;text-align:center;max-width:300px;">
+    Игра для 1–5 классов Казахстана · Математика · Стратегия
+  </div>
+</div>
+<style>@keyframes hkspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+
+<!-- ══ ОЖИДАНИЕ ══ -->
+<div class="screen hidden" id="sWait">
+  <div style="font-family:'Orbitron',monospace;font-size:.6rem;color:rgba(255,255,255,.4);letter-spacing:3px;margin-bottom:8px;">КОД КОМНАТЫ</div>
+  <div class="code-display" id="roomCodeDisplay">---</div>
+  <div style="font-size:.58rem;color:rgba(255,255,255,.3);margin-bottom:16px;">Передай код другому игроку</div>
+  <div class="players-list" id="playersList"></div>
+  <button class="btn btn-gold" id="startBtn" style="max-width:280px;margin-top:12px;display:none;" onclick="hostStartGame()">▶ НАЧАТЬ ИГРУ</button>
+  <div class="status wait" id="waitStatus">Ожидаем игроков...</div>
+  <button class="btn btn-gray" style="max-width:200px;margin-top:8px;" onclick="leaveRoom()">← ВЫЙТИ</button>
+</div>
+
+<!-- ══ ИСТОРИЯ ══ -->
+<div class="screen hidden" id="sStory">
+  <div class="story-box">
+    <div class="story-title">⏳ КВАНТОВЫЙ СДВИГ</div>
+    <div class="story-text" id="storyText"></div>
+    <div class="story-bar"><div class="story-fill" id="storyFill"></div></div>
+    <div style="font-size:.5rem;color:rgba(255,255,255,.2);margin-top:8px;letter-spacing:2px;" id="storySkip">пропустить через несколько секунд...</div>
+  </div>
+</div>
+
+<!-- ══ ФИНАЛЬНАЯ МИССИЯ ══ -->
+<div class="screen hidden" id="sFinal">
+  <div class="final-title">⚠ ФИНАЛЬНОЕ ИСПЫТАНИЕ</div>
+  <div style="font-size:.6rem;color:rgba(255,255,255,.4);letter-spacing:2px;">Синхронизируй Хронометр с 00:00</div>
+  <div class="final-clock" id="finalClock" style="color:var(--c3);text-shadow:0 0 20px var(--c3);">00:00</div>
+  <div class="q-panel" style="max-width:360px;width:100%;">
+    <div class="q-level">ФИНАЛЬНОЕ ЗАДАНИЕ</div>
+    <div class="q-text" id="finalQ"></div>
+    <div class="q-answers" id="finalAnswers"></div>
+  </div>
+  <div style="font-size:.6rem;color:rgba(255,255,255,.3);">Осталось времени:</div>
+  <div class="countdown" id="finalCountdown">60</div>
+</div>
+
+<!-- ══ ИГРА ══ -->
+<div class="screen hidden" id="sGame">
+  <div class="hud">
+    <div class="hud-player">
+      <div class="hud-name" id="hudMyName">ВЫ</div>
+      <div class="hud-clock mine" id="hudMyClock">00:00</div>
+      <div class="hud-crystals" id="hudMyCrystals">💎💎💎💎💎</div>
+    </div>
+    <div class="hud-vs">VS</div>
+    <div class="hud-player">
+      <div class="hud-name" id="hudOpName">СОПЕРНИК</div>
+      <div class="hud-clock theirs" id="hudOpClock">00:00</div>
+      <div class="hud-crystals" id="hudOpCrystals">💎💎💎💎💎</div>
+    </div>
+  </div>
+
+  <div class="game-area" id="gameArea">
+    <!-- Часы -->
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:4px;">
+      <div style="text-align:center;">
+        <svg class="clock-svg" viewBox="0 0 130 130" width="110" height="110">
+          <defs>
+            <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <!-- Outer ring -->
+          <circle cx="65" cy="65" r="60" fill="rgba(0,0,0,.8)" stroke="rgba(0,245,255,.4)" stroke-width="2"/>
+          <circle cx="65" cy="65" r="58" fill="none" stroke="rgba(0,245,255,.1)" stroke-width="8"/>
+          <!-- Hour marks -->
+          <g id="hourMarks" stroke="rgba(0,245,255,.6)" stroke-width="2"></g>
+          <!-- Minute hand -->
+          <line id="minHand" x1="65" y1="65" x2="65" y2="20" stroke="#00f5ff" stroke-width="2.5"
+            stroke-linecap="round" filter="url(#glow)" transform="rotate(0 65 65)"/>
+          <!-- Hour hand -->
+          <line id="hrHand" x1="65" y1="65" x2="65" y2="35" stroke="#ff00aa" stroke-width="3.5"
+            stroke-linecap="round" filter="url(#glow)" transform="rotate(0 65 65)"/>
+          <!-- Center dot -->
+          <circle cx="65" cy="65" r="4" fill="#fff" filter="url(#glow)"/>
+          <!-- Digital display -->
+          <rect x="40" y="82" width="50" height="18" rx="4" fill="rgba(0,0,0,.7)" stroke="rgba(0,245,255,.3)" stroke-width="1"/>
+          <text id="clockDigital" x="65" y="95" text-anchor="middle" font-family="Orbitron,monospace"
+            font-size="10" fill="#00f5ff">00:00</text>
+        </svg>
+        <div style="font-size:.48rem;color:rgba(255,255,255,.3);letter-spacing:2px;margin-top:2px;">ВАШ ХРОНОМЕТР</div>
+      </div>
+      <!-- Target -->
+      <div style="text-align:center;">
+        <div style="font-size:.5rem;color:rgba(255,255,255,.3);letter-spacing:2px;margin-bottom:4px;">ЭТАЛОН</div>
+        <div style="font-family:'Orbitron',monospace;font-size:1.4rem;color:var(--gold);
+          text-shadow:0 0 15px var(--gold);">00:00</div>
+        <div style="font-size:.5rem;color:rgba(255,215,0,.4);margin-top:2px;">ЦЕЛЬ</div>
+        <div class="crystals-row" id="crystalRow" style="justify-content:center;margin-top:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Вопрос -->
+    <div class="q-panel" id="qPanel">
+      <div class="q-level" id="qLevel">УРОВЕНЬ 1 — СЕКУНДОМЕР</div>
+      <div class="q-text" id="qText">Загрузка задания...</div>
+      <div class="q-answers" id="qAnswers"></div>
+    </div>
+
+    <!-- Карты времени -->
+    <div class="cards-section">
+      <div class="cards-title">КАРТЫ ВРЕМЕНИ (нажми чтобы использовать)</div>
+      <div class="cards-row" id="cardsRow">
+        <div class="card-empty">Отвечай на вопросы чтобы получать карты</div>
+      </div>
+    </div>
+
+    <!-- Магические карты -->
+    <div class="cards-section" style="margin-top:4px;">
+      <div class="cards-title">КАРТЫ ХРОНО-МАГИИ</div>
+      <div class="cards-row" id="magicRow">
+        <div class="card-empty">Редкие карты появятся со временем</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ФИНАЛ ══ -->
+<div class="screen hidden" id="sEnd">
+  <div class="end-badge" id="endBadge">🏆</div>
+  <div class="end-title" id="endTitle">ПОБЕДА!</div>
+  <div class="end-sub" id="endSub">Главный Хранитель Времени</div>
+  <div class="end-stats" id="endStats"></div>
+  <button class="btn btn-gold" style="max-width:280px;" onclick="resetGame()">🔄 ИГРАТЬ СНОВА</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// BACKGROUND CANVAS
+// ═══════════════════════════════════════════════════════
+const bgC = document.getElementById('bgCanvas');
+const bgCtx = bgC.getContext('2d');
+let particles = [];
+
+function initBg() {
+  bgC.width = window.innerWidth;
+  bgC.height = window.innerHeight;
+  particles = Array.from({length:60}, () => ({
+    x: Math.random()*bgC.width,
+    y: Math.random()*bgC.height,
+    r: Math.random()*1.5+.5,
+    vx: (Math.random()-.5)*.3,
+    vy: (Math.random()-.5)*.3,
+    color: ['#00f5ff','#7b2fff','#ff00aa','#97ce4c'][Math.floor(Math.random()*4)],
+    alpha: Math.random()*.6+.2
+  }));
+}
+
+function animBg() {
+  bgCtx.clearRect(0,0,bgC.width,bgC.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if(p.x<0) p.x=bgC.width; if(p.x>bgC.width) p.x=0;
+    if(p.y<0) p.y=bgC.height; if(p.y>bgC.height) p.y=0;
+    bgCtx.beginPath();
+    bgCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    bgCtx.fillStyle = p.color;
+    bgCtx.globalAlpha = p.alpha;
+    bgCtx.fill();
+    bgCtx.globalAlpha = 1;
+  });
+  // Grid lines
+  bgCtx.strokeStyle = 'rgba(0,245,255,.03)';
+  bgCtx.lineWidth = 1;
+  for(let x=0;x<bgC.width;x+=40){
+    bgCtx.beginPath();bgCtx.moveTo(x,0);bgCtx.lineTo(x,bgC.height);bgCtx.stroke();
+  }
+  for(let y=0;y<bgC.height;y+=40){
+    bgCtx.beginPath();bgCtx.moveTo(0,y);bgCtx.lineTo(bgC.width,y);bgCtx.stroke();
+  }
+  requestAnimationFrame(animBg);
+}
+initBg(); animBg();
+window.addEventListener('resize', initBg);
+
+// Clock hour marks
+const marks = document.getElementById('hourMarks');
+if(marks) {
+  for(let i=0;i<12;i++) {
+    const a = (i/12)*Math.PI*2 - Math.PI/2;
+    const x1 = 65 + 52*Math.cos(a), y1 = 65 + 52*Math.sin(a);
+    const x2 = 65 + 58*Math.cos(a), y2 = 65 + 58*Math.sin(a);
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',x1);line.setAttribute('y1',y1);
+    line.setAttribute('x2',x2);line.setAttribute('y2',y2);
+    marks.appendChild(line);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════════════
+const START_TIMES = [{h:4,m:15},{h:18,m:40},{h:9,m:25},{h:22,m:50}];
+const LEVELS = ['УРОВЕНЬ 1 — СЕКУНДОМЕР','УРОВЕНЬ 2 — КАЛЕНДАРЬ','УРОВЕНЬ 3 — ПАРАДОКС'];
+
+let peer, conn;
+let isHost = false;
+let myName = '', opName = '';
+let roomCode = '';
+let players = {}; // {id: {name, time:{h,m}, crystals, cards, magic, score}}
+let myId = '', opId = '';
+let myTime = {h:0,m:0};
+let opTime = {h:0,m:0};
+let myCrystals = 0, opCrystals = 0;
+let crystalAway = true; // true = можно получить кристалл за подход к 00:00
+let myCards = [], myMagic = [];
+let answerLocked = false;
+let currentQ = null;
+let myScore = 0;
+let finalTimer = null;
+let inFinalMission = false; let gameEnded = false;
+
+// ═══════════════════════════════════════════════════════
+// QUESTIONS DATABASE
+// ═══════════════════════════════════════════════════════
+let hkAskedQ = {0:new Set(),1:new Set(),2:new Set()};
+function getQuestions(crystals) {
+  const level = crystals < 2 ? 0 : crystals < 4 ? 1 : 2;
+  const banks = [
+    // LEVEL 1 — Секундомер
+    [
+      {q:'Сколько минут в 1 часе?', a:['60','30','100','45'], correct:0},
+      {q:'Сколько секунд в 1 минуте?', a:['100','60','30','45'], correct:1},
+      {q:'Сколько часов в сутках?', a:['12','36','48','24'], correct:3},
+      {q:'Урок начался в 9:00 и длился 45 минут. Когда он закончился?', a:['9:45','10:00','9:30','10:15'], correct:0},
+      {q:'Сколько минут в 2 часах?', a:['100','90','120','80'], correct:2},
+      {q:'Поезд отправился в 14:30 и ехал 1 час 20 мин. Когда прибыл?', a:['15:50','15:40','15:30','16:00'], correct:0},
+      {q:'От 7:00 до 9:30 прошло...?', a:['2 часа','2,5 часа','3 часа','1,5 часа'], correct:1},
+      {q:'Сколько минут от 10:15 до 11:00?', a:['55','45','50','40'], correct:1},
+      {q:'Школа начинается в 8:00. Дорога 25 мин. Когда выйти из дома?', a:['7:35','7:45','7:30','7:55'], correct:0},
+      {q:'Сколько полных часов в 150 минутах?', a:['1','3','2','4'], correct:2},
+      {q:'Перемена 15 мин. Сколько перемена за 4 урока?', a:['45','60','50','40'], correct:1},
+      {q:'Кино идёт 1ч 30мин. Началось в 16:00, закончится в:', a:['17:00','17:30','18:00','16:30'], correct:1},
+      {q:'Сколько минут в 3 часах?', a:['120','150','180','90'], correct:2},
+      {q:'Урок 40 мин. Два урока + перемена 10 = ?', a:['80','90','100','70'], correct:1},
+      {q:'Часы показывают 10:25. Через 35 мин будет:', a:['10:50','11:00','10:55','11:10'], correct:1},
+      {q:'Сколько секунд в 3 минутах?', a:['120','150','180','90'], correct:2},
+      {q:'Поезд в пути 4 часа. Отправился в 11:15, прибыл в:', a:['15:00','15:15','14:15','16:00'], correct:1},
+      {q:'Спектакль начался в 19:00 и шёл 2ч 15мин. Когда конец?', a:['21:00','21:15','21:30','22:00'], correct:1},
+      {q:'От 6:30 до 8:00 прошло...?', a:['1ч','1.5ч','2ч','45мин'], correct:1},
+    ],
+    // LEVEL 2 — Календарь
+    [
+      {q:'Сколько дней в феврале невисокосного года?', a:['28','29','30','31'], correct:0},
+      {q:'Какой месяц идёт после июля?', a:['Июнь','Сентябрь','Август','Октябрь'], correct:2},
+      {q:'Сколько месяцев в году?', a:['10','11','12','13'], correct:2},
+      {q:'Если сегодня вторник, какой день будет через 5 дней?', a:['Суббота','Воскресенье','Пятница','Четверг'], correct:1},
+      {q:'Сколько недель в году?', a:['50','51','52','53'], correct:2},
+      {q:'Какой месяц 10-й по счёту?', a:['Сентябрь','Октябрь','Ноябрь','Декабрь'], correct:1},
+      {q:'День Независимости Казахстана — 16 декабря. Это какой месяц?', a:['11-й','12-й','10-й','1-й'], correct:1},
+      {q:'Сколько дней в марте?', a:['28','29','30','31'], correct:3},
+      {q:'Если 1 марта понедельник, какой день 8 марта?', a:['Вторник','Среда','Понедельник','Пятница'], correct:2},
+      {q:'Через сколько дней наступит следующая неделя?', a:['5','7','6','8'], correct:1},
+      {q:'Какой день через 10 дней после среды?', a:['Суббота','Понедельник','Воскресенье','Пятница'], correct:0},
+      {q:'Сколько дней в июле?', a:['28','30','31','29'], correct:2},
+      {q:'1 сентября — какой день недели, если 31 августа четверг?', a:['Пятница','Понедельник','Воскресенье','Среда'], correct:0},
+      {q:'Сколько месяцев длится зима?', a:['2','3','4','5'], correct:1},
+      {q:'Какой месяц 5-й по счёту?', a:['Апрель','Май','Июнь','Март'], correct:1},
+      {q:'Если сегодня понедельник, какой день через 14 дней?', a:['Вторник','Понедельник','Воскресенье','Среда'], correct:1},
+      {q:'Сколько дней в сентябре?', a:['28','29','30','31'], correct:2},
+      {q:'Какой месяц идёт перед октябрём?', a:['Ноябрь','Сентябрь','Август','Июль'], correct:1},
+      {q:'Сколько месяцев от января до июня включительно?', a:['4','5','6','7'], correct:2},
+    ],
+    // LEVEL 3 — Парадокс
+    [
+      {q:'Часы отстают на 20 минут. Они показывают 14:40. Сколько сейчас реально?', a:['14:20','15:00','14:40','15:20'], correct:1},
+      {q:'Если переместиться на 3 часовых пояса вперёд из UTC+5, будет UTC+...?', a:['8','2','6','7'], correct:0},
+      {q:'За 2,5 суток прошло ... часов:', a:['48','60','72','56'], correct:1},
+      {q:'На сколько дней 2024 год длиннее 2023?', a:['0','1','2','7'], correct:1},
+      {q:'Часы идут в 2 раза быстрее. За 1 реальный час они покажут:', a:['30 мин','1 час','2 часа','3 часа'], correct:2},
+      {q:'Ракета летит 1,5 суток. Это сколько часов?', a:['24','30','36','48'], correct:2},
+      {q:'В 3 часа ночи минутная стрелка указывает на...?', a:['3','12','6','9'], correct:1},
+      {q:'Если в Алматы 12:00 (UTC+5), то в Лондоне (UTC+0) сейчас...?', a:['7:00','17:00','12:00','5:00'], correct:0},
+      {q:'Стрелки часов совпадают в 12:00. Когда они снова совпадут примерно?', a:['1:00','1:05','1:06','2:00'], correct:1},
+      {q:'Машина едет 90 км/ч. Через 40 минут проедет...?', a:['40 км','60 км','90 км','50 км'], correct:1},
+      {q:'Если сейчас 15:00 UTC+4, то в Пекине (UTC+8) сейчас:', a:['19:00','11:00','15:00','23:00'], correct:0},
+      {q:'Часы спешат на 15 мин. Показывают 8:15. Реально:', a:['8:00','8:30','8:15','8:45'], correct:0},
+      {q:'За 3 суток сколько часов?', a:['48','72','96','60'], correct:1},
+      {q:'Минутная стрелка делает оборот за...?', a:['1 сек','1 мин','1 час','12 часов'], correct:2},
+      {q:'Если UTC+3 — 10:00, то UTC-5 — ...?', a:['2:00','15:00','10:00','5:00'], correct:0},
+      {q:'Поезд едет 2ч 45мин. Отправление 13:30. Прибытие:', a:['16:00','16:15','15:15','17:00'], correct:1},
+      {q:'За полсуток минут пройдёт:', a:['360','480','720','600'], correct:2},
+      {q:'Часовая стрелка делает полный оборот за:', a:['1 час','12 часов','24 часа','60 мин'], correct:1},
+      {q:'Разница между UTC+5 и UTC+9 равна:', a:['3ч','4ч','5ч','2ч'], correct:1},
+    ]
+  ];
+  const bank = banks[level];
+  let avail = bank.map((_,i)=>i).filter(i=>!hkAskedQ[level].has(i));
+  if(avail.length===0){ hkAskedQ[level] = new Set(); avail = bank.map((_,i)=>i); }
+  const pick = avail[Math.floor(Math.random()*avail.length)];
+  hkAskedQ[level].add(pick);
+  return {q: bank[pick], level};
+}
+
+// TIME CARDS
+const TIME_CARDS = [
+  {icon:'⏩',label:'+15 мин',delta:{h:0,m:15}},
+  {icon:'⏩⏩',label:'+30 мин',delta:{h:0,m:30}},
+  {icon:'🕐',label:'+1 час',delta:{h:1,m:0}},
+  {icon:'🕑',label:'+2 часа',delta:{h:2,m:0}},
+  {icon:'⏪',label:'-15 мин',delta:{h:0,m:-15}},
+  {icon:'⏪⏪',label:'-30 мин',delta:{h:0,m:-30}},
+  {icon:'🕐',label:'-1 час',delta:{h:-1,m:0}},
+  {icon:'🕑',label:'-2 часа',delta:{h:-2,m:0}},
+  {icon:'🌅',label:'Перемотка\nсуток',delta:{h:12,m:0}},
+  {icon:'🔄',label:'Сброс\nвремени',delta:null,reset:true},
+];
+
+const MAGIC_CARDS = [
+  {icon:'🌀',label:'Временная\nПетля',id:'loop'},
+  {icon:'⚡',label:'Квантовый\nСдвиг',id:'shift'},
+  {icon:'❄️',label:'Заморозка',id:'freeze'},
+  {icon:'🦹',label:'Временной\nВор',id:'steal'},
+  {icon:'💫',label:'Парадокс',id:'paradox'},
+];
+
+// ═══════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════
+function normalizeTime(t) {
+  let total = t.h * 60 + t.m;
+  total = ((total % 1440) + 1440) % 1440;
+  return {h: Math.floor(total/60) % 24, m: total % 60};
+}
+
+function fmtTime(t) {
+  return String(t.h).padStart(2,'0') + ':' + String(t.m).padStart(2,'0');
+}
+
+function timeDiff(t) {
+  let total = t.h * 60 + t.m;
+  // Distance to 00:00 (both directions)
+  return Math.min(total, 1440 - total);
+}
+
+function showScreen(id) {
+  if(id!=='sGame'&&id!=='sFinal'){currentQ=null;ckFinalAns=null;if(typeof ckHintRefresh==='function')ckHintRefresh();}
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+let toastTimer;
+function showToast(msg, dur=2000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), dur);
+}
+
+function showFx(text, color='#00f5ff', dur=1500) {
+  const ov = document.getElementById('fxOverlay');
+  const ft = document.getElementById('fxText');
+  ft.textContent = text;
+  ft.style.color = color;
+  ov.classList.add('show');
+  setTimeout(() => ov.classList.remove('show'), dur);
+}
+
+function randCode() {
+  return Math.random().toString(36).substr(2,5).toUpperCase();
+}
+
+// ═══════════════════════════════════════════════════════
+// CLOCK RENDERING
+// ═══════════════════════════════════════════════════════
+function updateClockVisual(t) {
+  if(t === myTime && timeDiff(t) >= 30) crystalAway = true;
+  const minDeg = (t.m / 60) * 360;
+  const hrDeg = ((t.h % 12) / 12) * 360 + (t.m / 60) * 30;
+  document.getElementById('minHand').setAttribute('transform', `rotate(${minDeg} 65 65)`);
+  document.getElementById('hrHand').setAttribute('transform', `rotate(${hrDeg} 65 65)`);
+  document.getElementById('clockDigital').textContent = fmtTime(t);
+  // Color based on distance to 00:00
+  const diff = timeDiff(t);
+  const color = diff < 30 ? '#97ce4c' : diff < 120 ? '#ffd700' : '#00f5ff';
+  document.getElementById('clockDigital').setAttribute('fill', color);
+  document.getElementById('minHand').setAttribute('stroke', color);
+}
+
+// ═══════════════════════════════════════════════════════
+// CRYSTALS
+// ═══════════════════════════════════════════════════════
+function updateCrystals() {
+  const row = document.getElementById('crystalRow');
+  row.innerHTML = '';
+  for(let i=0;i<5;i++){
+    const span = document.createElement('span');
+    span.className = 'crystal' + (i < myCrystals ? ' earned' : '');
+    span.textContent = '💎';
+    row.appendChild(span);
+  }
+  // HUD crystals
+  document.getElementById('hudMyCrystals').textContent = '💎'.repeat(myCrystals) + '○'.repeat(5-myCrystals);
+  document.getElementById('hudOpCrystals').textContent = '💎'.repeat(opCrystals) + '○'.repeat(5-opCrystals);
+}
+
+// ═══════════════════════════════════════════════════════
+// CARDS RENDERING
+// ═══════════════════════════════════════════════════════
+function renderCards() {
+  const row = document.getElementById('cardsRow');
+  row.innerHTML = '';
+  if(myCards.length === 0) {
+    row.innerHTML = '<div class="card-empty">Отвечай на вопросы чтобы получать карты</div>';
+  } else {
+    myCards.forEach((cardIdx, i) => {
+      const c = TIME_CARDS[cardIdx];
+      const div = document.createElement('div');
+      div.className = 'time-card';
+      div.innerHTML = `<div class="card-icon">${c.icon}</div><div class="card-label">${c.label}</div>`;
+      div.onclick = () => useTimeCard(i);
+      row.appendChild(div);
+    });
+  }
+  const mrow = document.getElementById('magicRow');
+  mrow.innerHTML = '';
+  if(myMagic.length === 0) {
+    mrow.innerHTML = '<div class="card-empty">Редкие карты появятся со временем</div>';
+  } else {
+    myMagic.forEach((cardId, i) => {
+      const c = MAGIC_CARDS.find(x => x.id === cardId);
+      if(!c) return;
+      const div = document.createElement('div');
+      div.className = 'time-card magic';
+      div.innerHTML = `<div class="card-icon">${c.icon}</div><div class="card-label">${c.label}</div>`;
+      div.onclick = () => useMagicCard(i);
+      mrow.appendChild(div);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// QUESTION
+// ═══════════════════════════════════════════════════════
+function loadQuestion() {
+  answerLocked = false;
+  const {q, level} = getQuestions(myCrystals);
+  currentQ = q;
+  document.getElementById('qLevel').textContent = LEVELS[level];
+  document.getElementById('qText').textContent = q.q;
+  ckFinalAns=null;ckHintRefresh();
+  const ansDiv = document.getElementById('qAnswers');
+  ansDiv.innerHTML = '';
+  q.a.forEach((ans, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ans-btn';
+    btn.textContent = ans;
+    btn.onclick = () => checkAnswer(i);
+    ansDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(idx) {
+  if(answerLocked) return;
+  answerLocked = true;
+  const btns = document.querySelectorAll('.ans-btn');
+  const correct = currentQ.correct === idx;
+  btns[currentQ.correct].classList.add('correct');
+  if(!correct) btns[idx].classList.add('wrong');
+
+  if(correct) {
+    myScore++;
+    showFx('✓ ВЕРНО!', '#97ce4c', 800);
+    // Дать карту
+    const cardIdx = Math.floor(Math.random() * TIME_CARDS.length);
+    myCards.push(cardIdx);
+    // Шанс на магическую карту
+    if(Math.random() < 0.2) {
+      const mc = MAGIC_CARDS[Math.floor(Math.random()*MAGIC_CARDS.length)];
+      myMagic.push(mc.id);
+      showToast(`✨ Получена карта: ${mc.label.replace('\n',' ')}`);
+    } else {
+      showToast(`🃏 Карта: ${TIME_CARDS[cardIdx].label.replace('\n',' ')}`);
+    }
+    // Кристалл если подошли к цели (нужен НОВЫЙ подход: отойти и вернуться)
+    const diff = timeDiff(myTime);
+    if(diff < 30 && crystalAway) {
+      crystalAway = false;
+      myCrystals = Math.min(5, myCrystals + 1);
+      showFx('💎 КРИСТАЛЛ!', '#ffd700', 1200);
+      send({type:'crystals', crystals: myCrystals});
+    }
+    renderCards();
+    updateCrystals();
+
+    if(myCrystals >= 5) {
+      setTimeout(startFinalMission, 500);
+      return;
+    }
+  } else {
+    showFx('✗ НЕВЕРНО', '#ff3131', 800);
+  }
+
+  send({type:'score', score: myScore, crystals: myCrystals});
+  setTimeout(loadQuestion, 1200);
+}
+
+// ═══════════════════════════════════════════════════════
+// TIME CARD USAGE
+// ═══════════════════════════════════════════════════════
+function useTimeCard(idx) {
+  if(idx >= myCards.length) return;
+  const cardIdx = myCards[idx];
+  const card = TIME_CARDS[cardIdx];
+  myCards.splice(idx, 1);
+
+  if(card.reset) {
+    myTime = {h:0, m:0};
+    crystalAway = false; // СБРОС не считается подходом к цели
+    showFx('🔄 СБРОС!', '#ffd700', 1000);
+  } else {
+    myTime = normalizeTime({h: myTime.h + card.delta.h, m: myTime.m + card.delta.m});
+    showToast(card.label.replace('\n',' ') + ' → ' + fmtTime(myTime));
+  }
+
+  updateClockVisual(myTime);
+  document.getElementById('hudMyClock').textContent = fmtTime(myTime);
+  renderCards();
+  send({type:'timeUpdate', time: myTime});
+
+  // Проверяем кристалл
+  const diff = timeDiff(myTime);
+  if(diff === 0 && crystalAway) {
+    crystalAway = false;
+    myCrystals = Math.min(5, myCrystals + 1);
+    showFx('💎 КРИСТАЛЛ!', '#ffd700', 1200);
+    updateCrystals();
+    send({type:'crystals', crystals: myCrystals});
+    if(myCrystals >= 5) setTimeout(startFinalMission, 500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// MAGIC CARD USAGE
+// ═══════════════════════════════════════════════════════
+function useMagicCard(idx) {
+  if(idx >= myMagic.length) return;
+  const cardId = myMagic[idx];
+  myMagic.splice(idx, 1);
+
+  switch(cardId) {
+    case 'loop':
+      send({type:'magic', effect:'loop'});
+      showFx('🌀 ПЕТЛЯ!', '#ff00aa', 1200);
+      showToast('Отправлена Временная Петля сопернику!');
+      break;
+    case 'shift':
+      const tmp = {...myTime};
+      myTime = {...opTime};
+      opTime = tmp;
+      send({type:'magic', effect:'shift', myTime: opTime, opTime: myTime});
+      updateClockVisual(myTime);
+      document.getElementById('hudMyClock').textContent = fmtTime(myTime);
+      document.getElementById('hudOpClock').textContent = fmtTime(opTime);
+      showFx('⚡ КВАНТОВЫЙ СДВИГ!', '#7b2fff', 1500);
+      break;
+    case 'freeze':
+      send({type:'magic', effect:'freeze'});
+      showFx('❄️ ЗАМОРОЗКА!', '#00f5ff', 1200);
+      showToast('Соперник пропустит ход!');
+      break;
+    case 'steal':
+      send({type:'magic', effect:'steal'});
+      showFx('🦹 ВРЕМЕННОЙ ВОР!', '#ff8c00', 1200);
+      break;
+    case 'paradox':
+      send({type:'magic', effect:'paradox'});
+      const t1 = {...myTime}, t2 = {...opTime};
+      myTime = t2; opTime = t1;
+      updateClockVisual(myTime);
+      document.getElementById('hudMyClock').textContent = fmtTime(myTime);
+      document.getElementById('hudOpClock').textContent = fmtTime(opTime);
+      showFx('💫 ПАРАДОКС!', '#ff00aa', 1500);
+      break;
+  }
+  renderCards();
+  send({type:'timeUpdate', time: myTime});
+}
+
+// ═══════════════════════════════════════════════════════
+// FINAL MISSION
+// ═══════════════════════════════════════════════════════
+let finalQCorrect = 0;
+function startFinalMission() {
+  showScreen('sFinal');
+  inFinalMission = true;
+  finalQCorrect = 0;
+  let timeLeft = 60;
+  document.getElementById('finalCountdown').textContent = timeLeft;
+  document.getElementById('finalClock').textContent = fmtTime(myTime);
+
+  // 3 финальных вопроса подряд
+  loadFinalQuestion();
+
+  finalTimer = setInterval(() => {
+    timeLeft--;
+    document.getElementById('finalCountdown').textContent = timeLeft;
+    if(timeLeft <= 0) {
+      clearInterval(finalTimer);
+      endGame(false, 'Время вышло!');
+    }
+  }, 1000);
+}
+
+const FINAL_QUESTIONS = [
+  {q:'Финал: Сколько минут от 23:30 до 00:30?', a:['30','60','90','120'], correct:1},
+  {q:'Финал: Если часы показывают 24:00, значит это...?', a:['Полночь','Полдень','12:00','6:00'], correct:0},
+  {q:'Финал: За сколько часов стрелка обводит циферблат дважды?', a:['12','24','6','48'], correct:1},
+  {q:'Финал: Сколько секунд в 5 минутах?', a:['200','300','500','60'], correct:1},
+  {q:'Финал: 3 часа — это сколько секунд?', a:['3600','10800','18000','7200'], correct:1},
+  {q:'Финал: Минутная стрелка за 1 час проходит сколько градусов?', a:['90','180','360','60'], correct:2},
+  {q:'Финал: Если 12:00 в Алматы (UTC+5), то в Токио (UTC+9) — ?', a:['16:00','8:00','12:00','17:00'], correct:0},
+  {q:'Финал: Сколько минут в четверти часа?', a:['10','15','20','25'], correct:1},
+];
+let fqIdx = 0; let finalAskedQ = new Set();
+
+function loadFinalQuestion() {
+  const avail = FINAL_QUESTIONS.map((_,i)=>i).filter(i=>!finalAskedQ.has(i));
+  if(avail.length===0) finalAskedQ.clear();
+  const pick = avail[Math.floor(Math.random()*avail.length)] || 0;
+  finalAskedQ.add(pick);
+  const q = FINAL_QUESTIONS[pick];
+  document.getElementById('finalQ').textContent = q.q;
+  ckFinalAns=q.correct;ckHintRefresh();
+  const ans = document.getElementById('finalAnswers');
+  ans.innerHTML = '';
+  q.a.forEach((a, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ans-btn';
+    btn.textContent = a;
+    btn.onclick = () => {
+      if(i === q.correct) {
+        btn.classList.add('correct');
+        finalQCorrect++;
+        fqIdx++;
+        if(finalQCorrect >= 3) {
+          clearInterval(finalTimer);
+          setTimeout(() => endGame(true), 800);
+        } else {
+          setTimeout(loadFinalQuestion, 600);
+        }
+      } else {
+        btn.classList.add('wrong');
+        showToast('Неверно! Попробуй ещё.');
+      }
+    };
+    ans.appendChild(btn);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// END GAME
+// ═══════════════════════════════════════════════════════
+function endGame(win, reason='') {
+  if(gameEnded) return; // защита от двойного вызова
+  gameEnded = true;
+  send({type:'gameOver', win: !win}); // сообщаем сопернику результат
+  clearInterval(finalTimer);
+  if(win) { try { supabaseRegisterVictory(); supabaseTournamentVictory(1); } catch(e){} }
+  showScreen('sEnd');
+  document.getElementById('endBadge').textContent = win ? '🏆' : '💔';
+  document.getElementById('endTitle').textContent = win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ';
+  document.getElementById('endSub').textContent = win
+    ? 'Главный Хранитель Времени'
+    : (reason || 'Соперник оказался быстрее');
+
+  document.getElementById('endStats').innerHTML = `
+    <div class="stat-row"><span>💎 Кристаллов</span><span style="color:var(--gold)">${myCrystals}/5</span></div>
+    <div class="stat-row"><span>✓ Правильных ответов</span><span style="color:var(--green)">${myScore}</span></div>
+    <div class="stat-row"><span>⏰ Финальное время</span><span style="color:var(--c1)">${fmtTime(myTime)}</span></div>
+    <div class="stat-row" style="border:none;padding:0;"><span>👤 Соперник</span><span style="color:var(--c3)">${opName}</span></div>
+  `;
+}
+
+function resetGame() {
+  if(conn) conn.close();
+  if(peer) peer.destroy();
+  peer = null; conn = null;
+  myCards = []; myMagic = [];
+  myCrystals = 0; opCrystals = 0; crystalAway = true;
+  myScore = 0; fqIdx = 0;
+  inFinalMission = false; gameEnded = false;
+  hkAskedQ = {0:new Set(),1:new Set(),2:new Set()};
+  finalQCorrect = 0;
+  clearInterval(finalTimer);
+  showScreen('sLobby');
+}
+
+// ═══════════════════════════════════════════════════════
+// NETWORK
+// ═══════════════════════════════════════════════════════
+function send(data) {
+  if(conn && conn.open) conn.send(JSON.stringify(data));
+}
+
+function onMessage(raw) {
+  const msg = JSON.parse(raw);
+  switch(msg.type) {
+    case 'hello':
+      opName = msg.name;
+      opId = msg.id;
+      document.getElementById('hudOpName').textContent = opName;
+      if(isHost) {
+        // Присвоить случайные времена
+        const t1 = START_TIMES[Math.floor(Math.random()*START_TIMES.length)];
+        let t2;
+        do { t2 = START_TIMES[Math.floor(Math.random()*START_TIMES.length)]; }
+        while(t1.h === t2.h && t1.m === t2.m);
+
+        myTime = {...t1}; opTime = {...t2};
+        send({type:'init', myTime: t2, opTime: t1, opName: myName});
+        updatePlayerList();
+        document.getElementById('startBtn').style.display = 'flex';
+        document.getElementById('waitStatus').textContent = opName + ' подключился! Нажми НАЧАТЬ ИГРУ';
+        document.getElementById('waitStatus').className = 'status ok';
+      }
+      break;
+
+    case 'init':
+      myTime = msg.myTime;
+      opTime = msg.opTime;
+      opName = msg.opName;
+      document.getElementById('hudOpName').textContent = opName;
+      // Гость ждёт старт от хоста
+      document.getElementById('waitStatus').textContent = 'Ожидаем старт от хоста...';
+      updatePlayerList();
+      break;
+
+    case 'start':
+      startStory();
+      break;
+
+    case 'timeUpdate':
+      opTime = msg.time;
+      document.getElementById('hudOpClock').textContent = fmtTime(opTime);
+      break;
+
+    case 'crystals':
+      opCrystals = msg.crystals;
+      updateCrystals();
+      break;
+
+    case 'score':
+      opCrystals = msg.crystals;
+      updateCrystals();
+      break;
+
+    case 'magic':
+      handleMagicEffect(msg.effect, msg);
+      break;
+
+    case 'gameOver':
+      clearInterval(finalTimer);
+      endGame(msg.win, msg.win ? 'Соперник проиграл!' : 'Соперник победил!');
+      break;
+  }
+}
+
+function handleMagicEffect(effect, msg) {
+  switch(effect) {
+    case 'loop':
+      // Откат времени назад
+      myTime = normalizeTime({h: myTime.h, m: myTime.m + 30});
+      updateClockVisual(myTime);
+      document.getElementById('hudMyClock').textContent = fmtTime(myTime);
+      showFx('🌀 ПЕТЛЯ!', '#ff00aa', 1500);
+      showToast('Соперник применил Временную Петлю!');
+      break;
+    case 'shift':
+      myTime = msg.opTime || myTime;
+      opTime = msg.myTime || opTime;
+      updateClockVisual(myTime);
+      document.getElementById('hudMyClock').textContent = fmtTime(myTime);
+      document.getElementById('hudOpClock').textContent = fmtTime(opTime);
+      showFx('⚡ СДВИГ!', '#7b2fff', 1500);
+      showToast('Квантовый Сдвиг! Ваше время поменялось!');
+      break;
+    case 'freeze':
+      // Блокируем ответы на 5 сек
+      answerLocked = true;
+      showFx('❄️ ЗАМОРОЖЕН!', '#00f5ff', 1500);
+      showToast('Заморозка! Вы не можете отвечать 5 секунд');
+      setTimeout(() => { answerLocked = false; }, 5000);
+      break;
+    case 'steal':
+      if(myCards.length > 0) {
+        const stolen = myCards.splice(Math.floor(Math.random()*myCards.length), 1);
+        renderCards();
+        showFx('🦹 КРАЖА!', '#ff8c00', 1500);
+        showToast('У вас украли карту!');
+      }
+      break;
+    case 'paradox':
+      myTime = msg.myNewTime || opTime;
+      updateClockVisual(myTime);
+      document.getElementById('hudMyClock').textContent = fmtTime(myTime);
+      showFx('💫 ПАРАДОКС!', '#ff00aa', 1500);
+      showToast('Парадокс! Все обменялись временем!');
+      break;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// LOBBY / ROOM
+// ═══════════════════════════════════════════════════════
+function setStatus(id, text, cls='') {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'status ' + cls;
+}
+
+function createRoom(presetCode) {
+  myName = document.getElementById('nameInp').value.trim().toUpperCase() || 'ИГРОК1';
+  roomCode = presetCode || randCode();
+  isHost = true;
+  setStatus('lobbyStatus', 'Создаём комнату...', 'wait');
+
+  peer = new Peer('chron-' + roomCode, {debug:0});
+  peer.on('open', id => {
+    myId = id;
+    document.getElementById('roomCodeDisplay').textContent = roomCode;
+    updatePlayerList();
+    showScreen('sWait');
+  });
+  peer.on('connection', c => {
+    conn = c;
+    conn.on('open', () => {
+      conn.send(JSON.stringify({type:'hello', name: myName, id: myId}));
+    });
+    conn.on('data', onMessage);
+    conn.on('close', () => showToast('⚠ Соперник отключился'));
+  });
+  peer.on('error', e => setStatus('lobbyStatus', 'Ошибка: ' + e.type, 'err'));
+}
+
+function joinRoom(presetCode) {
+  myName = document.getElementById('nameInp').value.trim().toUpperCase() || 'ИГРОК2';
+  roomCode = presetCode || document.getElementById('codeInp').value.trim().toUpperCase();
+  if(!roomCode) { setStatus('lobbyStatus','Введи код комнаты','err'); return; }
+  isHost = false;
+  setStatus('lobbyStatus','Подключаемся...','wait');
+
+  peer = new Peer(undefined, {debug:0});
+  peer.on('open', id => {
+    myId = id;
+    conn = peer.connect('chron-' + roomCode);
+    conn.on('open', () => {
+      conn.send(JSON.stringify({type:'hello', name: myName, id: myId}));
+      document.getElementById('roomCodeDisplay').textContent = roomCode;
+      updatePlayerList();
+      showScreen('sWait');
+      setStatus('waitStatus','Подключено! Ожидаем хоста...','ok');
+    });
+    conn.on('data', onMessage);
+    conn.on('error', e => setStatus('lobbyStatus','Ошибка подключения','err'));
+    conn.on('close', () => showToast('⚠ Соперник отключился'));
+  });
+  peer.on('error', e => setStatus('lobbyStatus','Комната не найдена: ' + e.type,'err'));
+}
+
+function leaveRoom() {
+  if(conn) conn.close();
+  if(peer) peer.destroy();
+  peer = null; conn = null;
+  showScreen('sLobby');
+}
+
+function updatePlayerList() {
+  const list = document.getElementById('playersList');
+  const colors = ['var(--c1)','var(--c3)'];
+  list.innerHTML = '';
+  const pls = [{name: myName, role:'(вы)'}, {name: opName || '???', role: opName ? '' : 'ожидаем...'}];
+  pls.forEach((p,i) => {
+    const div = document.createElement('div');
+    div.className = 'player-slot' + (p.name !== '???' ? ' filled' : '');
+    div.innerHTML = `<div class="picon" style="background:${colors[i]}22;border:1px solid ${colors[i]};">${p.name[0]||'?'}</div>
+      <div><div style="font-size:.72rem;color:${colors[i]};">${p.name}</div>
+      <div style="font-size:.5rem;color:rgba(255,255,255,.3);">${p.role}</div></div>`;
+    list.appendChild(div);
+  });
+}
+
+function hostStartGame() {
+  if(!conn || !conn.open) { showToast('Нет соединения'); return; }
+  send({type:'start'});
+  startStory();
+}
+
+// ═══════════════════════════════════════════════════════
+// STORY
+// ═══════════════════════════════════════════════════════
+const STORY_TEXT = `После взрыва <b>Квантового Реактора</b> время раскололось на тысячи осколков...
+
+Каждый Хранитель получил повреждённый Хронометр.
+
+Твоя задача — первым привести своё время к <b>00:00</b> и собрать <b>5 Хроно-Кристаллов</b>.
+
+Отвечай на вопросы → получай Карты Времени → используй их стратегически.
+
+Применяй Карты Хроно-Магии чтобы помешать сопернику.
+
+Удачи, <b>Хранитель!</b>`;
+
+function startStory() {
+  showScreen('sStory');
+  document.getElementById('storyText').innerHTML = STORY_TEXT;
+  const fill = document.getElementById('storyFill');
+  let pct = 0;
+  const interval = setInterval(() => {
+    pct += 100/300; // 30 сек * 10 fps
+    fill.style.width = pct + '%';
+    if(pct >= 100) {
+      clearInterval(interval);
+      startMainGame();
+    }
+  }, 100);
+
+  // Пропустить через 5 сек
+  setTimeout(() => {
+    document.getElementById('storySkip').innerHTML =
+      '<span style="cursor:pointer;color:rgba(0,245,255,.4);" onclick="startMainGame()">[ нажми чтобы пропустить ]</span>';
+  }, 5000);
+}
+
+// ═══════════════════════════════════════════════════════
+// MAIN GAME START
+// ═══════════════════════════════════════════════════════
+function startMainGame() {
+  document.getElementById('hudMyName').textContent = myName;
+  document.getElementById('hudOpName').textContent = opName;
+  document.getElementById('hudMyClock').textContent = fmtTime(myTime);
+  document.getElementById('hudOpClock').textContent = fmtTime(opTime);
+  updateClockVisual(myTime);
+  updateCrystals();
+  renderCards();
+  loadQuestion();
+  showScreen('sGame');
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+showScreen('sLobby');
+
+// ═══ SUPABASE INTEGRATION ═══
+// ═══════════════════════════════════════════════════
+// SUPABASE API CLIENT — Хранители Времени
+// Подключение к базе данных Supabase (бесплатно, 24/7)
+// ═══════════════════════════════════════════════════
+
+const SUPABASE_URL = 'https://usulgiwtqdxmgonqhpck.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_8aX2OBxUMsOKWTiGum8dcA_z8-peLRM'; // ← вставь anon public key
+
+// ─── РЕГИСТРАЦИЯ / ВХОД ───
+async function supabaseAuth(email, fullName) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/auth_user`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_email: email, p_name: fullName || null })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      localStorage.setItem('game_email', email);
+      localStorage.setItem('game_user', JSON.stringify(data.user));
+    }
+    return data;
+  } catch (e) {
+    console.error('Auth error:', e);
+    return { ok: false, error: e.message };
+  }
+}
+
+// ─── СОХРАНИТЬ ПРОГРЕСС МИНИ-ИГРЫ ───
+async function supabaseSaveProgress(minigame, score, gears, completed) {
+  const email = localStorage.getItem('game_email');
+  if (!email) return { ok: false, error: 'Не авторизован' };
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/save_progress`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        p_email: email,
+        p_minigame: minigame,
+        p_score: score || 0,
+        p_gears: gears || 0,
+        p_completed: completed || false
+      })
+    });
+    return await res.json();
+  } catch (e) {
+    console.error('Save error:', e);
+    return { ok: false, error: e.message };
+  }
+}
+
+// ─── РЕГИСТРАЦИЯ ПОБЕДЫ ───
+async function supabaseTournamentVictory(w) {
+  const email = localStorage.getItem('game_email');
+  if (!email || email === 'guest') return;
+  try {
+    const HG = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
+    const tr = await fetch(SUPABASE_URL + '/rest/v1/tournament?user_email=eq.' + encodeURIComponent(email) + '&select=score,gears', { headers: HG }).then(r => r.json());
+    const sc = (tr && tr.length && tr[0].score) || 0;
+    const gg = (tr && tr.length && tr[0].gears) || 0;
+    await fetch(SUPABASE_URL + '/rest/v1/rpc/update_tournament_score', {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_mail: email, p_score: sc + (w || 0) * 10, p_gears: gg })
+    });
+  } catch (e) { console.error('Tournament error:', e); }
+}
+async function supabaseRegisterVictory() {
+  const email = localStorage.getItem('game_email');
+  if (!email) return { ok: false, error: 'Не авторизован' };
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/register_victory`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_mail: email })
+    });
+    return await res.json();
+  } catch (e) {
+    console.error('Victory error:', e);
+    return { ok: false, error: e.message };
+  }
+}
+
+// ─── ПОЛУЧИТЬ ПРОГРЕСС ───
+async function supabaseGetProgress() {
+  const email = localStorage.getItem('game_email');
+  if (!email) return { ok: false, error: 'Не авторизован' };
+
+  try {
+    // Получаем пользователя
+    const userRes = await fetch(`${SUPABASE_URL}/rest/v1/users?email=eq.${encodeURIComponent(email)}`, {
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    const userData = await userRes.json();
+
+    // Получаем прогресс
+    const progRes = await fetch(`${SUPABASE_URL}/rest/v1/game_progress?user_email=eq.${encodeURIComponent(email)}`, {
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    const progress = await progRes.json();
+
+    const totalGears = progress.reduce((s, p) => s + (p.gears_earned || 0), 0);
+    const completedGames = progress.filter(p => p.completed).length;
+
+    return {
+      ok: true,
+      user: userData[0] || null,
+      progress: progress,
+      stats: {
+        total_gears: totalGears,
+        completed_games: completedGames,
+        rank: userData[0]?.current_rank || 'Новичок',
+        wins: userData[0]?.total_wins || 0
+      }
+    };
+  } catch (e) {
+    console.error('Get progress error:', e);
+    return { ok: false, error: e.message };
+  }
+}
+
+// ─── ТАБЛИЦА ЛИДЕРОВ ───
+async function fetchPlayersCount(){try{const r=await fetch(`${SUPABASE_URL}/rest/v1/users?select=id`,{method:'HEAD',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Prefer':'count=exact'}});const cr=r.headers.get('content-range');if(cr){const n=parseInt(cr.split('/')[1]);if(!isNaN(n))return n;}}catch(e){}return null;}
+async function supabaseGetLeaderboard(limit = 10) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/leaderboard?order=score.desc&limit=${limit}`, {
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    const data = await res.json();
+    const total = await fetchPlayersCount();
+    return {
+      ok: true,
+      total: total,
+      leaderboard: data.map((p, i) => ({
+        rank: i + 1,
+        name: p.display_name,
+        gears: p.total_gears,
+        wins: p.total_wins,
+        vl_wins: p.vl_wins,
+        score: p.score
+      }))
+    };
+  } catch (e) {
+    console.error('Leaderboard error:', e);
+    return { ok: false, error: e.message };
+  }
+}
+
+// ─── МАТЧМЕЙКИНГ ───
+async function supabaseFindMatch(displayName, peerId) {
+  const email = localStorage.getItem('game_email');
+  if (!email) return { ok: false, error: 'Не авторизован' };
+
+  try {
+    // Проверяем — есть ли уже матч
+    const existingRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/matchmaking?user_email=eq.${encodeURIComponent(email)}&status=in.(waiting,matched,playing)`,
+      { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }
+    );
+    const existing = await existingRes.json();
+    if (existing.length > 0) {
+      return { ok: true, status: existing[0].status, match: existing[0] };
+    }
+
+    // Ищем соперника
+    const waitingRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/matchmaking?status=eq.waiting&user_email=neq.${encodeURIComponent(email)}`,
+      { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }
+    );
+    const waiting = await waitingRes.json();
+
+    if (waiting.length > 0) {
+      const opp = waiting[0];
+      const matchId = 'match_' + Date.now();
+
+      await fetch(`${SUPABASE_URL}/rest/v1/matchmaking?id=eq.${opp.id}`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: 'matched', match_id: matchId, opponent_email: email })
+      });
+
+      await fetch(`${SUPABASE_URL}/rest/v1/matchmaking`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          user_email: email,
+          display_name: displayName || email.split('@')[0],
+          status: 'matched',
+          match_id: matchId,
+          peer_id: peerId || '',
+          opponent_email: opp.user_email,
+          created_at: new Date().toISOString()
+        })
+      });
+
+      return {
+        ok: true,
+        status: 'matched',
+        match_id: matchId,
+        opponent: {
+          email: opp.user_email,
+          name: opp.display_name,
+          peer_id: opp.peer_id || ''
+        }
+      };
+    }
+
+    // Встаём в очередь
+    await fetch(`${SUPABASE_URL}/rest/v1/matchmaking`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        user_email: email,
+        display_name: displayName || email.split('@')[0],
+        status: 'waiting',
+        peer_id: peerId || '',
+        created_at: new Date().toISOString()
+      })
+    });
+
+    return { ok: true, status: 'waiting', message: 'Поиск соперника...' };
+  } catch (e) {
+    console.error('Matchmaking error:', e);
+    return { ok: false, error: e.message };
+  }
+}
+
+// ─── ЗАВЕРШИТЬ МАТЧ ───
+async function supabaseFinishMatch(matchId, result) {
+  const email = localStorage.getItem('game_email');
+  if (!email) return { ok: false, error: 'Не авторизован' };
+
+  try {
+    await fetch(
+      `${SUPABASE_URL}/rest/v1/matchmaking?user_email=eq.${encodeURIComponent(email)}&match_id=eq.${matchId}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: 'finished' })
+      }
+    );
+
+    if (result === 'win') {
+      const v = await supabaseRegisterVictory(); supabaseTournamentVictory(1);
+      return v;
+    }
+
+    return { ok: true, result: result || 'lose' };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+// ─── ПРОВЕРКА АВТОРИЗАЦИИ ───
+function isAuthorized() {
+  return !!localStorage.getItem('game_email');
+}
+
+function getEmail() {
+  return localStorage.getItem('game_email') || '';
+}
+
+function getUser() {
+  try {
+    return JSON.parse(localStorage.getItem('game_user') || 'null');
+  } catch { return null; }
+}
+
+function logout() {
+  localStorage.removeItem('game_email');
+  localStorage.removeItem('game_user');
+}
+
+
+// ═══ AUTH LOGIC ═══
+async function doAuth(){
+  var em=document.getElementById('authEmail').value.trim();
+  var nm=document.getElementById('authName').value.trim();
+  var err=document.getElementById('authErr');
+  if(!em||!em.includes('@')){err.textContent='Введите email';return;}
+  err.textContent='Вход...';
+  var r=await supabaseAuth(em,nm);
+  if(r.ok){
+    err.textContent='';
+    document.getElementById('sAuth').classList.add('hidden');
+    if(window.accProfileUpd)accProfileUpd();
+    showScreen('sLobby');
+  }else{
+    err.textContent='Ошибка: '+(r.error||'попробуйте снова');
+  }
+}
+
+function skipAuth(){
+  document.getElementById('sAuth').classList.add('hidden');
+  startStory();
+}
+
+// Hook victory into endGame
+var origEndGame = endGame;
+endGame = async function(win, reason){
+  if(win && isAuthorized()){
+    await supabaseRegisterVictory(); supabaseTournamentVictory(1);
+  }
+  origEndGame(win, reason);
+};
+
+
+// STARTUP
+window.addEventListener('load',function(){
+  if(isAuthorized()){
+    document.getElementById('sAuth').classList.add('hidden');
+    var saved = localStorage.getItem('game_user');
+    if(saved){
+      try{
+        var u = JSON.parse(saved);
+        if(u.full_name) document.getElementById('nameInp').value = u.full_name;
+      }catch(e){}
+    }
+    showScreen('sLobby');
+  }
+});
+
+
+
+// ═══ АВТО-МАТЧМЕЙКИНГ (SUPABASE) ═══
+let hkMmPoll = null;
+function hkMmEmail(){ return (typeof getEmail==='function' && getEmail()) || (localStorage.getItem('game_email')||''); }
+
+async function startAutoMatch(){
+  var em=localStorage.getItem('game_email')||'';
+  if(!em||em==='guest'){setStatus('lobbyStatus','Сначала войдите в аккаунт','err');return;}
+  myName=document.getElementById('nameInp').value.trim().toUpperCase()||'ИГРОК';
+  document.getElementById('hkMmIdle').style.display='none';
+  document.getElementById('hkMmSearching').style.display='block';
+  try{
+    await hkMmClearMine();
+    var matchId='m'+Date.now();
+    var H={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+    // 1) ищем свежего ждущего соперника (не старше 3 минут)
+    var waiting=await fetch(SUPABASE_URL+'/rest/v1/matchmaking?status=eq.waiting&user_email=neq.'+encodeURIComponent(em)+'&created_at=gte.'+new Date(Date.now()-3*60000).toISOString()+'&order=created_at.asc&limit=1',{headers:H}).then(function(r){return r.json();});
+    if(waiting&&waiting.length){
+      var opp=waiting[0];
+      await fetch(SUPABASE_URL+'/rest/v1/matchmaking?id=eq.'+opp.id,{method:'PATCH',headers:H,body:JSON.stringify({status:'matched',match_id:matchId,opponent_email:em})});
+      await fetch(SUPABASE_URL+'/rest/v1/matchmaking',{method:'POST',headers:H,body:JSON.stringify({user_email:em,display_name:myName,status:'matched',match_id:matchId,opponent_email:opp.user_email,created_at:new Date().toISOString()})});
+      handleMmResult({ok:true,status:'matched',role:'guest',room_code:matchId,opponent_name:(opp.display_name||'СОПЕРНИК')});
+      return;
+    }
+    // 2) сами встаём в очередь
+    await fetch(SUPABASE_URL+'/rest/v1/matchmaking',{method:'POST',headers:H,body:JSON.stringify({user_email:em,display_name:myName,status:'waiting',match_id:matchId,created_at:new Date().toISOString()})});
+    setStatus('lobbyStatus','Ищем соперника... Разослали приглашения игрокам в сети','ok');
+    // 3) приглашаем всех, кто недавно заходил в игру
+    try{
+      var online=await fetch(SUPABASE_URL+'/rest/v1/users?last_login=gte.'+new Date(Date.now()-15*60000).toISOString()+'&email=neq.'+encodeURIComponent(em)+'&select=email,full_name&limit=10',{headers:H}).then(function(r){return r.json();});
+      (online||[]).forEach(function(u){
+        fetch(SUPABASE_URL+'/rest/v1/matchmaking',{method:'POST',headers:H,body:JSON.stringify({user_email:u.email,display_name:u.full_name||u.email.split('@')[0],status:'invited',match_id:matchId,opponent_email:em,created_at:new Date().toISOString()})}).catch(function(){});
+      });
+    }catch(e){}
+    handleMmResult({ok:true,status:'waiting'});
+  }catch(e){ setStatus('lobbyStatus','Ошибка сети','err'); hkMmReset(); }
+}
+
+async function hkMmClearMine(){
+  var em=localStorage.getItem('game_email')||'';if(!em)return;
+  var H={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+  try{await fetch(SUPABASE_URL+'/rest/v1/matchmaking?user_email=eq.'+encodeURIComponent(em),{method:'DELETE',headers:H});}catch(e){}
+  try{await fetch(SUPABASE_URL+'/rest/v1/matchmaking?opponent_email=eq.'+encodeURIComponent(em)+'&status=eq.invited',{method:'DELETE',headers:H});}catch(e){}
+}
+
+async function hkOppName(email){
+  try{
+    var H={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+    var u=await fetch(SUPABASE_URL+'/rest/v1/users?email=eq.'+encodeURIComponent(email)+'&select=full_name&limit=1',{headers:H}).then(function(r){return r.json();});
+    if(u&&u.length&&u[0].full_name)return u[0].full_name;
+  }catch(e){}
+  return (email||'').split('@')[0]||'СОПЕРНИК';
+}
+async function pollAutoMatch(){
+  try{
+    var em=localStorage.getItem('game_email')||'';if(!em)return;
+    var H={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+    var rows=await fetch(SUPABASE_URL+'/rest/v1/matchmaking?user_email=eq.'+encodeURIComponent(em)+'&status=eq.matched&order=created_at.desc&limit=1',{headers:H}).then(function(r){return r.json();});
+    if(rows&&rows.length){
+      var nm=await hkOppName(rows[0].opponent_email);
+      handleMmResult({ok:true,status:'matched',role:'host',room_code:rows[0].match_id,opponent_name:nm});
+    }
+  }catch(e){}
+}
+
+function hkInviteHide(){var b=document.getElementById('hkInviteBox');if(b)b.remove();}
+function hkInviteShow(inv){
+  hkInviteHide();
+  var d=document.createElement('div');
+  d.id='hkInviteBox';d.dataset.mid=inv.match_id;
+  d.style.cssText='margin-top:10px;padding:10px;border:1px solid #ffd700;border-radius:10px;text-align:center;font-size:.65rem;';
+  d.innerHTML='<div style="color:#ffd700;font-weight:bold;">'+(inv.inviterName||'Игрок')+' приглашает на бой!</div>'
+    +'<div style="display:flex;gap:8px;margin-top:8px;">'
+    +'<button class="btn btn-gold" style="flex:1;font-size:.6rem;padding:8px;" onclick="acceptInvite(\''+inv.match_id+'\',\''+inv.opponent_email+'\')">ПРИНЯТЬ</button>'
+    +'<button class="btn btn-cyan" style="flex:1;font-size:.6rem;padding:8px;" onclick="declineInvite()">ОТКАЗАТЬ</button></div>';
+  var card=document.querySelector('#sLobby .card');
+  if(card)card.appendChild(d);else document.body.appendChild(d);
+}
+async function hkInvitePollTick(){
+  try{
+    var lobby=document.getElementById('sLobby');
+    if(!lobby||lobby.classList.contains('hidden'))return;
+    var em=localStorage.getItem('game_email')||'';
+    if(!em||em==='guest')return;
+    if(hkMmPoll)return;
+    var H={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+    var inv=await fetch(SUPABASE_URL+'/rest/v1/matchmaking?user_email=eq.'+encodeURIComponent(em)+'&status=eq.invited&created_at=gte.'+new Date(Date.now()-90000).toISOString()+'&order=created_at.desc&limit=1',{headers:H}).then(function(r){return r.json();});
+    var box=document.getElementById('hkInviteBox');
+    if(inv&&inv.length){ if(!box||box.dataset.mid!==inv[0].match_id){ inv[0].inviterName=await hkOppName(inv[0].opponent_email); hkInviteShow(inv[0]); } }
+    else if(box)hkInviteHide();
+  }catch(e){}
+}
+async function acceptInvite(mid,inviterEmail){
+  var em=localStorage.getItem('game_email')||'';if(!em)return;
+  myName=document.getElementById('nameInp').value.trim().toUpperCase()||'ИГРОК';
+  var H={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+  try{await fetch(SUPABASE_URL+'/rest/v1/matchmaking?user_email=eq.'+encodeURIComponent(em)+'&status=eq.invited',{method:'DELETE',headers:H});}catch(e){}
+  var rows=await fetch(SUPABASE_URL+'/rest/v1/matchmaking?match_id=eq.'+encodeURIComponent(mid)+'&status=eq.waiting',{headers:H}).then(function(r){return r.json();});
+  if(!rows||!rows.length){
+    hkInviteHide();
+    setStatus('lobbyStatus','Приглашение уже недействительно','err');
+    return;
+  }
+  var inviter=rows[0];
+  await fetch(SUPABASE_URL+'/rest/v1/matchmaking?id=eq.'+inviter.id,{method:'PATCH',headers:H,body:JSON.stringify({status:'matched',opponent_email:em})});
+  await fetch(SUPABASE_URL+'/rest/v1/matchmaking',{method:'POST',headers:H,body:JSON.stringify({user_email:em,display_name:myName,status:'matched',match_id:mid,opponent_email:inviter.user_email,created_at:new Date().toISOString()})});
+  hkInviteHide();
+  handleMmResult({ok:true,status:'matched',role:'guest',room_code:mid,opponent_name:(inviter.display_name||'СОПЕРНИК')});
+}
+async function declineInvite(){
+  var em=localStorage.getItem('game_email')||'';if(!em)return;
+  var H={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+  try{await fetch(SUPABASE_URL+'/rest/v1/matchmaking?user_email=eq.'+encodeURIComponent(em)+'&status=eq.invited',{method:'DELETE',headers:H});}catch(e){}
+  hkInviteHide();
+}
+
+function handleMmResult(r){
+  if(r.ok && r.status==='matched'){
+    if(hkMmPoll){clearInterval(hkMmPoll);hkMmPoll=null;}
+    opName = r.opponent_name || 'Соперник';
+    document.getElementById('hkMmSearching').style.display='none';
+    document.getElementById('hkMmIdle').style.display='block';
+    hkInviteHide();
+    if(r.role === 'host'){
+      createRoom(r.room_code);
+    } else {
+      setStatus('lobbyStatus','Соперник найден! Подключение...','ok');
+      setTimeout(function(){ joinRoom(r.room_code); }, 2500);
+    }
+  } else if(r.ok && r.status==='waiting'){
+    if(!hkMmPoll) hkMmPoll = setInterval(pollAutoMatch, 2000);
+  } else {
+    setStatus('lobbyStatus','Не удалось найти соперника','err');
+    hkMmReset();
+  }
+}
+
+function cancelAutoMatch(){
+  if(hkMmPoll){clearInterval(hkMmPoll);hkMmPoll=null;}
+  hkMmClearMine();
+  hkInviteHide();
+  hkMmReset();
+}
+setInterval(hkInvitePollTick, 5000);
+
+</script>
+<button id="ck-hint-btn" onclick="ckUseHint()" title="Подсказка" style="display:none;position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(13,26,46,.92);border:1px solid rgba(255,215,0,.6);border-radius:50%;width:38px;height:38px;font-size:1rem;cursor:pointer;">💡<span id="ck-hint-cnt" style="position:absolute;right:-3px;top:-3px;background:#ffd700;color:#000;border-radius:8px;padding:0 4px;font-size:.5rem;font-weight:bold;"></span></button>
+<script>
+var ckFinalAns=null;
+function ckGetItems(){try{return JSON.parse(localStorage.getItem('cag_items')||'{"hint":0,"ans":0,"shield":0}');}catch(e){return {hint:0,ans:0,shield:0};}}
+function ckHintRefresh(){
+  var b=document.getElementById('ck-hint-btn');if(!b)return;
+  b.style.display=(currentQ||ckFinalAns!=null)?'':'none';
+  var c=document.getElementById('ck-hint-cnt');if(c)c.textContent=(ckGetItems().hint||0);
+}
+function personalOn(){try{if(new URLSearchParams(location.search).get('personal')==='1'){localStorage.setItem('cag_personal','1');}}catch(e){}try{return localStorage.getItem('cag_personal')==='1';}catch(e){return false;}}
+function ckUseHint(){
+  var free=personalOn();
+  var it=ckGetItems();
+  if(!free&&(it.hint||0)<=0){alert('Нет подсказок! Купи в магазине Numbra (10 монет)');return;}
+  var btns=null,idx=null;
+  if(currentQ&&document.getElementById('qAnswers').children.length){btns=document.querySelectorAll('#qAnswers .ans-btn');idx=currentQ.correct;}
+  else if(ckFinalAns!=null&&document.getElementById('finalAnswers').children.length){btns=document.querySelectorAll('#finalAnswers .ans-btn');idx=ckFinalAns;}
+  if(idx==null||!btns||!btns[idx]){alert('Нет активного вопроса');return;}
+  btns[idx].classList.add('correct');
+  if(!free){it.hint--;localStorage.setItem('cag_items',JSON.stringify(it));}
+  ckHintRefresh();
+}
+</script>
+<script>setInterval(function(){try{localStorage.setItem("cag_playtime",(parseInt(localStorage.getItem("cag_playtime")||"0")+10));}catch(e){}},10000);</script>
+<script src="acc_profile.js"></script>
+</body>
+</html>

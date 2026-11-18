@@ -22,9 +22,9 @@ const DEFAULT_PROJECTS = [
     shots: ['numbra-book-cover.jpg'],
     auto: false,
     platforms: ['android', 'windows', 'web'],
-    webUrl: 'https://lucifermornngstar52-cell.github.io/clock-angle-game/',
+    webUrl: 'https://lucifermornngstar52-cell.github.io/nk-projects/clock-angle-game/',
     extraLinks: [
-      { label: '📱 Играть в браузере (iOS/iPhone)', url: 'https://lucifermornngstar52-cell.github.io/clock-angle-game/' },
+      { label: '📱 Играть в браузере (iOS/iPhone)', url: 'https://lucifermornngstar52-cell.github.io/nk-projects/clock-angle-game/' },
       { label: '📖 Скачать книгу задач (PDF)', url: 'Matematika_Vremeni_po-Rikovski.pdf' }
     ],
     book: {
