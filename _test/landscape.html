@@ -21,7 +21,7 @@ setTimeout(function(){
   var q = new URLSearchParams(location.search);
   var page = q.get('page');
   if (page) {
-    ['a','b'].forEach(function(id){ document.getElementById(id).src = '../clock-angle-game/' + page + '?v=t2'; });
+    ['a','b'].forEach(function(id){ document.getElementById(id).src = '../clock-angle-game/' + page + '?v=' + Date.now(); });
     setTimeout(function(){ var p2 = q.get('s'); if(p2){ prep(document.getElementById('a'), p2); prep(document.getElementById('b'), p2);} }, 2500);
     return;
   }
