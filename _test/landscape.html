@@ -10,6 +10,11 @@ function prep(f, screen){
     var w = f.contentWindow, d = w.document;
     d.getElementById('sAuth').classList.add('hidden');
     w.showS(screen || 'main-menu');
+    if (screen === 'sEnt-game' && w.entStart) { try { w.entStart(); } catch(e){} }
+    if (screen === 'sPole-game' && w.wofStart) { try { w.wofStart(); } catch(e){} }
+    if (screen === 'vl-game' && w.vlStart) { try { w.vlStart(); } catch(e){} }
+    if (screen === 'hk-game' && w.hkGameDeal) { try { w.hkGameDeal(); } catch(e){} }
+    if (screen === 'sMaze-game' && w.mzStart) { try { w.mzStart(); } catch(e){} }
   }catch(e){ document.title = 'ERR ' + e.message; }
 }
 setTimeout(function(){
