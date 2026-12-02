@@ -773,6 +773,16 @@
 #vl-exam-progress{font-size:.65rem;color:#7d7264;text-align:center;margin-bottom:8px;font-family:Georgia,serif;}
 /* Победа */
 #vl-win-screen{display:none;text-align:center;padding:30px 20px;}
+
+/* ══════════ ФИКС: на ПК display:grid!important перебивал .hidden ══════════
+   Из-за этого все экраны показывались одновременно и накладывались друг на друга. */
+#main-menu.hidden,#game-menu.hidden,#game-screen.hidden,#sMaze-game.hidden,
+#sPole-game.hidden,#sEnt-game.hidden,#vl-game.hidden,#hk-game.hidden,
+#sEnt-rules.hidden,#vl-rules.hidden,#hk-rules.hidden,#sPole-rules.hidden,#sMaze-rules.hidden,
+#hk-cards.hidden,#sLB.hidden,#sShop.hidden,#sTournament.hidden,#result-screen.hidden,
+#gameover-screen.hidden,#win-screen.hidden,#intro-screen.hidden,#sAuth.hidden,#hk-result.hidden{
+  display:none!important
+}
 </style>
 
   <!-- HUD -->
