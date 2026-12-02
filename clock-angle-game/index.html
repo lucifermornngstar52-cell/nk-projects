@@ -783,6 +783,68 @@
 #gameover-screen.hidden,#win-screen.hidden,#intro-screen.hidden,#sAuth.hidden,#hk-result.hidden{
   display:none!important
 }
+
+/* ══════════ АЛЬБОМНЫЙ СЛОЙ v2: всё влезает в экран без прокрутки ══════════ */
+@media (orientation:landscape) and (max-height:560px){
+  html{font-size:13.5px}
+  .screen{padding:6px 10px}
+  .gmenu-title{font-size:1rem!important;letter-spacing:2px!important;margin:0 0 2px!important}
+  .gmenu-sub{font-size:.5rem!important;margin:0 0 5px!important}
+  .btn{padding:8px 0!important;font-size:.76rem!important;letter-spacing:1px!important}
+
+  /* HUD во всех играх — одна тонкая строка */
+  #ent-hud,#wof-hud,#vl-hud{padding:4px 10px!important;font-size:.6rem!important}
+  #ent-hud *,#wof-hud *,#vl-hud *{font-size:.6rem!important}
+
+  /* ── Угол времени ── */
+  #ent-body{max-width:100%!important;display:grid!important;
+    grid-template-columns:minmax(140px,34vh) 1fr;gap:6px 16px;
+    align-items:center;padding:4px 10px 6px!important;overflow:hidden!important}
+  #ent-clockwrap{grid-row:1/span 3;margin:0!important}
+  #ent-clockwrap svg{width:min(40vh,170px)!important;height:auto!important}
+  #ent-qcard{padding:8px!important;border-radius:9px!important}
+  #ent-qcard *{font-size:.78rem!important}
+
+  /* ── Повелитель времени ── */
+  #wof-body{grid-template-columns:minmax(150px,34vh) 1fr!important;gap:6px 16px!important;
+    padding:4px 10px!important;overflow:hidden!important;align-items:center!important}
+  #wof-wheelwrap{grid-row:1/span 3!important}
+  #wof-wheel{max-width:min(38vh,190px);max-height:min(38vh,190px)}
+  #wof-wheelwrap svg,#wof-wheelwrap canvas{max-width:min(38vh,190px)!important;max-height:min(38vh,190px)!important;height:auto!important}
+  #wof-slots{gap:3px!important}
+  #wof-btnrow{gap:6px!important}
+  #wof-btnrow .btn{padding:7px 0!important;font-size:.72rem!important}
+
+  /* ── Поле (клетки): доска больше не квадрат во всю ширину ── */
+  #vl-game{display:grid!important;
+    grid-template-columns:minmax(150px,1fr) minmax(220px,1.05fr);
+    grid-template-rows:auto 1fr;grid-template-areas:"hud hud" "board cards";
+    gap:5px 12px;padding:5px 10px 6px!important;overflow:hidden!important}
+  #vl-hud{grid-area:hud}
+  #vl-board-wrap{grid-area:board;width:auto!important;height:100%!important;padding-top:0!important;
+    aspect-ratio:1/1;margin:0 auto;align-self:center;max-height:calc(100vh - 56px);max-width:100%}
+  #vl-board-canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important}
+  #vl-card-area{grid-area:cards;overflow-y:auto!important;padding:4px 6px!important}
+
+  /* ── Квантовый сдвиг: карта слева, ответы справа ── */
+  #hk-game{overflow:hidden!important;padding:0!important}
+  #hk-game > div:nth-child(2){display:grid!important;grid-template-columns:1fr 1fr;
+    gap:5px 14px;overflow:hidden!important;padding:6px 10px!important;align-items:start}
+  #hk-card-display{max-height:calc(100vh - 90px);overflow:hidden}
+
+  /* ── Мир зеркал ── */
+  #sMaze-game{gap:5px 14px!important;padding:5px 10px!important}
+  #sMaze-game #mz-board{max-height:calc(100vh - 90px)}
+
+  /* ── Итоги/победа/проигрыш ── */
+  #result-screen,#win-screen,#gameover-screen{padding:8px 12px!important}
+  #result-screen *,#win-screen *,#gameover-screen *{max-width:100%}
+
+  /* ── Списки: лидеры, магазин, турнир — плотная сетка ── */
+  #sLB,#sShop,#sTournament{padding:6px 10px!important}
+  #lbList,#shopItems,#subItems{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:6px!important}
+  .lb,.shop-item{margin:0!important}
+}
 </style>
 
   <!-- HUD -->
