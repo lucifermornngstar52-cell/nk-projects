@@ -18,7 +18,14 @@ function prep(f, screen){
   }catch(e){ document.title = 'ERR ' + e.message; }
 }
 setTimeout(function(){
-  var p = new URLSearchParams(location.search).get('s') || 'main-menu';
+  var q = new URLSearchParams(location.search);
+  var page = q.get('page');
+  if (page) {
+    ['a','b'].forEach(function(id){ document.getElementById(id).src = '../clock-angle-game/' + page + '?v=t2'; });
+    setTimeout(function(){ var p2 = q.get('s'); if(p2){ prep(document.getElementById('a'), p2); prep(document.getElementById('b'), p2);} }, 2500);
+    return;
+  }
+  var p = q.get('s') || 'main-menu';
   prep(document.getElementById('a'), p);
   prep(document.getElementById('b'), p);
 }, 2500);
