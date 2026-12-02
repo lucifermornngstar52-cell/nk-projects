@@ -87,6 +87,11 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
   #gameGrid{grid-auto-rows:minmax(0,1fr)!important;align-content:center!important}
   #sMenu{justify-content:center!important}
 }
+
+/* фикс: заголовки классов в альбоме скрыты (селектор по классу, а не по style) */
+@media (orientation:landscape) and (max-height:560px){
+  #gameGrid > div:not(.mg-card){display:none!important}
+}
 </style>
 <link rel="stylesheet" href="theme-solid.css?v=131">
 </head>
