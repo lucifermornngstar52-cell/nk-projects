@@ -585,6 +585,54 @@
 #vl-exam-progress{font-size:.65rem;color:#556;text-align:center;margin-bottom:8px;font-family:'Orbitron',monospace;}
 /* Победа */
 #vl-win-screen{display:none;text-align:center;padding:30px 20px;}
+
+/* ══════════ ДЕСКТОП: ПК-вёрстка (мобильная не меняется) ══════════ */
+@media (min-width:900px){
+  html{font-size:18px}
+  .screen{padding:28px 40px}
+
+  /* общий центрирующий столбец вместо растягивания на всю ширину */
+  #main-menu>*,#intro-screen>*,#game-menu>*,#sEnt-menu>*,#sEnt-rules>*,#vl-menu>*,
+  #hk-menu>*,#hk-rules>*,#vl-rules>*,#result-screen>*,#gameover-screen>*,#win-screen>*,
+  #sLB>*,#sShop>*,#sTournament>*,#sPole-menu>*,#sPole-rules>*,#sMaze-menu>*,#sMaze-rules>*{
+    max-width:960px;width:100%
+  }
+  .btn{max-width:520px}
+  .btn:hover{border-color:#c9ff8a;color:#d8ffb0;box-shadow:0 0 18px rgba(151,206,76,.35);transform:translateY(-1px)}
+  .choice-btn:hover{border-color:var(--g);box-shadow:0 0 14px rgba(151,206,76,.35)}
+  .hbtn:hover,.mbtn:hover{border-color:var(--g);color:var(--g)}
+
+  /* часы в главной игре: реальный размер вместо 150px по умолчанию */
+  #clock-wrap{display:flex;justify-content:center;align-items:center}
+  #clk{width:min(30vw,46vh,400px);height:auto}
+
+  /* игровой экран: часы слева, вопрос и ответы справа */
+  #game-screen{
+    display:grid;
+    grid-template-columns:minmax(300px,420px) minmax(360px,560px);
+    grid-template-areas:"hud hud" "clock qbox" "clock choices" "clock confirm" "fb fb" "hops hops" "bot bot";
+    gap:12px 36px;align-content:center;justify-items:center;
+    max-width:1120px;margin:0 auto
+  }
+  #game-screen .hud{grid-area:hud;margin-top:0;width:100%}
+  #game-screen .qbox{grid-area:qbox;align-self:end;width:100%;margin-top:0}
+  #game-screen #choices-wrap{grid-area:choices;align-self:start;width:100%}
+  #game-screen #confirm-btn{grid-area:confirm;width:100%;max-width:520px}
+  #game-screen .fb{grid-area:fb;width:100%}
+  #game-screen .hops-wrap{grid-area:hops;width:100%;justify-content:center}
+  #game-screen .bot-row{grid-area:bot;width:100%;max-width:520px}
+  #game-screen .clock-wrap{grid-area:clock;align-self:center;margin:0}
+}
+
+@media (min-width:1100px){
+  /* Numbra: часы слева, карточка вопроса справа */
+  #ent-body{max-width:1100px;display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1fr);
+    gap:20px 44px;align-items:start;overflow:visible}
+  #ent-clockwrap{grid-column:1;grid-row:1 / span 3;align-self:center;margin:0}
+  #ent-qcard{grid-column:2;grid-row:1}
+  #ent-perks-row{grid-column:2;grid-row:2}
+  #ent-body>#ent-over{grid-column:1 / -1}
+}
 </style>
 
   <!-- HUD -->
