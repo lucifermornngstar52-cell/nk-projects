@@ -80,6 +80,13 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
   #gameGrid .mg-best{font-size:.42rem!important;margin-top:1px!important}
   .pg-header{padding-bottom:3px!important}
 }
+
+/* альбомный слой v3: подписи классов скрыты, 10 игр в две строки */
+@media (orientation:landscape) and (max-height:560px){
+  #gameGrid > div[style*="grid-column:1/-1"]{display:none!important}
+  #gameGrid{grid-auto-rows:minmax(0,1fr)!important;align-content:center!important}
+  #sMenu{justify-content:center!important}
+}
 </style>
 <link rel="stylesheet" href="theme-solid.css?v=131">
 </head>
