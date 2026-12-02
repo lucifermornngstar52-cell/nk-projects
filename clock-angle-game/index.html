@@ -845,6 +845,27 @@
   #lbList,#shopItems,#subItems{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:6px!important}
   .lb,.shop-item{margin:0!important}
 }
+
+/* альбомный слой v3: выбор игры и списки влезают целиком */
+@media (orientation:landscape) and (max-height:560px){
+  #game-menu{padding:6px 10px!important;overflow:hidden!important}
+  #game-menu .gmenu-title{font-size:.95rem!important;margin:0 0 2px!important;letter-spacing:2px!important}
+  #game-menu .gmenu-sub{display:none!important}
+  #game-menu .mm-sections.wide{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px 12px!important}
+  #game-menu .menu-section{margin:0!important}
+  #game-menu .sec-title{font-size:.46rem!important;margin:0 0 2px!important}
+  #game-menu .sec-grid{display:grid!important;grid-template-columns:1fr!important;gap:3px!important}
+  #game-menu .menu-card{padding:5px 8px!important;font-size:.66rem!important;border-radius:8px!important;line-height:1.15!important}
+  #game-menu .menu-card small{display:none!important}
+  #game-menu .menu-card .ico{font-size:.8rem!important}
+  #game-menu .back-btn{padding:5px 10px!important;font-size:.62rem!important}
+  #main-menu{padding:6px 12px!important;overflow:hidden!important}
+  #main-menu .mm-head{margin-bottom:4px!important}
+  #main-menu .mm-left img{width:54px!important}
+  #main-menu .cta{padding:10px 14px!important;font-size:.85rem!important}
+  #sEnt-menu,#sPole-menu,#sMaze-menu,#vl-menu,#hk-menu{padding:6px 12px!important;overflow:hidden!important}
+  #sEnt-menu .btn,#sPole-menu .btn,#sMaze-menu .btn,#vl-menu .btn,#hk-menu .btn{margin-bottom:4px!important}
+}
 </style>
 
   <!-- HUD -->
