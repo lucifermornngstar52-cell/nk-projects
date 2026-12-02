@@ -68,11 +68,11 @@ function entRenderHud(){
   var lives='';
   for(var i=0;i<ENTG.maxlives;i++)lives+=(i<ENTG.lives?'⏳':'🕯');
   document.getElementById('ent-hud').innerHTML=
-    '<div class="ent-hud-cell"><div class="vl-hud-lbl">ЭТАЖ</div><div class="vl-hud-val" style="color:#00f5ff;">'+ENTG.floor+'</div></div>'+
-    '<div class="ent-hud-cell"><div class="vl-hud-lbl">ЖИЗНИ</div><div class="vl-hud-val" style="color:#ffd700;font-size:.8rem;">'+lives+'</div></div>'+
-    '<div class="ent-hud-cell"><div class="vl-hud-lbl">ОЧКИ</div><div class="vl-hud-val" style="color:#97ce4c;">'+ENTG.score+'</div></div>'+
-    '<div class="ent-hud-cell"><div class="vl-hud-lbl">СЕРИЯ</div><div class="vl-hud-val" style="color:#ff6b35;">'+(ENTG.streak>0?'🔥x'+ENTG.streak:'—')+'</div></div>'+
-    '<div class="ent-hud-cell"><div class="vl-hud-lbl">ЗА ЗАБЕГ</div><div class="vl-hud-val" style="color:#ffd700;">+'+ENTG.coins+'🪙</div></div>';
+    '<div class="ent-hud-cell"><div class="vl-hud-lbl">ЭТАЖ</div><div class="vl-hud-val" style="color:#6f93a8;">'+ENTG.floor+'</div></div>'+
+    '<div class="ent-hud-cell"><div class="vl-hud-lbl">ЖИЗНИ</div><div class="vl-hud-val" style="color:#d9b44a;font-size:.8rem;">'+lives+'</div></div>'+
+    '<div class="ent-hud-cell"><div class="vl-hud-lbl">ОЧКИ</div><div class="vl-hud-val" style="color:#c9a227;">'+ENTG.score+'</div></div>'+
+    '<div class="ent-hud-cell"><div class="vl-hud-lbl">СЕРИЯ</div><div class="vl-hud-val" style="color:#c07a3e;">'+(ENTG.streak>0?'🔥x'+ENTG.streak:'—')+'</div></div>'+
+    '<div class="ent-hud-cell"><div class="vl-hud-lbl">ЗА ЗАБЕГ</div><div class="vl-hud-val" style="color:#d9b44a;">+'+ENTG.coins+'🪙</div></div>';
   // активные перки
   var pr='';
   if(ENTG.perks.fifty>0)pr+='✂️×'+ENTG.perks.fifty+' ';
@@ -95,7 +95,7 @@ function entRenderQ(q){
     hidden=wrongIdx.slice(0,2);
   }
   var LET=['А','Б','В','Г','Д'];
-  var h='<div style="font-size:.55rem;color:#ff6b35;letter-spacing:2px;font-family:Orbitron,monospace;margin-bottom:6px;">// '+q.t.toUpperCase()+' · ЭТАЖ '+ENTG.floor+' //</div>'+
+  var h='<div style="font-size:.55rem;color:#c07a3e;letter-spacing:2px;font-family:Georgia,serif;margin-bottom:6px;">// '+q.t.toUpperCase()+' · ЭТАЖ '+ENTG.floor+' //</div>'+
         '<div style="font-size:.85rem;line-height:1.45;margin-bottom:12px;">'+q.q+'</div><div id="ent-opts">';
   for(var j=0;j<5;j++){
     h+='<button class="ent-opt" '+(hidden.indexOf(j)>=0?'disabled style="opacity:.15;"':'')+' onclick="entResolve('+j+')">'+
@@ -103,7 +103,7 @@ function entRenderQ(q){
   }
   h+='</div><div id="ent-sol" class="hidden"></div>';
   box.innerHTML=h;
-  box.style.borderColor='#1a2a4a';
+  box.style.borderColor='#3d332c';
 }
 
 /* ── таймер-стрелка ── */
@@ -124,11 +124,11 @@ function entDrawClock(p){
   if(!hand)return;
   var ang=Math.floor(p*360);
   hand.setAttribute('transform','rotate('+ang+' 100 100)');
-  hand.setAttribute('stroke',p>0.75?'#ff3355':'#00f5ff');
+  hand.setAttribute('stroke',p>0.75?'#b4463c':'#6f93a8');
   var secs=Math.max(0,Math.ceil((ENTG.revms*(1-p))/1000));
   var t=document.getElementById('ent-secs');
   t.textContent=secs;
-  t.setAttribute('fill',p>0.75?'#ff3355':'#00f5ff');
+  t.setAttribute('fill',p>0.75?'#b4463c':'#6f93a8');
 }
 
 /* ── ответ ── */
@@ -141,7 +141,7 @@ function entResolve(k){
   var opts=document.querySelectorAll('#ent-opts .ent-opt');
   for(var i=0;i<opts.length;i++){opts[i].disabled=true;}
   var correctBtn=opts[q.c];
-  if(correctBtn)correctBtn.style.borderColor='#97ce4c';
+  if(correctBtn)correctBtn.style.borderColor='#c9a227';
   var sol=document.getElementById('ent-sol');
   var left=Math.max(0,Math.ceil((ENTG.revms-(Date.now()-ENTG.t0))/1000));
   if(ok){
@@ -152,23 +152,23 @@ function entResolve(k){
     if(ENTG.perks.dbl>0)ENTG.perks.dbl--;
     if(ENTG.streak>0&&ENTG.streak%5===0)c+=10;
     ENTG.coins+=c;
-    if(sol){sol.className='';sol.style.color='#97ce4c';sol.innerHTML='✅ ВЕРНО! +'+gain+' очков · +'+c+'🪙<br><span style="color:#889;font-size:.7rem;">'+q.s+'</span>';}
+    if(sol){sol.className='';sol.style.color='#c9a227';sol.innerHTML='✅ ВЕРНО! +'+gain+' очков · +'+c+'🪙<br><span style="color:#9a8d7d;font-size:.7rem;">'+q.s+'</span>';}
     sfx('ok');
     entRenderHud();
     setTimeout(function(){if(ENTG&&ENTG.on)entNext();},1500);
   } else {
     ENTG.streak=0;
-    if(k>=0){var wrongBtn=opts[k];if(wrongBtn){wrongBtn.style.borderColor='#ff3355';wrongBtn.style.color='#ff3355';}}
+    if(k>=0){var wrongBtn=opts[k];if(wrongBtn){wrongBtn.style.borderColor='#b4463c';wrongBtn.style.color='#b4463c';}}
     var shieldMsg='';
     if(ENTG.perks.shield>0){
-      ENTG.perks.shield--;shieldMsg='<br><b style="color:#00f5ff;">🛡 ЩИТ ХРОНОСА СРАБОТАЛ — жизнь сохранена!</b>';
+      ENTG.perks.shield--;shieldMsg='<br><b style="color:#6f93a8;">🛡 ЩИТ ХРОНОСА СРАБОТАЛ — жизнь сохранена!</b>';
     } else {
       ENTG.lives--;
     }
     var out=ENTG.lives<=0;
-    if(sol){sol.className='';sol.style.color='#ff3355';
+    if(sol){sol.className='';sol.style.color='#b4463c';
       sol.innerHTML='❌ '+(k<0?'ВРЕМЯ ВЫШЛО!':'НЕВЕРНО!')+' Правильный ответ: '+q.o[q.c]+
-        '<br><span style="color:#889;font-size:.7rem;">'+q.s+'</span>'+shieldMsg;}
+        '<br><span style="color:#9a8d7d;font-size:.7rem;">'+q.s+'</span>'+shieldMsg;}
     sfx('no');
     entRenderHud();
     setTimeout(function(){
@@ -185,11 +185,11 @@ function entOfferPerks(){
   var copy=ENT_PERKS.slice();
   for(var s=copy.length-1;s>0;s--){var r=Math.floor(Math.random()*(s+1)),t=copy[s];copy[s]=copy[r];copy[r]=t;}
   var offers=copy.slice(0,3);
-  var h='<div style="font-size:.55rem;color:#ffd700;letter-spacing:2px;font-family:Orbitron,monospace;margin-bottom:4px;">ЭТАЖ '+ENTG.floor+' · ДАР ХРОНОСА</div>'+
-        '<div style="font-size:.8rem;color:#aab;margin-bottom:10px;">Выбери одно усиление:</div>';
+  var h='<div style="font-size:.55rem;color:#d9b44a;letter-spacing:2px;font-family:Georgia,serif;margin-bottom:4px;">ЭТАЖ '+ENTG.floor+' · ДАР ХРОНОСА</div>'+
+        '<div style="font-size:.8rem;color:#b6a898;margin-bottom:10px;">Выбери одно усиление:</div>';
   offers.forEach(function(p){
     h+='<button class="ent-perk" onclick="entTakePerk(\''+p.id+'\')">'+
-       '<span style="font-size:1.3rem;">'+p.ic+'</span><b style="color:#ffd700;">'+p.n+'</b><br><span style="font-size:.6rem;color:#889;">'+p.d+'</span></button>';
+       '<span style="font-size:1.3rem;">'+p.ic+'</span><b style="color:#d9b44a;">'+p.n+'</b><br><span style="font-size:.6rem;color:#9a8d7d;">'+p.d+'</span></button>';
   });
   modal.innerHTML=h;
   modal.classList.remove('hidden');
@@ -217,12 +217,12 @@ function entOver(){
   if(rec){localStorage.setItem('cag_ent_best',String(ENTG.score));localStorage.setItem('cag_ent_floor',String(ENTG.floor));}
   var acc=ENTG.total?Math.round(ENTG.corr/ENTG.total*100):0;
   document.getElementById('ent-over').innerHTML=
-    '<div style="font-size:1.4rem;font-family:Orbitron,monospace;color:#ff3355;">ЧАСЫ ОСТАНОВЛЕНЫ</div>'+
-    '<div style="font-size:.6rem;color:#889;margin:6px 0 14px;letter-spacing:2px;">// ЭКЗАМЕН ХРОНОСА ОКОНЧЕН //</div>'+
-    '<div style="font-size:.95rem;color:#00f5ff;font-family:Orbitron,monospace;">ЭТАЖ: '+ENTG.floor+'</div>'+
-    '<div style="font-size:.95rem;color:#97ce4c;font-family:Orbitron,monospace;margin-top:4px;">ОЧКИ: '+ENTG.score+(rec?' <b style="color:#ffd700;">РЕКОРД!</b>':'')+'</div>'+
-    '<div style="font-size:.75rem;color:#aab;margin-top:6px;">Верно: '+ENTG.corr+' из '+ENTG.total+' ('+acc+'%)</div>'+
-    '<div style="font-size:.75rem;color:#ffd700;margin-top:2px;">+'+ENTG.coins+' 🪙 зачислено</div>'+
+    '<div style="font-size:1.4rem;font-family:Georgia,serif;color:#b4463c;">ЧАСЫ ОСТАНОВЛЕНЫ</div>'+
+    '<div style="font-size:.6rem;color:#9a8d7d;margin:6px 0 14px;letter-spacing:2px;">// ЭКЗАМЕН ХРОНОСА ОКОНЧЕН //</div>'+
+    '<div style="font-size:.95rem;color:#6f93a8;font-family:Georgia,serif;">ЭТАЖ: '+ENTG.floor+'</div>'+
+    '<div style="font-size:.95rem;color:#c9a227;font-family:Georgia,serif;margin-top:4px;">ОЧКИ: '+ENTG.score+(rec?' <b style="color:#d9b44a;">РЕКОРД!</b>':'')+'</div>'+
+    '<div style="font-size:.75rem;color:#b6a898;margin-top:6px;">Верно: '+ENTG.corr+' из '+ENTG.total+' ('+acc+'%)</div>'+
+    '<div style="font-size:.75rem;color:#d9b44a;margin-top:2px;">+'+ENTG.coins+' 🪙 зачислено</div>'+
     '<button class="btn btn-gold" style="margin-top:16px;" onclick="entStart()">[ 🔁 СНОВА ]</button>'+
     '<button class="btn" onclick="goMenu()">[ ← В МЕНЮ ]</button>';
   document.getElementById('ent-over').classList.remove('hidden');

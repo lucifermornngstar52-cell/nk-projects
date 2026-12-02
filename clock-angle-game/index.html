@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-title" content="Numbra">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
-  :root{--g:#97ce4c;--dg:#4a7027;--bg:#070b23;--panel:rgba(9,14,44,0.93);--border:rgba(151,206,76,0.25);}
+  :root{--g:#c9a227;--dg:#8a7222;--bg:#14110f;--panel:rgba(9,14,44,0.93);--border:rgba(151,206,76,0.25);}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{width:100%;height:100%;background:var(--bg);color:var(--g);font-family:'Share Tech Mono',monospace;overflow:hidden;}
+  html,body{width:100%;height:100%;background:var(--bg);color:var(--g);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden;}
   #mc{position:fixed;inset:0;z-index:0;opacity:.13;pointer-events:none;}
   body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
     background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.06) 2px,rgba(0,0,0,.06) 4px);}
@@ -28,7 +28,7 @@
   .intro-frame{background:rgba(0,12,0,.97);border:1px solid var(--g);border-radius:10px;
     padding:22px 18px;max-width:380px;width:100%;box-shadow:0 0 30px rgba(151,206,76,.15);}
   .intro-badge{font-size:.58rem;color:var(--dg);letter-spacing:3px;text-align:center;margin-bottom:12px;}
-  .intro-title{font-family:'Orbitron',monospace;font-size:1.05rem;font-weight:900;color:var(--g);
+  .intro-title{font-family:Georgia,serif;font-size:1.05rem;font-weight:900;color:var(--g);
     text-shadow:0 0 12px var(--g);text-align:center;letter-spacing:2px;margin-bottom:14px;line-height:1.4;}
   .intro-text{font-size:.76rem;color:rgba(151,206,76,.8);line-height:1.85;
     border-left:2px solid var(--dg);padding-left:12px;margin-bottom:18px;}
@@ -36,7 +36,7 @@
   .intro-cursor{display:inline-block;width:8px;height:13px;background:var(--g);
     animation:blink .7s infinite;vertical-align:middle;margin-left:2px;}
   @keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:0;}}
-  .intro-btn{font-family:'Orbitron',monospace;font-size:.83rem;background:rgba(151,206,76,.1);
+  .intro-btn{font-family:Georgia,serif;font-size:.83rem;background:rgba(151,206,76,.1);
     border:1px solid var(--g);color:var(--g);padding:12px 0;cursor:pointer;
     letter-spacing:2px;width:100%;text-align:center;border-radius:6px;
     text-shadow:0 0 8px var(--g);transition:all .2s;}
@@ -44,26 +44,26 @@
 
   /* ══ ГЛАВНОЕ МЕНЮ ══ */
   #main-menu{gap:12px;}
-  .mtitle{font-family:'Orbitron',monospace;font-size:clamp(1.5rem,6vw,2.2rem);font-weight:900;
+  .mtitle{font-family:Georgia,serif;font-size:clamp(1.5rem,6vw,2.2rem);font-weight:900;
     color:var(--g);text-shadow:0 0 20px var(--g),0 0 40px var(--g);text-align:center;
     letter-spacing:5px;animation:flicker 5s infinite;margin-bottom:4px;}
   .msub{font-size:.62rem;color:var(--dg);letter-spacing:3px;text-align:center;margin-bottom:6px;}
-  .menu-coins{font-family:'Orbitron',monospace;font-size:.93rem;color:var(--g);
+  .menu-coins{font-family:Georgia,serif;font-size:.93rem;color:var(--g);
     text-shadow:0 0 8px var(--g);background:var(--panel);border:1px solid var(--border);
     border-radius:8px;padding:5px 18px;letter-spacing:2px;}
 
-  .btn{font-family:'Share Tech Mono',monospace;font-size:.88rem;background:transparent;
+  .btn{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:.88rem;background:transparent;
     border:1px solid var(--g);color:var(--g);padding:11px 0;cursor:pointer;
     letter-spacing:2px;text-transform:uppercase;width:100%;max-width:300px;
     text-align:center;transition:all .2s;border-radius:4px;}
   .btn:active{background:rgba(151,206,76,.15);}
   .btn.dis{opacity:.35;pointer-events:none;border-color:var(--dg);color:var(--dg);}
-  .btn-gold{border-color:#ffd700;color:#ffd700;text-shadow:0 0 8px #ffd700;}
+  .btn-gold{border-color:#d9b44a;color:#d9b44a;text-shadow:0 0 8px #d9b44a;}
   .btn-gold:active{background:rgba(255,215,0,.12);}
 
   /* ══ МЕНЮ ИГРЫ ══ */
   #game-menu{gap:11px;}
-  .gmenu-title{font-family:'Orbitron',monospace;font-size:1rem;font-weight:900;
+  .gmenu-title{font-family:Georgia,serif;font-size:1rem;font-weight:900;
     color:var(--g);text-shadow:0 0 12px var(--g);text-align:center;letter-spacing:3px;margin-bottom:4px;}
   .gmenu-sub{font-size:.58rem;color:var(--dg);letter-spacing:2px;text-align:center;margin-bottom:4px;}
   .other-label{font-size:.56rem;color:var(--dg);letter-spacing:2px;text-align:center;margin-top:4px;}
@@ -98,23 +98,23 @@
   .choices-grid{display:grid;gap:5px;width:100%;flex-shrink:0;}
   .choices-grid.g4{grid-template-columns:1fr 1fr;margin-top:4px;}
   .choices-grid.g8{grid-template-columns:1fr 1fr;margin-top:3px;}
-  .choice-btn{background:rgba(9,14,44,.9);border:1px solid var(--border);border-radius:5px;min-height:38px;
-    color:var(--g);font-family:'Orbitron',monospace;
+  .choice-btn{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:600;letter-spacing:.2px;background:rgba(9,14,44,.9);border:1px solid var(--border);border-radius:5px;min-height:38px;
+    color:var(--g);font-family:Georgia,serif;
     cursor:pointer;text-align:center;letter-spacing:1px;transition:all .12s;
     padding:10px 4px;font-size:.86rem;}
   .choices-grid.g8 .choice-btn{padding:7px 4px;font-size:.76rem;}
   .choice-btn:active{transform:scale(.96);}
-  .choice-btn.selected{border-color:#0ff;background:rgba(0,255,255,.12);color:#0ff;box-shadow:0 0 8px rgba(0,255,255,.4);}
-  .choice-btn.correct{border-color:#97ce4c!important;background:rgba(151,206,76,.22)!important;box-shadow:0 0 12px rgba(151,206,76,.6)!important;color:#fff!important;}
-  .choice-btn.wrong{border-color:#ff3131!important;background:rgba(255,49,49,.15)!important;box-shadow:0 0 10px rgba(255,49,49,.4)!important;color:#ff3131!important;}
+  .choice-btn.selected{border-color:#7fb2c9;background:rgba(127,178,201,.12);color:#7fb2c9;box-shadow:0 0 8px rgba(127,178,201,.4);}
+  .choice-btn.correct{border-color:#c9a227!important;background:rgba(151,206,76,.22)!important;box-shadow:0 0 12px rgba(151,206,76,.6)!important;color:#fff!important;}
+  .choice-btn.wrong{border-color:#b4463c!important;background:rgba(255,49,49,.15)!important;box-shadow:0 0 10px rgba(255,49,49,.4)!important;color:#b4463c!important;}
   .choice-btn.missed{border-color:rgba(255,200,0,.7)!important;background:rgba(255,200,0,.08)!important;color:rgba(255,200,0,.9)!important;}
-  .choice-btn.hint-hl{border-color:#ffd700!important;background:rgba(255,215,0,.18)!important;color:#ffd700!important;animation:glow .5s ease 3;}
+  .choice-btn.hint-hl{border-color:#d9b44a!important;background:rgba(255,215,0,.18)!important;color:#d9b44a!important;animation:glow .5s ease 3;}
   @keyframes glow{0%,100%{box-shadow:0 0 6px rgba(255,215,0,.3);}50%{box-shadow:0 0 18px rgba(255,215,0,.8);}}
 
   /* Кнопка подтверждения — СРАЗУ под вариантами, всегда видна */
   #confirm-btn{
     width:100%;margin-top:5px;flex-shrink:0;
-    font-family:'Orbitron',monospace;font-size:.8rem;
+    font-family:Georgia,serif;font-size:.8rem;
     background:rgba(151,206,76,.12);border:2px solid var(--g);border-radius:6px;
     color:var(--g);padding:10px 0;cursor:pointer;letter-spacing:2px;
     text-shadow:0 0 6px var(--g);transition:all .2s;
@@ -123,11 +123,11 @@
   #confirm-btn.visible{display:block;}
   #confirm-btn:active{background:rgba(151,206,76,.28);}
 
-  .fb{font-family:'Orbitron',monospace;font-size:.7rem;text-align:center;
+  .fb{font-family:Georgia,serif;font-size:.7rem;text-align:center;
     min-height:14px;margin-top:2px;letter-spacing:1px;flex-shrink:0;}
-  .fb.ok{color:#97ce4c;text-shadow:0 0 8px #97ce4c;}
-  .fb.bad{color:#ff3131;text-shadow:0 0 8px #ff3131;}
-  .fb.hint{color:#ffd700;text-shadow:0 0 8px #ffd700;}
+  .fb.ok{color:#c9a227;text-shadow:0 0 8px #c9a227;}
+  .fb.bad{color:#b4463c;text-shadow:0 0 8px #b4463c;}
+  .fb.hint{color:#d9b44a;text-shadow:0 0 8px #d9b44a;}
 
   /* Классики — компактные, горизонтально */
   .hops-wrap{width:100%;display:flex;align-items:center;gap:6px;margin-top:3px;flex-shrink:0;}
@@ -135,36 +135,36 @@
   .hops-row-inline{display:flex;gap:3px;flex-wrap:nowrap;}
   .hop{width:26px;height:26px;border:2px solid var(--border);border-radius:3px;
     display:flex;align-items:center;justify-content:center;
-    font-family:'Orbitron',monospace;font-size:.55rem;color:var(--dg);
+    font-family:Georgia,serif;font-size:.55rem;color:var(--dg);
     background:rgba(0,10,0,.6);transition:all .3s;}
   .hop.done{border-color:var(--g);background:rgba(151,206,76,.12);color:var(--g);box-shadow:0 0 5px rgba(151,206,76,.3);}
-  .hop.act{border-color:#0ff;background:rgba(0,255,255,.13);color:#0ff;box-shadow:0 0 8px rgba(0,255,255,.4);animation:pulse .9s infinite;}
+  .hop.act{border-color:#7fb2c9;background:rgba(127,178,201,.13);color:#7fb2c9;box-shadow:0 0 8px rgba(127,178,201,.4);animation:pulse .9s infinite;}
 
   .bot-row{display:flex;gap:5px;width:100%;margin-top:3px;flex-shrink:0;}
   .hbtn{flex:1;background:transparent;border:1px solid rgba(255,200,0,.5);border-radius:5px;
-    color:rgba(255,200,0,.9);font-family:'Share Tech Mono',monospace;
+    color:rgba(255,200,0,.9);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
     font-size:.62rem;padding:7px 4px;cursor:pointer;}
   .hbtn:active{background:rgba(255,200,0,.1);}
   .hbtn:disabled{opacity:.4;pointer-events:none;}
   #hint-btn,#ans-btn{font-size:.55rem!important;padding:4px 8px!important;flex:none;}
   .mbtn{flex:.5;background:transparent;border:1px solid var(--border);border-radius:5px;
-    color:var(--dg);font-family:'Share Tech Mono',monospace;font-size:.62rem;padding:7px 4px;cursor:pointer;}
+    color:var(--dg);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:.62rem;padding:7px 4px;cursor:pointer;}
   .mbtn:active{background:rgba(151,206,76,.07);}
 
   /* ══ РЕЗУЛЬТАТЫ / ГЕЙМОВЕР / ПОБЕДА ══ */
   #result-screen,#gameover-screen,#win-screen{gap:13px;}
-  .rtitle{font-family:'Orbitron',monospace;font-size:clamp(1rem,4.5vw,1.7rem);
+  .rtitle{font-family:Georgia,serif;font-size:clamp(1rem,4.5vw,1.7rem);
     font-weight:900;text-align:center;letter-spacing:2px;text-shadow:0 0 16px var(--g);}
   .rinfo{font-size:.78rem;color:var(--dg);text-align:center;line-height:1.9;}
-  .win-frame{background:rgba(0,12,0,.97);border:1px solid #ffd700;border-radius:10px;
+  .win-frame{background:rgba(0,12,0,.97);border:1px solid #d9b44a;border-radius:10px;
     padding:20px 16px;max-width:380px;width:100%;box-shadow:0 0 30px rgba(255,215,0,.2);}
   .win-badge{font-size:.56rem;color:rgba(255,215,0,.6);letter-spacing:3px;text-align:center;margin-bottom:10px;}
-  .win-title{font-family:'Orbitron',monospace;font-size:.95rem;font-weight:900;color:#ffd700;
-    text-shadow:0 0 16px #ffd700;text-align:center;letter-spacing:2px;margin-bottom:12px;
+  .win-title{font-family:Georgia,serif;font-size:.95rem;font-weight:900;color:#d9b44a;
+    text-shadow:0 0 16px #d9b44a;text-align:center;letter-spacing:2px;margin-bottom:12px;
     line-height:1.4;animation:flicker 2s infinite;}
   .win-text{font-size:.73rem;color:rgba(151,206,76,.85);line-height:1.9;
     border-left:2px solid rgba(255,215,0,.4);padding-left:10px;margin-bottom:14px;}
-  .win-text .yr{color:#ffd700;font-family:'Orbitron',monospace;font-size:.88rem;text-shadow:0 0 10px #ffd700;}
+  .win-text .yr{color:#d9b44a;font-family:Georgia,serif;font-size:.88rem;text-shadow:0 0 10px #d9b44a;}
   .win-stats{font-size:.7rem;color:var(--dg);text-align:center;margin-bottom:14px;line-height:1.7;}
   .win-stats b{color:var(--g);}
 
@@ -175,10 +175,10 @@
   .popup{background:rgba(0,15,0,.97);border:1px solid var(--g);border-radius:10px;
     padding:20px 16px;width:100%;max-width:340px;max-height:80vh;
     overflow-y:auto;display:flex;flex-direction:column;gap:11px;}
-  .popup-title{font-family:'Orbitron',monospace;font-size:.93rem;color:var(--g);
+  .popup-title{font-family:Georgia,serif;font-size:.93rem;color:var(--g);
     text-shadow:0 0 10px var(--g);text-align:center;letter-spacing:2px;}
   .popup-close{align-self:flex-end;background:transparent;border:1px solid var(--border);
-    border-radius:5px;color:var(--dg);font-family:'Share Tech Mono',monospace;
+    border-radius:5px;color:var(--dg);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
     font-size:.72rem;padding:5px 12px;cursor:pointer;}
   .popup-close:active{background:rgba(151,206,76,.1);}
   .vrow{display:flex;align-items:center;gap:10px;width:100%;}
@@ -198,7 +198,7 @@
   .ach-check{font-size:.93rem;min-width:20px;text-align:right;}
   #ach-toast{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);z-index:300;
     background:rgba(0,20,0,.96);border:1px solid var(--g);border-radius:8px;
-    padding:8px 18px;font-family:'Orbitron',monospace;font-size:.68rem;
+    padding:8px 18px;font-family:Georgia,serif;font-size:.68rem;
     color:var(--g);text-shadow:0 0 8px var(--g);text-align:center;
     pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap;}
   #ach-toast.show{opacity:1;}
@@ -207,7 +207,169 @@
   @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
 
 @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* ═══ ПК / АЛЬБОМНАЯ ОРИЕНТАЦИЯ ═══ */
+@media (min-width:820px) and (orientation:landscape){
+  #main-menu{
+    display:grid!important;grid-template-columns:repeat(2,minmax(240px,1fr));
+    gap:12px;align-content:center;max-width:820px;margin:0 auto;padding:26px 24px;overflow:hidden;
+  }
+  #main-menu .mtitle,#main-menu .msub,#main-menu .menu-coins{grid-column:1/-1;}
+  #main-menu img{grid-column:1/-1;width:130px!important;margin:0 auto!important;}
+  #main-menu > div[style*="display:flex"]{grid-column:1/-1;}
+
+  #game-menu{
+    display:grid!important;grid-template-columns:repeat(3,minmax(210px,1fr));
+    gap:12px;align-content:start;max-width:1120px;margin:0 auto;padding:24px 26px;overflow-y:auto;
+  }
+  #game-menu .gmenu-title,#game-menu .gmenu-sub,#game-menu .other-label{grid-column:1/-1;}
+
+  #game-screen{
+    display:grid!important;
+    grid-template-columns:minmax(300px,0.92fr) minmax(340px,1.08fr);
+    grid-template-rows:auto auto auto auto auto auto;
+    grid-template-areas:"hud hud" "clock qbox" "clock choices" "clock confirm" "hops fb" "bot bot";
+    gap:12px 26px;align-content:center;max-width:1080px;margin:0 auto;padding:20px 28px;overflow:hidden;
+  }
+  #game-screen .hud{grid-area:hud;}
+  #game-screen .clock-wrap{grid-area:clock;display:flex;align-items:center;justify-content:center;}
+  #game-screen .qbox{grid-area:qbox;}
+  #game-screen #choices-wrap{grid-area:choices;min-height:0!important;}
+  #game-screen #confirm-btn{grid-area:confirm;}
+  #game-screen .hops-wrap{grid-area:hops;}
+  #game-screen .fb{grid-area:fb;}
+  #game-screen .bot-row{grid-area:bot;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  #game-screen .choices-grid.g4,#game-screen .choices-grid.g8{grid-template-columns:1fr 1fr;}
+}
+
+/* телефон в альбомной ориентации */
+@media (orientation:landscape) and (max-height:520px){
+  .screen{padding:10px 14px;}
+  #game-screen{
+    display:grid!important;grid-template-columns:minmax(180px,0.8fr) minmax(240px,1.2fr);
+    grid-template-areas:"hud hud" "clock qbox" "clock choices" "clock confirm" "bot fb";
+    gap:8px 16px;align-content:center;overflow:hidden;
+  }
+  #game-screen .hud{grid-area:hud;}
+  #game-screen .clock-wrap{grid-area:clock;display:flex;align-items:center;justify-content:center;}
+  #game-screen .qbox{grid-area:qbox;padding:10px 12px!important;}
+  #game-screen #choices-wrap{grid-area:choices;}
+  #game-screen #confirm-btn{grid-area:confirm;}
+  #game-screen .bot-row{grid-area:bot;}
+  #game-screen .fb{grid-area:fb;}
+  #game-screen .hops-wrap{display:none!important;}
+  .qtx{font-size:.9rem!important;}
+  .choice-btn{min-height:42px!important;font-size:.85rem!important;}
+  .hbox .vl{font-size:.8rem!important;}
+  #main-menu{max-width:720px;padding:12px;}
+  #main-menu img{width:84px!important;}
+}
+
+@media (orientation:landscape) and (max-height:560px){
+  #sMaze-game{
+    display:grid!important;
+    grid-template-columns:auto minmax(200px,1fr);
+    grid-template-areas:"title title" "board players" "board fb" "board exit";
+    align-content:center;align-items:start;gap:6px 18px;overflow:hidden;
+  }
+  #sMaze-game > .gmenu-title{grid-area:title;}
+  #sMaze-game #mz-board{grid-area:board;margin:0!important;align-self:center;}
+  #sMaze-game #mz-players{grid-area:players;margin:0!important;}
+  #sMaze-game #mz-fb{grid-area:fb;}
+  #sMaze-game > button{grid-area:exit;justify-self:start;}
+}
+
+
+@media (orientation:landscape) and (max-height:560px){
+  #ent-body{max-width:960px!important;display:grid!important;grid-template-columns:210px 1fr;
+    gap:8px 20px;align-items:start;overflow:hidden!important;}
+  #ent-clockwrap{grid-row:1/span 4;align-items:center;}
+  #ent-clockwrap svg{width:190px!important;height:190px!important;}
+  #wof-body{max-width:960px!important;display:grid!important;grid-template-columns:1fr 1fr;
+    gap:8px 20px;align-items:start;overflow:hidden!important;}
+  #wof-wheelwrap{grid-column:1;grid-row:1/span 3;display:flex;justify-content:center;align-items:center;}
+  #wof-players{grid-column:2;grid-row:1;}
+  #wof-clue{grid-column:2;grid-row:2;}
+  #wof-slots{grid-column:2;grid-row:3;}
+  #wof-btnrow{grid-column:1/-1;grid-row:4;}
+  #wof-saybtn{grid-column:1/-1;grid-row:5;}
+}
+
+
+/* ═══ МЕНЮ: РАЗДЕЛЫ И КАРТОЧКИ ═══ */
+#main-menu,#game-menu{justify-content:flex-start;padding:22px 18px 30px;gap:0;}
+.mm-head{text-align:center;margin:0 auto 14px;width:100%;}
+.mm-head .mtitle{font-family:Georgia,'Times New Roman',serif;font-size:2rem;letter-spacing:6px;color:#f2e9dc;margin:0;line-height:1.1;}
+.mm-head .msub{font-size:.58rem;letter-spacing:3.5px;color:#8a7222;margin-top:6px;}
+.mm-left{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0 auto 20px;width:100%;max-width:420px;}
+.mm-left img{width:104px;height:auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55));}
+.mm-coins{background:linear-gradient(180deg,#2b2420,#1e1915);border:1px solid #4a3f36;border-radius:999px;padding:8px 18px;
+  color:#d9b44a;font-weight:700;font-size:.8rem;letter-spacing:.4px;box-shadow:0 6px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);}
+.cta{display:block;width:100%;padding:18px 22px;font-size:1.1rem;font-weight:800;letter-spacing:2px;cursor:pointer;
+  background:linear-gradient(180deg,#e0bd5c,#a3843a);color:#1b1408;border:1px solid #e8cb7c;border-radius:16px;
+  box-shadow:0 14px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .1s ease, box-shadow .1s ease;font-family:inherit;}
+.cta:active{transform:translateY(2px);box-shadow:0 6px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.3);}
+.mm-sections{width:100%;max-width:560px;margin:0 auto;}
+.menu-section{margin-bottom:18px;}
+.sec-title{font-size:.58rem;letter-spacing:2.6px;color:#8a7222;text-transform:uppercase;margin:0 2px 9px;}
+.sec-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.menu-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:13px 15px;text-align:left;cursor:pointer;
+  background:linear-gradient(180deg,#2b2420,#1e1915);border:1px solid #4a3f36;border-radius:14px;color:#f2e9dc;
+  box-shadow:0 6px 16px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05);
+  font-family:inherit;font-size:.92rem;font-weight:600;letter-spacing:.2px;
+  transition:transform .1s ease, border-color .15s ease;}
+.menu-card:active{transform:scale(.985);border-color:#d9b44a;}
+.menu-card .ico{font-size:1.1rem;line-height:1.2;margin-bottom:2px;}
+.menu-card small{font-size:.6rem;color:#b6a898;font-weight:400;}
+.back-btn{margin:6px auto 0;display:block;max-width:220px;}
+
+/* ПК и альбомная: две колонки, разделы справа */
+@media (min-width:820px) and (orientation:landscape){
+  #main-menu{display:grid!important;grid-template-columns:minmax(280px,.85fr) minmax(380px,1.15fr);
+    grid-template-areas:"head head" "left sections";gap:16px 44px;align-content:center;
+    max-width:1000px;margin:0 auto;padding:28px 34px;overflow:hidden;}
+  #main-menu .mm-head{grid-area:head;margin-bottom:6px;}
+  #main-menu .mm-left{grid-area:left;margin:0;align-self:center;max-width:none;}
+  #main-menu .mm-sections{grid-area:sections;max-width:none;align-self:center;margin:0;}
+  #game-menu{display:grid!important;grid-template-columns:1fr 1fr;gap:16px 34px;align-content:center;
+    max-width:1000px;margin:0 auto;padding:26px 34px;overflow-y:auto;}
+  #game-menu .mm-head{grid-column:1/-1;margin-bottom:0;}
+  #game-menu .mm-sections.wide{grid-column:1/-1;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:16px 34px;align-items:start;}
+  #game-menu .mm-sections.wide .menu-section:nth-child(3){grid-column:1/-1;}
+  #game-menu .back-btn{grid-column:1/-1;justify-self:center;}
+}
+
+
+@media (orientation:landscape) and (max-height:520px){
+  #main-menu,#game-menu{padding:10px 16px;}
+  .mm-head{margin-bottom:6px;}
+  .mm-head .mtitle{font-size:1.3rem;letter-spacing:4px;}
+  .mm-head .msub{font-size:.5rem;margin-top:2px;}
+  .mm-left{gap:6px;margin-bottom:8px;}
+  .mm-left img{width:64px;}
+  .cta{padding:11px 16px;font-size:.9rem;letter-spacing:1.2px;}
+  .menu-section{margin-bottom:8px;}
+  .sec-title{font-size:.5rem;margin-bottom:5px;}
+  .sec-grid{gap:6px;}
+  .menu-card{padding:8px 11px;font-size:.8rem;border-radius:11px;}
+  .menu-card small{font-size:.52rem;}
+  .menu-card .ico{font-size:.9rem;}
+  .back-btn{padding:8px 14px!important;font-size:.7rem!important;}
+}
+
+
+@media (orientation:landscape) and (max-height:520px){
+  #game-menu{display:block!important;padding:10px 16px;overflow-y:auto;}
+  #game-menu .mm-sections.wide{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px 14px!important;}
+  #game-menu .mm-sections.wide .menu-section:nth-child(3){grid-column:auto!important;}
+  #game-menu .mm-sections.wide .sec-grid{grid-template-columns:1fr!important;}
+}
+
 </style>
+
+<link rel="stylesheet" href="theme-solid.css?v=131">
+
 </head>
 <body>
 <!-- Mathopoly удалён -->
@@ -219,59 +381,59 @@
 
 <!-- AUTH SCREEN -->
 <div class="screen" id="sAuth" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
-  <div style="font-size:1.5rem;font-family:Orbitron,monospace;color:#00f5ff;letter-spacing:4px;margin-bottom:8px;">NUMBRA</div>
-  <div style="font-size:.6rem;color:#556;letter-spacing:2px;margin-bottom:30px;">// CLOCK ANGLE CRACKER //</div>
+  <div style="font-size:1.5rem;font-family:Georgia,serif;color:#6f93a8;letter-spacing:4px;margin-bottom:8px;">NUMBRA</div>
+  <div style="font-size:.6rem;color:#7d7264;letter-spacing:2px;margin-bottom:30px;">// CLOCK ANGLE CRACKER //</div>
   <div style="width:100%;max-width:320px;">
     <input id="authName" type="text" placeholder="Имя" style="width:100%;padding:14px;background:#1a1a2e;border:1px solid #333;border-radius:10px;color:#fff;font-size:.8rem;margin-bottom:10px;font-family:inherit;">
     <input id="authEmail" type="email" placeholder="Email" style="width:100%;padding:14px;background:#1a1a2e;border:1px solid #333;border-radius:10px;color:#fff;font-size:.8rem;margin-bottom:16px;font-family:inherit;">
-    <button onclick="doAuth()" style="width:100%;background:linear-gradient(135deg,#00f5ff,#0099aa);color:#000;border:none;border-radius:10px;padding:14px;font-size:.8rem;font-weight:bold;cursor:pointer;font-family:inherit;">ВОЙТИ</button>
-    <button onclick="skipAuth()" style="width:100%;background:#1a1a2e;color:#556;border:1px solid #333;border-radius:10px;padding:14px;font-size:.7rem;cursor:pointer;margin-top:10px;font-family:inherit;">ИГРАТЬ БЕЗ ВХОДА</button>
+    <button onclick="doAuth()" style="width:100%;background:linear-gradient(135deg,#6f93a8,#0099aa);color:#000;border:none;border-radius:10px;padding:14px;font-size:.8rem;font-weight:bold;cursor:pointer;font-family:inherit;">ВОЙТИ</button>
+    <button onclick="skipAuth()" style="width:100%;background:#1a1a2e;color:#7d7264;border:1px solid #333;border-radius:10px;padding:14px;font-size:.7rem;cursor:pointer;margin-top:10px;font-family:inherit;">ИГРАТЬ БЕЗ ВХОДА</button>
   </div>
 </div>
 
 <!-- TOURNAMENT SCREEN -->
 <div class="screen hidden" id="sTournament" style="overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start;align-items:stretch;padding:20px;padding-bottom:40px;">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-    <button onclick="showS('main-menu')" style="background:none;border:none;color:#556;font-size:1rem;cursor:pointer;">←</button>
-    <div style="font-family:Orbitron,monospace;font-size:1rem;color:#00f5ff;">ТУРНИР</div>
+    <button onclick="showS('main-menu')" style="background:none;border:none;color:#7d7264;font-size:1rem;cursor:pointer;">←</button>
+    <div style="font-family:Georgia,serif;font-size:1rem;color:#6f93a8;">ТУРНИР</div>
   </div>
-  <div style="max-width:420px;margin:0 auto 14px;background:linear-gradient(135deg,#1a1a2e,#0d1a2e);border:1px solid rgba(255,215,0,.55);border-radius:12px;padding:14px;text-align:center;box-shadow:0 0 18px rgba(255,215,0,.15);">
-    <div style="font-family:Orbitron,monospace;color:#ffd700;font-size:.85rem;letter-spacing:2px;">🏆 ТУРНИР: 150 ОЧКОВ</div>
-    <div style="color:#8aa;font-size:.6rem;margin:6px 0;">Набери 150 очков — приз <b style="color:#ffd700;">1000 монет</b>!</div>
+  <div style="max-width:420px;margin:0 auto 14px;background:linear-gradient(135deg,#1a1a2e,#241e1a);border:1px solid rgba(255,215,0,.55);border-radius:12px;padding:14px;text-align:center;box-shadow:0 0 18px rgba(255,215,0,.15);">
+    <div style="font-family:Georgia,serif;color:#d9b44a;font-size:.85rem;letter-spacing:2px;">🏆 ТУРНИР: 150 ОЧКОВ</div>
+    <div style="color:#8aa;font-size:.6rem;margin:6px 0;">Набери 150 очков — приз <b style="color:#d9b44a;">1000 монет</b>!</div>
     <div id="tMyProgress" style="color:#cde;font-size:.65rem;margin-bottom:8px;">Мой счёт: —</div>
-    <button id="tClaimBtn" onclick="claimTournamentPrize()" style="display:none;background:linear-gradient(135deg,#ffd700,#ffae00);color:#000;border:none;border-radius:10px;padding:12px;width:100%;font-weight:bold;font-family:Orbitron,monospace;cursor:pointer;font-size:.75rem;">ЗАБРАТЬ 1000 🪙</button>
+    <button id="tClaimBtn" onclick="claimTournamentPrize()" style="display:none;background:linear-gradient(135deg,#d9b44a,#ffae00);color:#000;border:none;border-radius:10px;padding:12px;width:100%;font-weight:bold;font-family:Georgia,serif;cursor:pointer;font-size:.75rem;">ЗАБРАТЬ 1000 🪙</button>
   </div>
   <div id="tList" style="max-width:420px;margin:0 auto;"></div>
 </div>
 
 <!-- SHOP SCREEN -->
-<div class="screen hidden" id="sShop" style="overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px;padding-bottom:40px;">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-    <button onclick="showS('main-menu')" style="background:none;border:none;color:#556;font-size:1rem;cursor:pointer;">←</button>
-    <div style="font-family:Orbitron,monospace;font-size:1rem;color:#00f5ff;">МАГАЗИН</div>
-    <div style="margin-left:auto;font-size:.8rem;color:#ffd700;" id="shopCoins">0 монет</div>
+<div class="screen hidden" id="sShop">
+  <div class="pg-head">
+    <button class="pg-back" onclick="showS('main-menu')">←</button>
+    <div class="pg-title">Магазин</div>
+    <div class="pg-chip" id="shopCoins">0 монет</div>
   </div>
-  <div id="shopItems" style="max-width:420px;margin:0 auto;"></div>
-  <div style="max-width:420px;margin:22px auto 6px;font-family:Orbitron,monospace;font-size:.8rem;color:#97ce4c;text-align:center;">БОНУСЫ ЗА ПОДПИСКУ (+100🪙)</div>
-  <div id="subItems" style="max-width:420px;margin:0 auto;"></div>
-  <div style="max-width:420px;margin:14px auto 0;">
-    <button onclick="claimDaily()" style="width:100%;background:linear-gradient(135deg,#97ce4c,#00cc66);color:#000;border:none;border-radius:10px;padding:14px;font-size:.75rem;font-weight:bold;cursor:pointer;font-family:inherit;margin-bottom:10px;">ЕЖЕДНЕВНЫЙ БОНУС (+5)</button>
-    <button id="adBtn" onclick="watchAd()" style="width:100%;max-width:420px;margin:14px auto 0;display:none;background:#1a1a2e;border:1px solid #ffd700;color:#ffd700;border-radius:10px;padding:14px;font-size:.75rem;cursor:pointer;font-family:inherit;">📺 СМОТРЕТЬ РЕКЛАМУ<br><span style="font-size:.9rem;">+50 🪙</span></button>
+  <div class="shop-wrap">
+    <div class="sec-title">Предметы</div>
+    <div id="shopItems" class="shop-list"></div>
+    <div class="sec-title" style="margin-top:18px;">Бонусы за подписку · +100 монет</div>
+    <div id="subItems" class="shop-list"></div>
+    <button class="cta" onclick="claimDaily()" style="margin-top:18px;font-size:.95rem;letter-spacing:1px;">Ежедневный бонус · +5</button>
+    <button class="ad-btn" id="adBtn" onclick="watchAd()" style="display:none;">📺 Смотреть рекламу · +50 монет</button>
   </div>
 </div>
 
-<!-- LEADERBOARD SCREEN -->
 <div class="screen hidden" id="sLB" style="overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start;align-items:stretch;padding:20px;padding-bottom:40px;">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-    <button onclick="showS('main-menu')" style="background:none;border:none;color:#556;font-size:1rem;cursor:pointer;">←</button>
-    <div style="font-family:Orbitron,monospace;font-size:1rem;color:#00f5ff;">ЛИДЕРЫ</div>
+    <button onclick="showS('main-menu')" style="background:none;border:none;color:#7d7264;font-size:1rem;cursor:pointer;">←</button>
+    <div style="font-family:Georgia,serif;font-size:1rem;color:#6f93a8;">ЛИДЕРЫ</div>
   </div>
   <div id="lbList" style="max-width:420px;margin:0 auto;"></div>
 </div>
 
 <div class="screen hidden" id="intro-screen">
   <div class="intro-frame">
-    <img src="numbra_splash.jpg" style="width:68%;max-width:200px;border-radius:10px;border:1px solid #00f5ff;margin:0 auto 12px;display:block;">
+    <img src="numbra_splash.jpg" style="width:68%;max-width:200px;border-radius:10px;border:1px solid #6f93a8;margin:0 auto 12px;display:block;">
       <div class="intro-badge">// АРХИВ ХРАНИТЕЛЕЙ ВРЕМЕНИ — СЕКРЕТНО //</div>
     <div class="intro-title">🌀 МАШИНА ВРЕМЕНИ<br>ОБНАРУЖЕНА</div>
     <div class="intro-text">
@@ -286,48 +448,74 @@
 
 <!-- ══ ГЛАВНОЕ МЕНЮ ══ -->
 <div class="screen hidden" id="main-menu">
-  <div class="mtitle">NUMBRA</div>
-  <div class="msub">// МУЛЬТИВСЕЛЕННАЯ УГЛОВ //</div>
-    <img src="numbra_keeper.png" style="width:42%;max-width:160px;margin:10px auto;display:block;filter:drop-shadow(0 0 14px rgba(0,245,255,.55));">
-  <div class="menu-coins" id="menu-coins">💰 0 монет</div>
-  <button class="btn" onclick="showS('game-menu')">[ 🎮 ИГРАТЬ ]</button>
-  <button class="btn" onclick="openAch()">[ 🏆 ДОСТИЖЕНИЯ ]</button>
-  <button class="btn" onclick="openSound()">[ 🔊 НАСТРОЙКИ ЗВУКА ]</button>
-  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;width:100%;">
-    <button class="btn" onclick="showTournament()" style="flex:1;font-size:.7rem;padding:10px;">Турнир</button>
-    <button class="btn" onclick="showShop()" style="flex:1;font-size:.7rem;padding:10px;">Магазин</button>
+  <div class="mm-head">
+    <div class="mtitle">NUMBRA</div>
+    <div class="msub">МУЛЬТИВСЕЛЕННАЯ УГЛОВ</div>
   </div>
-  <button class="btn" onclick="showLeaderboard()" style="margin-top:8px;font-size:.7rem;">Таблица лидеров</button>
-  <button class="btn" onclick="showTournament()" style="margin-top:8px;font-size:.7rem;border:1px solid #ffd700;color:#ffd700;">🏆 ТУРНИР: 150 очков = 1000 🪙</button>
+  <div class="mm-left">
+    <div class="mm-coins" id="menu-coins">💰 0 монет</div>
+    <button class="cta" onclick="showS('game-menu')">ИГРАТЬ</button>
+  </div>
+  <div class="mm-sections">
+    <div class="menu-section">
+      <div class="sec-title">Разделы</div>
+      <div class="sec-grid">
+        <button class="menu-card" onclick="showTournament()"><span class="ico">🏆</span><span>Турнир</span><small>150 очков = 1000 монет</small></button>
+        <button class="menu-card" onclick="showShop()"><span class="ico">🛒</span><span>Магазин</span><small>подсказки, ответы, щиты</small></button>
+        <button class="menu-card" onclick="showLeaderboard()"><span class="ico">📊</span><span>Лидеры</span><small>лучшие игроки</small></button>
+        <button class="menu-card" onclick="openAch()"><span class="ico">🏅</span><span>Достижения</span><small>твой прогресс</small></button>
+      </div>
+    </div>
+    <div class="menu-section">
+      <div class="sec-title">Настройки</div>
+      <div class="sec-grid">
+        <button class="menu-card" onclick="openSound()"><span class="ico">🔊</span><span>Звук</span><small>музыка и эффекты</small></button>
+        <button class="menu-card" onclick="openProfile()"><span class="ico">👤</span><span>Профиль</span><small>аккаунт и статистика</small></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ МЕНЮ ИГРЫ ══ -->
+<div class="screen hidden" id="game-menu">
+  <div class="mm-head">
+    <div class="mtitle">ВЫБОР ИГРЫ</div>
+    <div class="msub">РЕЖИМЫ NUMBRA</div>
+  </div>
+  <div class="mm-sections wide">
+    <div class="menu-section">
+      <div class="sec-title">0–11 класс · для всех</div>
+      <div class="sec-grid">
+        <button class="menu-card" onclick="showS('vl-menu')"><span class="ico">👑</span><span>Властелины времени</span><small>викторина · сектора сложности</small></button>
+        <button class="menu-card" onclick="window.location.href='chronokeepers.html'"><span class="ico">⏳</span><span>Хранители времени</span><small>мультиплеер · карты времени</small></button>
+      </div>
+    </div>
+    <div class="menu-section">
+      <div class="sec-title">5–11 класс · средняя сложность</div>
+      <div class="sec-grid">
+        <button class="menu-card" onclick="window.location.href='minigames.html'"><span class="ico">⚡</span><span>10 мини-игр</span><small>по возрастанию сложности</small></button>
+        <button class="menu-card" onclick="showS('intro-screen')"><span class="ico">⏱</span><span>Повелитель времени</span><small>углы стрелок · сложные задачи</small></button>
+      </div>
+    </div>
+    <div class="menu-section">
+      <div class="sec-title">9–11 класс · ЕНТ, высокая сложность</div>
+      <div class="sec-grid">
+        <button class="menu-card" onclick="entMenu()"><span class="ico">⏰</span><span>Экзамен Хроноса</span><small>задания ЕНТ · бесконечная башня</small></button>
+        <button class="menu-card" onclick="mazeMenu()"><span class="ico">🗺</span><span>Лабиринт ЕНТ</span><small>тьма · выбор хода · боты</small></button>
+        <button class="menu-card" onclick="wofMenu()"><span class="ico">🎡</span><span>Поле Хроноса</span><small>угадай термин · боты-соперники</small></button>
+      </div>
+    </div>
+    <button class="btn back-btn" onclick="showS('main-menu')">← НАЗАД</button>
+  </div>
 </div>
 
 <!-- ══ МЕНЮ ИГРЫ — РАЗДЕЛЕНИЕ ПО КЛАССАМ ══ -->
-<div class="screen hidden" id="game-menu" style="overflow-y:auto;padding-bottom:20px;">
-  <div class="gmenu-title">🎮 ВЫБОР ИГРЫ</div>
-  <div class="gmenu-sub">// ВЫБЕРИ ПО КЛАССУ //</div>
-
-  <div class="other-label" style="color:#97ce4c;">── 0–11 КЛАСС ──</div>
-  <button class="btn btn-gold" onclick="showS('vl-menu')" style="border-color:#ffd700;color:#ffd700;">[ 👑 ВЛАСТЕЛИНЫ ВРЕМЕНИ ]<br><span style="font-size:.5rem;opacity:.7;">ВИКТОРИНА · СЕКТОРА СЛОЖНОСТИ</span></button>
-  <button class="btn btn-gold" onclick="window.location.href='chronokeepers.html'" style="border-color:#7b2fff;color:#7b2fffb3;">[ ⏳ ХРАНИТЕЛИ ВРЕМЕНИ ]<br><span style="font-size:.5rem;opacity:.7;">МУЛЬТИПЛЕЕР · КАРТЫ ВРЕМЕНИ</span></button>
-
-  <div class="other-label" style="color:#ff00aa;margin-top:14px;">── 5–11 КЛАСС ──</div>
-  <button class="btn" style="border-color:#ff00aa;color:#ff00aa;" onclick="window.location.href='minigames.html'">[ ⚡ 10 МИНИ-ИГР ]<br><span style="font-size:.5rem;opacity:.7;">5-6 → 10-11 КЛАСС · ПО УВЕЛИЧЕНИЮ</span></button>
-  <button class="btn btn-gold" onclick="showS('intro-screen')" style="border-color:#00f5ff;color:#00f5ff;">[ ⏱ ПОВЕЛИТЕЛЬ ВРЕМЕНИ ]<br><span style="font-size:.5rem;opacity:.7;">УГЛЫ СТРЕЛОК · СЛОЖНЫЕ ЗАДАЧИ</span></button>
-
-  <div class="other-label" style="color:#ff6b35;margin-top:14px;">── 9–11 КЛАСС · ЕНТ ──</div>
-  <button class="btn" style="border-color:#ff6b35;color:#ff6b35;" onclick="entMenu()">[ ⏰ ЭКЗАМЕН ХРОНОСА ]<br><span style="font-size:.5rem;opacity:.7;">ЗАДАНИЯ ЕНТ · БЕСКОНЕЧНАЯ БАШНЯ · РОГАЛИК</span></button>
-  <button class="btn" style="border-color:#c47aff;color:#c47aff;" onclick="wofMenu()">[ 🎡 ПОЛЕ ХРОНОСА ]<br><span style="font-size:.5rem;opacity:.7;">НАСТОЯЩЕЕ ПОЛЕ ЧУДЕС · БОТЫ-СОПЕРНИКИ · ЕНТ</span></button>
-  <button class="btn" style="border-color:#5cff8f;color:#5cff8f;" onclick="mazeMenu()">[ 🗺 ЛАБИРИНТ ЕНТ ]<br><span style="font-size:.5rem;opacity:.7;">НАСТОЯЩИЙ ЛАБИРИНТ · ВЫБОР ХОДА · БОТЫ-СОПЕРНИКИ</span></button>
-
-  <button class="btn" style="border-color:var(--dg);color:var(--dg);margin-top:14px;" onclick="showS('main-menu')">[ ← НАЗАД ]</button>
-</div>
-
 <!-- ══ ПОЛЕ ХРОНОСА ══ -->
 <div class="screen hidden" id="sPole-menu">
   <div style="font-size:2.4rem;">🎡</div>
   <div class="gmenu-title" style="font-size:.95rem;line-height:1.3;">ПОЛЕ<br>ХРОНОСА</div>
   <div class="gmenu-sub" style="margin-bottom:10px;">// УГАДАЙ МАТЕМАТИЧЕСКИЙ ТЕРМИН //</div>
-  <div id="wof-best" style="color:#889;font-size:.62rem;letter-spacing:1px;margin-bottom:14px;text-align:center;"></div>
+  <div id="wof-best" style="color:#9a8d7d;font-size:.62rem;letter-spacing:1px;margin-bottom:14px;text-align:center;"></div>
   <button class="btn btn-gold" onclick="wofStart()">[ 🎮 ИГРАТЬ ]</button>
   <button class="btn" onclick="showS('sPole-rules')">[ 📜 ПРАВИЛА ]</button>
   <button class="btn" style="border-color:var(--dg);color:var(--dg);margin-top:8px;" onclick="showS('game-menu')">[ ← НАЗАД ]</button>
@@ -335,12 +523,12 @@
 
 <div class="screen hidden" id="sPole-rules">
   <div class="gmenu-title" style="font-size:.85rem;padding:10px 0 6px;">📜 ПОЛЕ ХРОНОСА</div>
-  <div style="max-width:420px;font-size:.75rem;line-height:1.65;color:#aab;text-align:left;">
-    <p><b style="color:#00f5ff;">📖 Настоящее Поле Чудес.</b> Ты и два соперника-бота с реальными именами. Угадывайте ЕНТ-термин по определению. 3 слова за игру.</p>
-    <p><b style="color:#ffd700;">🎡 Колесо очков.</b> Угадал букву — крути дальше. Промах — ход переходит сопернику. Кто открыл последнюю букву — забирает банк слова.</p>
-    <p><b style="color:#c47aff;">✖ Сектор ×2.</b> Удваивает очки следующей буквы. <b style="color:#ffd700;">ПРИЗ</b> — бесплатная буква. <b style="color:#ff3355;">БАНКРОТ</b> — банк слова обнуляется!</p>
-    <p><b style="color:#ff3355;">💡 Подсказка.</b> Открывает одну букву за 25 монет. «Назвать слово» — только после прокрутки барабана. «Выход» завершает игру, заработок сохраняется.</p>
-    <p><b style="color:#97ce4c;">💰 Награда.</b> 10 монет за каждое выигранное слово, +25 за победу в игре. БАНКРОТ сжигает банк, ПРИЗ даёт бесплатную букву, ×2 удваивает.</p>
+  <div style="max-width:420px;font-size:.75rem;line-height:1.65;color:#b6a898;text-align:left;">
+    <p><b style="color:#6f93a8;">📖 Настоящее Поле Чудес.</b> Ты и два соперника-бота с реальными именами. Угадывайте ЕНТ-термин по определению. 3 слова за игру.</p>
+    <p><b style="color:#d9b44a;">🎡 Колесо очков.</b> Угадал букву — крути дальше. Промах — ход переходит сопернику. Кто открыл последнюю букву — забирает банк слова.</p>
+    <p><b style="color:#8d7fb8;">✖ Сектор ×2.</b> Удваивает очки следующей буквы. <b style="color:#d9b44a;">ПРИЗ</b> — бесплатная буква. <b style="color:#b4463c;">БАНКРОТ</b> — банк слова обнуляется!</p>
+    <p><b style="color:#b4463c;">💡 Подсказка.</b> Открывает одну букву за 25 монет. «Назвать слово» — только после прокрутки барабана. «Выход» завершает игру, заработок сохраняется.</p>
+    <p><b style="color:#c9a227;">💰 Награда.</b> 10 монет за каждое выигранное слово, +25 за победу в игре. БАНКРОТ сжигает банк, ПРИЗ даёт бесплатную букву, ×2 удваивает.</p>
   </div>
   <button class="btn" style="margin-top:12px;border-color:var(--dg);color:var(--dg);" onclick="showS('sPole-menu')">[ ← НАЗАД ]</button>
 </div>
@@ -350,7 +538,7 @@
   <div style="font-size:2.4rem;">🗺</div>
   <div class="gmenu-title" style="font-size:.95rem;line-height:1.3;">ЛАБИРИНТ<br>ЕНТ</div>
   <div class="gmenu-sub" style="margin-bottom:10px;">// ПОБЕГ ИЗ ЛАБИРИНТА · ГОНКА С БОТАМИ //</div>
-  <div id="mz-best" style="color:#889;font-size:.62rem;letter-spacing:1px;margin-bottom:14px;text-align:center;"></div>
+  <div id="mz-best" style="color:#9a8d7d;font-size:.62rem;letter-spacing:1px;margin-bottom:14px;text-align:center;"></div>
   <button class="btn btn-gold" onclick="mazeStart()">[ 🎮 БЕЖАТЬ ]</button>
   <button class="btn" onclick="showS('sMaze-rules')">[ 📜 ПРАВИЛА ]</button>
   <button class="btn" style="border-color:var(--dg);color:var(--dg);margin-top:8px;" onclick="showS('game-menu')">[ ← НАЗАД ]</button>
@@ -358,11 +546,11 @@
 
 <div class="screen hidden" id="sMaze-rules">
   <div class="gmenu-title" style="font-size:.85rem;padding:10px 0 6px;">📜 ЛАБИРИНТ ЕНТ</div>
-  <div style="max-width:420px;font-size:.75rem;line-height:1.65;color:#aab;text-align:left;">
-    <p><b style="color:#5cff8f;">🗺 Тьма.</b> Лабиринт затемнён: видно только небольшую освещённую зону вокруг персонажей (у тебя она больше). Выход 🏁 мерцает маяком в темноте. Стены, коридоры, развилки. Каждый ход ты сам выбираешь, куда пойти: тапни подсвеченную соседнюю клетку. Боты тоже блуждают к выходу. Кто первым дошёл до 🏁 — победил.</p>
-    <p><b style="color:#97ce4c;">🟢 Путь.</b> Обычный вопрос ЕНТ. <b style="color:#ff3355;">🔴 Препятствие</b> — сложный вопрос: ошибся — пропускаешь следующий ход (❄). <b style="color:#ffd700;">⭐ Сокровище</b> — 3 варианта: верно — <b style="color:#ffd700;">бесплатный второй ход</b>.</p>
-    <p><b style="color:#ff6b35;">🔥 Испытание.</b> Введи термин по определению. Ошибся — <b style="color:#ff3355;">отброшен на клетку назад</b>. <b style="color:#c47aff;">🔄 Портал</b> — верный ответ открывает выбор: прыжок на 2 клетки к выходу себе ИЛИ отбросить соперника на 2 клетки к старту 😈.</p>
-    <p><b style="color:#97ce4c;">💰 Награда.</b> +2 монеты за каждый верный ответ, +20 за победу в забеге. Монеты за ответы зачисляются сразу.</p>
+  <div style="max-width:420px;font-size:.75rem;line-height:1.65;color:#b6a898;text-align:left;">
+    <p><b style="color:#8fae5e;">🗺 Тьма.</b> Лабиринт затемнён: видно только небольшую освещённую зону вокруг персонажей (у тебя она больше). Выход 🏁 мерцает маяком в темноте. Стены, коридоры, развилки. Каждый ход ты сам выбираешь, куда пойти: тапни подсвеченную соседнюю клетку. Боты тоже блуждают к выходу. Кто первым дошёл до 🏁 — победил.</p>
+    <p><b style="color:#c9a227;">🟢 Путь.</b> Обычный вопрос ЕНТ. <b style="color:#b4463c;">🔴 Препятствие</b> — сложный вопрос: ошибся — пропускаешь следующий ход (❄). <b style="color:#d9b44a;">⭐ Сокровище</b> — 3 варианта: верно — <b style="color:#d9b44a;">бесплатный второй ход</b>.</p>
+    <p><b style="color:#c07a3e;">🔥 Испытание.</b> Введи термин по определению. Ошибся — <b style="color:#b4463c;">отброшен на клетку назад</b>. <b style="color:#8d7fb8;">🔄 Портал</b> — верный ответ открывает выбор: прыжок на 2 клетки к выходу себе ИЛИ отбросить соперника на 2 клетки к старту 😈.</p>
+    <p><b style="color:#c9a227;">💰 Награда.</b> +2 монеты за каждый верный ответ, +20 за победу в забеге. Монеты за ответы зачисляются сразу.</p>
   </div>
   <button class="btn" style="margin-top:12px;border-color:var(--dg);color:var(--dg);" onclick="showS('sMaze-menu')">[ ← НАЗАД ]</button>
 </div>
@@ -373,23 +561,23 @@
   <div class="gmenu-title" style="font-size:.85rem;padding:6px 0;">🗺 ЛАБИРИНТ ЕНТ</div>
   <div id="mz-players" style="display:flex;flex-direction:column;gap:5px;margin:8px 0;"></div>
   <div id="mz-board" style="margin:10px 0;"></div>
-  <div id="mz-fb" style="min-height:2.6em;font-size:.72rem;color:#aab;text-align:center;padding:0 8px;"></div>
-  <button class="btn" style="border-color:#ff3355;color:#ff3355;font-size:.6rem;padding:6px 10px;" onclick="mazeExit()">[ ВЫХОД ]</button>
+  <div id="mz-fb" style="min-height:2.6em;font-size:.72rem;color:#b6a898;text-align:center;padding:0 8px;"></div>
+  <button class="btn" style="border-color:#b4463c;color:#b4463c;font-size:.6rem;padding:6px 10px;" onclick="mazeExit()">[ ВЫХОД ]</button>
   <div id="mz-q" class="hidden" style="position:absolute;inset:0;z-index:60;background:rgba(4,8,18,.95);flex-direction:column;align-items:center;justify-content:center;padding:18px;">
     
     <div id="mz-qlabel" style="font-size:.62rem;letter-spacing:1px;margin-bottom:8px;"></div>
-    <div id="mz-qt" style="max-width:400px;font-size:.85rem;line-height:1.5;color:#dde;text-align:center;margin-bottom:14px;"></div>
+    <div id="mz-qt" style="max-width:400px;font-size:.85rem;line-height:1.5;color:#efe7da;text-align:center;margin-bottom:14px;"></div>
     <div id="mz-qo" style="width:min(300px,90%);"></div>
     <div id="mz-sol" class="hidden" style="margin-top:10px;font-size:.75rem;text-align:center;max-width:360px;"></div>
   </div>
   <div id="mz-term" class="hidden" style="position:absolute;inset:0;z-index:60;background:rgba(4,8,18,.95);flex-direction:column;align-items:center;justify-content:center;padding:18px;">
     
-    <div style="font-size:.62rem;letter-spacing:1px;color:#ff6b35;margin-bottom:10px;">🔥 ИСПЫТАНИЕ — НАЗОВИ ТЕРМИН</div>
-    <div id="mz-termdef" style="max-width:360px;font-size:.85rem;color:#dde;text-align:center;margin-bottom:14px;"></div>
+    <div style="font-size:.62rem;letter-spacing:1px;color:#c07a3e;margin-bottom:10px;">🔥 ИСПЫТАНИЕ — НАЗОВИ ТЕРМИН</div>
+    <div id="mz-termdef" style="max-width:360px;font-size:.85rem;color:#efe7da;text-align:center;margin-bottom:14px;"></div>
     <input id="mz-terminp" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
-      style="width:min(300px,86%);background:#f2f4f8;color:#0a0f20;border:2px solid #ff6b35;border-radius:10px;padding:12px;font-family:Orbitron,monospace;font-size:1rem;text-align:center;text-transform:uppercase;letter-spacing:2px;outline:none;"
+      style="width:min(300px,86%);background:#f2f4f8;color:#1b1714;border:2px solid #c07a3e;border-radius:10px;padding:12px;font-family:Georgia,serif;font-size:1rem;text-align:center;text-transform:uppercase;letter-spacing:2px;outline:none;"
       onkeydown="if(event.key==='Enter')mzTermCheck()">
-    <div id="mz-termhint" style="font-size:.6rem;color:#889;margin-top:8px;"></div>
+    <div id="mz-termhint" style="font-size:.6rem;color:#9a8d7d;margin-top:8px;"></div>
     <div style="display:flex;gap:10px;margin-top:14px;">
       <button class="btn btn-gold" onclick="mzTermCheck()">[ ✓ ВВЕСТИ ]</button>
     </div>
@@ -397,42 +585,42 @@
   <div id="mz-portal" class="hidden" style="position:absolute;inset:0;z-index:60;background:rgba(4,8,18,.95);flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;">
     
     <div style="font-size:2rem;">🔄</div>
-    <div style="font-family:Orbitron,monospace;color:#c47aff;font-size:.95rem;margin:8px 0 16px;">ПОРТАЛ ОТКРЫТ</div>
+    <div style="font-family:Georgia,serif;color:#8d7fb8;font-size:.95rem;margin:8px 0 16px;">ПОРТАЛ ОТКРЫТ</div>
     <button class="btn btn-gold" style="width:min(300px,90%);margin:4px 0;" onclick="mzPortalChoice(true)">[ ⏩ ПРЫЖОК +2 СЕБЕ ]</button>
-    <button class="btn" style="width:min(300px,90%);margin:4px 0;border-color:#ff3355;color:#ff3355;" onclick="mzPortalChoice(false)">[ 😈 СОПЕРНИКА −2 НАЗАД ]</button>
+    <button class="btn" style="width:min(300px,90%);margin:4px 0;border-color:#b4463c;color:#b4463c;" onclick="mzPortalChoice(false)">[ 😈 СОПЕРНИКА −2 НАЗАД ]</button>
   </div>
 </div>
 
 <div class="screen hidden" id="sPole-game" style="padding:0;overflow:hidden;">
 <style>
-#wof-hud{display:flex;justify-content:space-around;align-items:center;padding:8px 10px;background:#0a0f20;border-bottom:1px solid #1a2a4a;width:100%;flex-shrink:0;}
+#wof-hud{display:flex;justify-content:space-around;align-items:center;padding:8px 10px;background:#1b1714;border-bottom:1px solid #3d332c;width:100%;flex-shrink:0;}
 #wof-body{flex:1;overflow-y:auto;padding:10px 12px 20px;width:100%;max-width:480px;margin:0 auto;}
-#wof-clue{background:#0d1a2e;border:1px solid #1a2a4a;border-radius:10px;padding:10px 12px;font-size:.78rem;color:#8fd7ff;font-style:italic;text-align:center;margin-bottom:10px;}
+#wof-clue{background:#241e1a;border:1px solid #3d332c;border-radius:10px;padding:10px 12px;font-size:.78rem;color:#8fd7ff;font-style:italic;text-align:center;margin-bottom:10px;}
 #wof-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:10px;}
-.wof-slot{width:28px;height:38px;background:#f2f4f8;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:1.05rem;color:#0a0f20;box-shadow:0 2px 6px rgba(0,0,0,.4);animation:slotflip .3s ease;}
+.wof-slot{width:28px;height:38px;background:#f2f4f8;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:1.05rem;color:#1b1714;box-shadow:0 2px 6px rgba(0,0,0,.4);animation:slotflip .3s ease;}
 @keyframes slotflip{from{transform:rotateX(90deg);}to{transform:rotateX(0);}}
 #wof-players{display:flex;gap:8px;justify-content:center;margin-bottom:10px;width:100%;}
-.wof-pl{flex:1;max-width:110px;background:#0d1a2e;border:1px solid #1a2a4a;border-radius:10px;padding:6px 4px;text-align:center;transition:all .2s;}
-.wof-pl.active{border-color:#ffd700;box-shadow:0 0 12px rgba(255,215,0,.35);}
+.wof-pl{flex:1;max-width:110px;background:#241e1a;border:1px solid #3d332c;border-radius:10px;padding:6px 4px;text-align:center;transition:all .2s;}
+.wof-pl.active{border-color:#d9b44a;box-shadow:0 0 12px rgba(255,215,0,.35);}
 #wof-btnrow{display:flex;gap:8px;justify-content:center;margin-bottom:8px;}
 #wof-btnrow .btn{flex:1;font-size:.62rem;padding:9px 4px;}
 #mz-over,#mz-q,#mz-term,#mz-portal{display:none;}
 #mz-over:not(.hidden),#mz-q:not(.hidden),#mz-term:not(.hidden),#mz-portal:not(.hidden){display:flex;}
 .mz-row{display:flex;gap:6px;justify-content:center;margin-bottom:6px;}
 .mz-cell{width:50px;height:50px;border:1px solid var(--dg);border-radius:8px;background:rgba(255,255,255,.04);font-size:1.05rem;display:flex;align-items:center;justify-content:center;position:relative;}
-.mz-can{outline:2px solid #ffd700;outline-offset:-2px;box-shadow:0 0 10px #ffd7006e,inset 0 0 8px #ffd70033;}
+.mz-can{outline:2px solid #d9b44a;outline-offset:-2px;box-shadow:0 0 10px #d9b44a6e,inset 0 0 8px #d9b44a33;}
 .mz-tok{position:absolute;bottom:2px;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.85);font-size:10px;line-height:13px;text-align:center;filter:drop-shadow(0 0 4px rgba(255,255,255,.5));}
 #wof-sayword{display:none;flex-direction:column;align-items:center;justify-content:center;}
 #wof-sayword:not(.hidden){display:flex;}
 #wof-wheelwrap{position:relative;width:190px;height:190px;margin:0 auto 6px;}
-.wof-ptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:5;color:#ffd700;font-size:1.3rem;text-shadow:0 0 8px #ffd700;}
+.wof-ptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:5;color:#d9b44a;font-size:1.3rem;text-shadow:0 0 8px #d9b44a;}
 #wof-wheel{width:100%;height:100%;}
 #wof-spinbtn{display:block;margin:0 auto 8px;}
-#wof-fb{min-height:20px;text-align:center;font-size:.72rem;color:#aab;margin-bottom:8px;}
+#wof-fb{min-height:20px;text-align:center;font-size:.72rem;color:#b6a898;margin-bottom:8px;}
 #wof-keys{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
-.wof-key{background:#0a0f20;color:#dde;border:1px solid #1a2a4a;border-radius:8px;padding:9px 0;font-family:'Share Tech Mono',monospace;font-size:.85rem;cursor:pointer;transition:all .12s;}
-.wof-key:not(:disabled):active{border-color:#00f5ff;transform:scale(.93);}
-.wof-key.hit{background:#123a1a;border-color:#97ce4c;color:#97ce4c;}
+.wof-key{background:#1b1714;color:#efe7da;border:1px solid #3d332c;border-radius:8px;padding:9px 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:.85rem;cursor:pointer;transition:all .12s;}
+.wof-key:not(:disabled):active{border-color:#6f93a8;transform:scale(.93);}
+.wof-key.hit{background:#123a1a;border-color:#c9a227;color:#c9a227;}
 .wof-key.miss{opacity:.18;}
 #wof-worddone,#wof-over{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,8,18,.94);padding:20px;text-align:center;}
 #wof-worddone.hidden,#wof-over.hidden{display:none;}
@@ -446,17 +634,17 @@
     <div id="wof-btnrow">
       <button class="btn btn-gold" id="wof-spinbtn" onclick="wofSpin()">🎡 КРУТИТЬ</button>
       <button class="btn" id="wof-hintbtn" onclick="wofHint()">💡 ПОДСКАЗКА</button>
-      <button class="btn" id="wof-exitbtn" style="border-color:#ff3355;color:#ff3355;" onclick="wofExit()">ВЫХОД</button>
+      <button class="btn" id="wof-exitbtn" style="border-color:#b4463c;color:#b4463c;" onclick="wofExit()">ВЫХОД</button>
     </div>
-    <button class="btn" id="wof-saybtn" style="width:100%;margin-bottom:8px;border-color:#97ce4c;color:#97ce4c;" onclick="wofSayWord()">📝 НАЗВАТЬ СЛОВО ЦЕЛИКОМ</button>
+    <button class="btn" id="wof-saybtn" style="width:100%;margin-bottom:8px;border-color:#c9a227;color:#c9a227;" onclick="wofSayWord()">📝 НАЗВАТЬ СЛОВО ЦЕЛИКОМ</button>
     <div id="wof-fb">Крути колесо и угадывай буквы!</div>
     <div id="wof-keys"></div>
   </div>
   <div id="wof-sayword" class="hidden" style="position:absolute;inset:0;z-index:60;background:rgba(4,8,18,.94);padding:20px;">
-    <div style="font-size:.8rem;color:#00f5ff;font-family:Orbitron,monospace;margin-bottom:12px;">НАЗОВИ СЛОВО ЦЕЛИКОМ</div>
+    <div style="font-size:.8rem;color:#6f93a8;font-family:Georgia,serif;margin-bottom:12px;">НАЗОВИ СЛОВО ЦЕЛИКОМ</div>
     <input id="wof-sayinp" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
-      style="width:min(320px,86%);background:#f2f4f8;color:#0a0f20;border:2px solid #00f5ff;border-radius:10px;padding:12px;font-family:Orbitron,monospace;font-size:1.1rem;text-align:center;text-transform:uppercase;letter-spacing:3px;outline:none;">
-    <div style="font-size:.6rem;color:#889;margin-top:6px;">ошибёшься — ход перейдёт сопернику</div>
+      style="width:min(320px,86%);background:#f2f4f8;color:#1b1714;border:2px solid #6f93a8;border-radius:10px;padding:12px;font-family:Georgia,serif;font-size:1.1rem;text-align:center;text-transform:uppercase;letter-spacing:3px;outline:none;">
+    <div style="font-size:.6rem;color:#9a8d7d;margin-top:6px;">ошибёшься — ход перейдёт сопернику</div>
     <div style="display:flex;gap:10px;margin-top:14px;">
       <button class="btn btn-gold" onclick="wofSayCheck()">[ ✓ ВВЕСТИ ]</button>
       <button class="btn" style="border-color:var(--dg);color:var(--dg);" onclick="wofSayCancel()">[ ← ОТМЕНА ]</button>
@@ -471,7 +659,7 @@
   <div style="font-size:2.4rem;">⏰</div>
   <div class="gmenu-title" style="font-size:.95rem;line-height:1.3;">ЭКЗАМЕН<br>ХРОНОСА</div>
   <div class="gmenu-sub" style="margin-bottom:10px;">// ЗАДАНИЯ ЕНТ · МАТЕМАТИКА · БАШНЯ //</div>
-  <div id="ent-best" style="color:#889;font-size:.62rem;letter-spacing:1px;margin-bottom:14px;text-align:center;"></div>
+  <div id="ent-best" style="color:#9a8d7d;font-size:.62rem;letter-spacing:1px;margin-bottom:14px;text-align:center;"></div>
   <button class="btn btn-gold" onclick="entStart()">[ 🎮 НАЧАТЬ ВОСХОЖДЕНИЕ ]</button>
   <button class="btn" onclick="entRules()">[ 📜 ПРАВИЛА ]</button>
   <button class="btn" style="border-color:var(--dg);color:var(--dg);margin-top:8px;" onclick="showS('game-menu')">[ ← НАЗАД ]</button>
@@ -479,43 +667,43 @@
 
 <div class="screen hidden" id="sEnt-rules">
   <div class="gmenu-title" style="font-size:.85rem;padding:10px 0 6px;">📜 ЭКЗАМЕН ХРОНОСА</div>
-  <div style="max-width:420px;font-size:.75rem;line-height:1.65;color:#aab;text-align:left;">
-    <p><b style="color:#00f5ff;">⏰ Стрелка Хроноса.</b> На каждый вопрос у тебя один оборот стрелки часов. С каждым этажом она быстрее. Стрелка дошла до 12:00 — ответ не принят.</p>
-    <p><b style="color:#ffd700;">⏳ Жизни-часы.</b> Ошибка или таймаут тратит один «час». У тебя 3 часа, максимум 5. Потерял все — забег окончен.</p>
-    <p><b style="color:#ff6b35;">🏗 Бесконечная башня.</b> Этажи идут без конца, вопросы ЕНТ усложняются: этажи 1–3 — база, 4–8 — средний, дальше — профильный уровень.</p>
-    <p><b style="color:#97ce4c;">🎁 Дары Хроноса.</b> Каждый 4-й этаж дарит выбор усиления: замедление стрелки, +1 час, 50/50, двойные монеты или щит.</p>
-    <p><b style="color:#00f5ff;">💰 Награда.</b> +3 монеты за верный ответ, +10 за каждую серию из 5. Монеты зачисляются в конце забега.</p>
+  <div style="max-width:420px;font-size:.75rem;line-height:1.65;color:#b6a898;text-align:left;">
+    <p><b style="color:#6f93a8;">⏰ Стрелка Хроноса.</b> На каждый вопрос у тебя один оборот стрелки часов. С каждым этажом она быстрее. Стрелка дошла до 12:00 — ответ не принят.</p>
+    <p><b style="color:#d9b44a;">⏳ Жизни-часы.</b> Ошибка или таймаут тратит один «час». У тебя 3 часа, максимум 5. Потерял все — забег окончен.</p>
+    <p><b style="color:#c07a3e;">🏗 Бесконечная башня.</b> Этажи идут без конца, вопросы ЕНТ усложняются: этажи 1–3 — база, 4–8 — средний, дальше — профильный уровень.</p>
+    <p><b style="color:#c9a227;">🎁 Дары Хроноса.</b> Каждый 4-й этаж дарит выбор усиления: замедление стрелки, +1 час, 50/50, двойные монеты или щит.</p>
+    <p><b style="color:#6f93a8;">💰 Награда.</b> +3 монеты за верный ответ, +10 за каждую серию из 5. Монеты зачисляются в конце забега.</p>
   </div>
   <button class="btn" style="margin-top:12px;border-color:var(--dg);color:var(--dg);" onclick="showS('sEnt-menu')">[ ← НАЗАД ]</button>
 </div>
 
 <div class="screen hidden" id="sEnt-game" style="padding:0;overflow:hidden;">
 <style>
-#ent-hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0a0f20;border-bottom:1px solid #1a2a4a;width:100%;flex-shrink:0;}
+#ent-hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1b1714;border-bottom:1px solid #3d332c;width:100%;flex-shrink:0;}
 #ent-body{flex:1;overflow-y:auto;padding:10px 12px 20px;width:100%;max-width:480px;margin:0 auto;}
 #ent-clockwrap{display:flex;justify-content:center;margin:6px 0 2px;}
-#ent-qcard{background:#0d1a2e;border-radius:12px;padding:14px;border:2px solid #1a2a4a;transition:border-color .3s;}
-.ent-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#0a0f20;color:#dde;border:1px solid #1a2a4a;border-radius:10px;padding:11px 12px;margin-bottom:8px;font-size:.85rem;cursor:pointer;font-family:'Share Tech Mono',monospace;transition:all .15s;}
-.ent-opt:not(:disabled):active{border-color:#00f5ff;transform:scale(.98);}
+#ent-qcard{background:#241e1a;border-radius:12px;padding:14px;border:2px solid #3d332c;transition:border-color .3s;}
+.ent-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#1b1714;color:#efe7da;border:1px solid #3d332c;border-radius:10px;padding:11px 12px;margin-bottom:8px;font-size:.85rem;cursor:pointer;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;transition:all .15s;}
+.ent-opt:not(:disabled):active{border-color:#6f93a8;transform:scale(.98);}
 .ent-opt:disabled{cursor:default;}
-.ent-opt-l{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border:1px solid #2a3a5a;border-radius:8px;color:#00f5ff;font-size:.75rem;flex-shrink:0;}
-#ent-sol{margin-top:10px;font-size:.78rem;line-height:1.5;background:#0a0f20;border-radius:8px;padding:10px;}
-#ent-perks-row{min-height:16px;text-align:center;font-size:.7rem;color:#ffd700;margin-top:8px;letter-spacing:2px;}
+.ent-opt-l{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border:1px solid #2a3a5a;border-radius:8px;color:#6f93a8;font-size:.75rem;flex-shrink:0;}
+#ent-sol{margin-top:10px;font-size:.78rem;line-height:1.5;background:#1b1714;border-radius:8px;padding:10px;}
+#ent-perks-row{min-height:16px;text-align:center;font-size:.7rem;color:#d9b44a;margin-top:8px;letter-spacing:2px;}
 #ent-perk-modal,#ent-over{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,8,18,.94);padding:20px;text-align:center;}
 #ent-perk-modal.hidden,#ent-over.hidden{display:none;}
-.ent-perk{width:280px;max-width:88%;background:#0d1a2e;border:2px solid #2a4a1a;border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;color:#dde;font-family:'Share Tech Mono',monospace;font-size:.8rem;display:flex;flex-direction:column;gap:4px;transition:all .15s;}
-.ent-perk:active{border-color:#ffd700;transform:scale(.97);}
+.ent-perk{width:280px;max-width:88%;background:#241e1a;border:2px solid #2a4a1a;border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;color:#efe7da;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:.8rem;display:flex;flex-direction:column;gap:4px;transition:all .15s;}
+.ent-perk:active{border-color:#d9b44a;transform:scale(.97);}
 #ent-over .btn{margin-top:10px;}
 </style>
   <div id="ent-hud"></div>
   <div id="ent-body">
     <div id="ent-clockwrap">
       <svg viewBox="0 0 200 200" style="width:110px;height:110px;">
-        <circle cx="100" cy="100" r="88" fill="none" stroke="#1a2a4a" stroke-width="5"/>
+        <circle cx="100" cy="100" r="88" fill="none" stroke="#3d332c" stroke-width="5"/>
         <g id="ent-ticks"></g>
-        <line id="ent-hand" x1="100" y1="112" x2="100" y2="34" stroke="#00f5ff" stroke-width="5" stroke-linecap="round" transform="rotate(0 100 100)"/>
-        <circle cx="100" cy="100" r="7" fill="#0a0f20" stroke="#00f5ff" stroke-width="3"/>
-        <text id="ent-secs" x="100" y="168" text-anchor="middle" fill="#00f5ff" font-size="30" font-family="Orbitron,monospace" font-weight="bold">60</text>
+        <line id="ent-hand" x1="100" y1="112" x2="100" y2="34" stroke="#6f93a8" stroke-width="5" stroke-linecap="round" transform="rotate(0 100 100)"/>
+        <circle cx="100" cy="100" r="7" fill="#1b1714" stroke="#6f93a8" stroke-width="3"/>
+        <text id="ent-secs" x="100" y="168" text-anchor="middle" fill="#6f93a8" font-size="30" font-family="Georgia,serif" font-weight="bold">60</text>
       </svg>
     </div>
     <div id="ent-qcard"></div>
@@ -538,118 +726,70 @@
 <!-- ══ ВЛАСТЕЛИНЫ — ИГРА ══ -->
 <div class="screen hidden" id="vl-game" style="padding:0;overflow:hidden;">
 <style>
-#vl-hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0a0f20;border-bottom:1px solid #1a2a4a;flex-shrink:0;}
+#vl-hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1b1714;border-bottom:1px solid #3d332c;flex-shrink:0;}
 .vl-hud-cell{text-align:center;}
-.vl-hud-lbl{font-size:.62rem;color:#779;letter-spacing:1px;font-family:'Orbitron',monospace;}
-.vl-hud-val{font-size:.95rem;font-weight:700;font-family:'Orbitron',monospace;}
+.vl-hud-lbl{font-size:.62rem;color:#779;letter-spacing:1px;font-family:Georgia,serif;}
+.vl-hud-val{font-size:.95rem;font-weight:700;font-family:Georgia,serif;}
 #vl-board-wrap{position:relative;width:100%;padding-top:100%;flex-shrink:0;}
 #vl-board-canvas{position:absolute;top:0;left:0;width:100%;height:100%;}
 #vl-card-area{flex:1;overflow-y:auto;padding:10px 12px 8px;}
-#vl-question-card{background:#0d1a2e;border-radius:12px;padding:14px 14px 12px;border:2px solid #1a2a4a;position:relative;transition:border-color .3s;}
+#vl-question-card{background:#241e1a;border-radius:12px;padding:14px 14px 12px;border:2px solid #3d332c;position:relative;transition:border-color .3s;}
 #vl-q-badge{display:inline-block;font-size:.6rem;padding:3px 9px;border-radius:20px;font-weight:700;margin-bottom:8px;}
-#vl-q-text{font-size:.88rem;color:#ddeeff;line-height:1.5;margin-bottom:12px;}
+#vl-q-text{font-size:.88rem;color:#efe7daeff;line-height:1.5;margin-bottom:12px;}
 #vl-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.vl-opt{padding:10px 6px;background:rgba(255,255,255,.04);border:1px solid #1f3050;color:#aabbcc;border-radius:8px;font-size:.75rem;font-family:'Orbitron',monospace;cursor:pointer;text-align:center;transition:all .2s;line-height:1.3;}
+.vl-opt{padding:10px 6px;background:rgba(255,255,255,.04);border:1px solid #1f3050;color:#b6a898bcc;border-radius:8px;font-size:.75rem;font-family:Georgia,serif;cursor:pointer;text-align:center;transition:all .2s;line-height:1.3;}
 .vl-opt:active{transform:scale(.97);}
 /* КАРТЫ МИССИЙ */
-.vl-sector{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:18px 0 10px;padding:9px 12px;border-radius:8px;font-family:'Orbitron',monospace;font-size:.62rem;letter-spacing:1px;}
-.vl-sector.green{background:rgba(151,206,76,.1);border:1px solid rgba(151,206,76,.45);color:#97ce4c;}
-.vl-sector.yellow{background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.4);color:#ffd700;}
+.vl-sector{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:18px 0 10px;padding:9px 12px;border-radius:8px;font-family:Georgia,serif;font-size:.62rem;letter-spacing:1px;}
+.vl-sector.green{background:rgba(151,206,76,.1);border:1px solid rgba(151,206,76,.45);color:#c9a227;}
+.vl-sector.yellow{background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.4);color:#d9b44a;}
 .vl-sector.red{background:rgba(255,68,85,.08);border:1px solid rgba(255,68,85,.4);color:#ff4455;}
 .vl-sector.paradox{background:rgba(255,0,170,.08);border:1px solid rgba(255,0,170,.4);color:#ff00aa;}
 .vl-card{position:relative;background:rgba(255,255,255,.03);border:1px solid #1f3050;border-radius:12px;padding:14px 14px 12px;margin-bottom:10px;}
-.vl-pts{position:absolute;top:-9px;right:12px;padding:2px 9px;border-radius:10px;font-size:.55rem;font-family:'Orbitron',monospace;background:#0a0f20;}
-.vl-pts.green{border:1px solid #97ce4c;color:#97ce4c;}
-.vl-pts.yellow{border:1px solid #ffd700;color:#ffd700;}
+.vl-pts{position:absolute;top:-9px;right:12px;padding:2px 9px;border-radius:10px;font-size:.55rem;font-family:Georgia,serif;background:#1b1714;}
+.vl-pts.green{border:1px solid #c9a227;color:#c9a227;}
+.vl-pts.yellow{border:1px solid #d9b44a;color:#d9b44a;}
 .vl-pts.red{border:1px solid #ff4455;color:#ff4455;}
 .vl-pts.paradox{border:1px solid #ff00aa;color:#ff00aa;}
 .vl-q{margin-top:3px;color:#cde;font-size:.7rem;line-height:1.55;}
-.vl-ans-btn{margin-top:10px;background:none;border:1px dashed #445;border-radius:8px;padding:8px 10px;width:100%;color:#8aa;font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:1px;cursor:pointer;transition:all .2s;}
-.vl-ans-btn:active{transform:scale(.97);border-color:var(--c1,#00f5ff);color:var(--c1,#00f5ff);}
+.vl-ans-btn{margin-top:10px;background:none;border:1px dashed #445;border-radius:8px;padding:8px 10px;width:100%;color:#8aa;font-family:Georgia,serif;font-size:.58rem;letter-spacing:1px;cursor:pointer;transition:all .2s;}
+.vl-ans-btn:active{transform:scale(.97);border-color:var(--c1,#6f93a8);color:var(--c1,#6f93a8);}
 .vl-answer{display:none;margin-top:10px;padding:10px 11px;border-radius:8px;font-size:.63rem;line-height:1.5;color:#fff;}
 .vl-answer.green{background:rgba(151,206,76,.12);border:1px solid rgba(151,206,76,.45);}
 .vl-answer.yellow{background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.4);}
 .vl-answer.red{background:rgba(255,68,85,.1);border:1px solid rgba(255,68,85,.4);}
 .vl-answer.paradox{background:rgba(255,0,170,.1);border:1px solid rgba(255,0,170,.4);}
-.vl-opt.correct{background:rgba(0,255,136,.15);border-color:#97ce4c;color:#97ce4c;}
+.vl-opt.correct{background:rgba(143,174,94,.15);border-color:#c9a227;color:#c9a227;}
 .vl-opt.wrong{background:rgba(255,68,85,.15);border-color:#ff4455;color:#ff4455;}
-#vl-explanation{display:none;margin-top:10px;padding:10px 12px;background:rgba(0,0,0,.3);border-radius:8px;font-size:.75rem;color:#aabbcc;line-height:1.5;border-left:3px solid #ffd700;}
+#vl-explanation{display:none;margin-top:10px;padding:10px 12px;background:rgba(0,0,0,.3);border-radius:8px;font-size:.75rem;color:#b6a898bcc;line-height:1.5;border-left:3px solid #d9b44a;}
 #vl-dice-area{display:none;text-align:center;padding:10px 0 4px;}
 #vl-dice-num{font-size:2.5rem;display:inline-block;}
-#vl-action-btn{display:none;width:100%;padding:12px;background:rgba(255,215,0,.1);border:1px solid #ffd700;color:#ffd700;border-radius:8px;font-family:'Orbitron',monospace;font-size:.72rem;cursor:pointer;margin-top:8px;}
+#vl-action-btn{display:none;width:100%;padding:12px;background:rgba(255,215,0,.1);border:1px solid #d9b44a;color:#d9b44a;border-radius:8px;font-family:Georgia,serif;font-size:.72rem;cursor:pointer;margin-top:8px;}
 /* ПАРАДОКС-карта */
-#vl-paradox-card{display:none;background:linear-gradient(135deg,#1a0a2e,#0a1a2e);border-radius:12px;padding:16px;border:2px solid #bb88ff;text-align:center;}
-#vl-paradox-text{font-size:.9rem;color:#ddeeff;margin:8px 0 14px;line-height:1.5;}
+#vl-paradox-card{display:none;background:linear-gradient(135deg,#1a0a2e,#241e1a);border-radius:12px;padding:16px;border:2px solid #bb88ff;text-align:center;}
+#vl-paradox-text{font-size:.9rem;color:#efe7daeff;margin:8px 0 14px;line-height:1.5;}
 /* Финальный экзамен */
 #vl-exam-area{display:none;padding:10px 12px;}
-#vl-exam-progress{font-size:.65rem;color:#556;text-align:center;margin-bottom:8px;font-family:'Orbitron',monospace;}
+#vl-exam-progress{font-size:.65rem;color:#7d7264;text-align:center;margin-bottom:8px;font-family:Georgia,serif;}
 /* Победа */
 #vl-win-screen{display:none;text-align:center;padding:30px 20px;}
-
-/* ══════════ ДЕСКТОП: ПК-вёрстка (мобильная не меняется) ══════════ */
-@media (min-width:900px){
-  html{font-size:18px}
-  .screen{padding:28px 40px}
-
-  /* общий центрирующий столбец вместо растягивания на всю ширину */
-  #main-menu>*,#intro-screen>*,#game-menu>*,#sEnt-menu>*,#sEnt-rules>*,#vl-menu>*,
-  #hk-menu>*,#hk-rules>*,#vl-rules>*,#result-screen>*,#gameover-screen>*,#win-screen>*,
-  #sLB>*,#sShop>*,#sTournament>*,#sPole-menu>*,#sPole-rules>*,#sMaze-menu>*,#sMaze-rules>*{
-    max-width:960px;width:100%
-  }
-  .btn{max-width:520px}
-  .btn:hover{border-color:#c9ff8a;color:#d8ffb0;box-shadow:0 0 18px rgba(151,206,76,.35);transform:translateY(-1px)}
-  .choice-btn:hover{border-color:var(--g);box-shadow:0 0 14px rgba(151,206,76,.35)}
-  .hbtn:hover,.mbtn:hover{border-color:var(--g);color:var(--g)}
-
-  /* часы в главной игре: реальный размер вместо 150px по умолчанию */
-  #clock-wrap{display:flex;justify-content:center;align-items:center}
-  #clk{width:min(30vw,46vh,400px);height:auto}
-
-  /* игровой экран: часы слева, вопрос и ответы справа */
-  #game-screen{
-    display:grid;
-    grid-template-columns:minmax(300px,420px) minmax(360px,560px);
-    grid-template-areas:"hud hud" "clock qbox" "clock choices" "clock confirm" "fb fb" "hops hops" "bot bot";
-    gap:12px 36px;align-content:center;justify-items:center;
-    max-width:1120px;margin:0 auto
-  }
-  #game-screen .hud{grid-area:hud;margin-top:0;width:100%}
-  #game-screen .qbox{grid-area:qbox;align-self:end;width:100%;margin-top:0}
-  #game-screen #choices-wrap{grid-area:choices;align-self:start;width:100%}
-  #game-screen #confirm-btn{grid-area:confirm;width:100%;max-width:520px}
-  #game-screen .fb{grid-area:fb;width:100%}
-  #game-screen .hops-wrap{grid-area:hops;width:100%;justify-content:center}
-  #game-screen .bot-row{grid-area:bot;width:100%;max-width:520px}
-  #game-screen .clock-wrap{grid-area:clock;align-self:center;margin:0}
-}
-
-@media (min-width:1100px){
-  /* Numbra: часы слева, карточка вопроса справа */
-  #ent-body{max-width:1100px;display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1fr);
-    gap:20px 44px;align-items:start;overflow:visible}
-  #ent-clockwrap{grid-column:1;grid-row:1 / span 3;align-self:center;margin:0}
-  #ent-qcard{grid-column:2;grid-row:1}
-  #ent-perks-row{grid-column:2;grid-row:2}
-  #ent-body>#ent-over{grid-column:1 / -1}
-}
 </style>
 
   <!-- HUD -->
   <div id="vl-hud">
     <div class="vl-hud-cell">
       <div class="vl-hud-lbl">ЖЕТОНЫ</div>
-      <div class="vl-hud-val" style="color:#ffd700;">⏳ <span id="vl-h-sand">0</span></div>
+      <div class="vl-hud-val" style="color:#d9b44a;">⏳ <span id="vl-h-sand">0</span></div>
     </div>
     <div class="vl-hud-cell">
       <div class="vl-hud-lbl">КЛЕТКА</div>
-      <div class="vl-hud-val" style="color:#97ce4c;"><span id="vl-h-pos">0</span>/49</div>
+      <div class="vl-hud-val" style="color:#c9a227;"><span id="vl-h-pos">0</span>/49</div>
     </div>
     <div class="vl-hud-cell">
       <div class="vl-hud-lbl">ДО ФИНИША</div>
       <div class="vl-hud-val" style="color:#88aaff;"><span id="vl-h-left">50</span> кл.</div>
     </div>
-    <button onclick="showS('vl-menu')" style="background:none;border:1px solid #223;color:#445;padding:4px 8px;border-radius:4px;font-family:'Orbitron',monospace;font-size:.55rem;cursor:pointer;">✕</button>
+    <button onclick="showS('vl-menu')" style="background:none;border:1px solid #223;color:#445;padding:4px 8px;border-radius:4px;font-family:Georgia,serif;font-size:.55rem;cursor:pointer;">✕</button>
   </div>
 
   <!-- Игровое поле (canvas) -->
@@ -665,32 +805,32 @@
       <div id="vl-answers"></div>
       <div id="vl-explanation"></div>
       <div id="vl-dice-area">
-        <div style="font-size:.7rem;color:#ffd700;margin-bottom:4px;font-family:'Orbitron',monospace;">БРОСОК КУБИКА</div>
+        <div style="font-size:.7rem;color:#d9b44a;margin-bottom:4px;font-family:Georgia,serif;">БРОСОК КУБИКА</div>
         <div id="vl-dice-num">🎲</div>
-        <div id="vl-dice-result" style="font-size:.75rem;color:#aabbcc;margin-top:4px;"></div>
+        <div id="vl-dice-result" style="font-size:.75rem;color:#b6a898bcc;margin-top:4px;"></div>
       </div>
     </div>
     <div id="vl-paradox-card">
       <div style="font-size:1.4rem;margin-bottom:4px;">⚡</div>
-      <div style="font-size:.65rem;color:#bb88ff;letter-spacing:2px;font-family:'Orbitron',monospace;">ВРЕМЕННОЙ ПАРАДОКС</div>
+      <div style="font-size:.65rem;color:#bb88ff;letter-spacing:2px;font-family:Georgia,serif;">ВРЕМЕННОЙ ПАРАДОКС</div>
       <div id="vl-paradox-text"></div>
     </div>
     <!-- Финальный экзамен -->
     <div id="vl-exam-area">
       <div id="vl-exam-progress">ФИНАЛЬНЫЙ ЭКЗАМЕН · ВОПРОС <span id="vl-exam-q">1</span>/5</div>
-      <div id="vl-exam-card" style="background:#0d1a2e;border-radius:12px;padding:14px;border:2px solid #ffd700;">
-        <div id="vl-exam-text" style="font-size:.88rem;color:#ddeeff;line-height:1.5;margin-bottom:12px;"></div>
+      <div id="vl-exam-card" style="background:#241e1a;border-radius:12px;padding:14px;border:2px solid #d9b44a;">
+        <div id="vl-exam-text" style="font-size:.88rem;color:#efe7daeff;line-height:1.5;margin-bottom:12px;"></div>
         <div id="vl-exam-answers" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
       </div>
     </div>
     <!-- Победный экран -->
     <div id="vl-win-screen">
       <div style="font-size:3rem;margin-bottom:8px;">🏆</div>
-      <div style="font-size:1rem;color:#ffd700;font-family:'Orbitron',monospace;letter-spacing:2px;">ПОБЕДИТЕЛЬ</div>
-      <div style="font-size:.75rem;color:#bb88ff;margin:4px 0 16px;font-family:'Orbitron',monospace;">⏳ ВЛАСТЕЛИН ВРЕМЕНИ</div>
-      <div id="vl-win-sand" style="font-size:.9rem;color:#aabbcc;margin-bottom:20px;"></div>
-      <button onclick="vlStart()" style="padding:12px 24px;background:rgba(255,215,0,.15);border:2px solid #ffd700;color:#ffd700;border-radius:10px;font-family:'Orbitron',monospace;font-size:.72rem;cursor:pointer;">[ 🔄 ИГРАТЬ СНОВА ]</button>
-      <button onclick="showS('vl-menu')" style="display:block;margin:10px auto 0;padding:10px 20px;background:none;border:1px solid #445;color:#667;border-radius:8px;font-family:'Orbitron',monospace;font-size:.65rem;cursor:pointer;">[ ← МЕНЮ ]</button>
+      <div style="font-size:1rem;color:#d9b44a;font-family:Georgia,serif;letter-spacing:2px;">ПОБЕДИТЕЛЬ</div>
+      <div style="font-size:.75rem;color:#bb88ff;margin:4px 0 16px;font-family:Georgia,serif;">⏳ ВЛАСТЕЛИН ВРЕМЕНИ</div>
+      <div id="vl-win-sand" style="font-size:.9rem;color:#b6a898bcc;margin-bottom:20px;"></div>
+      <button onclick="vlStart()" style="padding:12px 24px;background:rgba(255,215,0,.15);border:2px solid #d9b44a;color:#d9b44a;border-radius:10px;font-family:Georgia,serif;font-size:.72rem;cursor:pointer;">[ 🔄 ИГРАТЬ СНОВА ]</button>
+      <button onclick="showS('vl-menu')" style="display:block;margin:10px auto 0;padding:10px 20px;background:none;border:1px solid #445;color:#667;border-radius:8px;font-family:Georgia,serif;font-size:.65rem;cursor:pointer;">[ ← МЕНЮ ]</button>
     </div>
     <button id="vl-action-btn" onclick="vlActionBtn()">[ 🎲 НАЧАТЬ ХОД ]</button>
   </div>
@@ -699,21 +839,21 @@
 <!-- ══ ВЛАСТЕЛИНЫ — ПРАВИЛА ══ -->
 <div class="screen hidden" id="vl-rules" style="overflow-y:auto;padding:14px 16px 60px;">
   <div class="gmenu-title" style="font-size:.85rem;padding:10px 0 6px;">📜 ПРАВИЛА</div>
-  <div style="color:#aabbcc;font-size:.78rem;line-height:1.8;font-family:inherit;">
-    <div style="color:#ffd700;font-size:.72rem;margin:8px 0 3px;">🎯 ЦЕЛЬ</div>
-    Первым дойти до 49-й клетки и пройти <b style="color:#ffd700">Финальный Экзамен</b>. Кто наберёт больше жетонов <b>⏳</b> — тот Властелин Времени!
-    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🎲 КАК ИГРАТЬ</div>
+  <div style="color:#b6a898bcc;font-size:.78rem;line-height:1.8;font-family:inherit;">
+    <div style="color:#d9b44a;font-size:.72rem;margin:8px 0 3px;">🎯 ЦЕЛЬ</div>
+    Первым дойти до 49-й клетки и пройти <b style="color:#d9b44a">Финальный Экзамен</b>. Кто наберёт больше жетонов <b>⏳</b> — тот Властелин Времени!
+    <div style="color:#c9a227;font-size:.72rem;margin:12px 0 3px;">🎲 КАК ИГРАТЬ</div>
     1. Нажми <b>«Начать ход»</b> — получишь карточку с вопросом<br>
     2. Выбери правильный ответ<br>
-    3. <b style="color:#97ce4c">Верно</b> → получаешь жетоны + бросаешь кубик + двигаешься вперёд<br>
+    3. <b style="color:#c9a227">Верно</b> → получаешь жетоны + бросаешь кубик + двигаешься вперёд<br>
     4. <b style="color:#ff4455">Неверно</b> → стоишь на месте, видишь объяснение
-    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🟢🟡🔴 КЛЕТКИ</div>
-    <b style="color:#97ce4c">🟢 Зелёные (1–20)</b> — лёгкие вопросы, +1 ⏳<br>
-    <b style="color:#ffd700">🟡 Жёлтые (21–40)</b> — средние вопросы, +2 ⏳<br>
+    <div style="color:#c9a227;font-size:.72rem;margin:12px 0 3px;">🟢🟡🔴 КЛЕТКИ</div>
+    <b style="color:#c9a227">🟢 Зелёные (1–20)</b> — лёгкие вопросы, +1 ⏳<br>
+    <b style="color:#d9b44a">🟡 Жёлтые (21–40)</b> — средние вопросы, +2 ⏳<br>
     <b style="color:#ff4455">🔴 Красные (41–48)</b> — сложные вопросы, +3 ⏳<br>
     <b style="color:#bb88ff">⚡ Парадокс (10,20,30,40)</b> — бонус или штраф<br>
-    <b style="color:#ffd700">👑 Клетка 49</b> — Финальный Экзамен из 5 вопросов!
-    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🏆 ФИНАЛ</div>
+    <b style="color:#d9b44a">👑 Клетка 49</b> — Финальный Экзамен из 5 вопросов!
+    <div style="color:#c9a227;font-size:.72rem;margin:12px 0 3px;">🏆 ФИНАЛ</div>
     На клетке 49 — ответь на 5 вопросов подряд. За каждый верный +3 ⏳. Пройди экзамен — и ты Властелин Времени!
   </div>
   <button class="btn" style="margin-top:16px;border-color:var(--dg);color:var(--dg);" onclick="showS('vl-menu')">[ ← НАЗАД ]</button>
@@ -724,8 +864,8 @@
   <div class="gmenu-title" style="font-size:.75rem;line-height:1.3;">⚗️ ХРАНИТЕЛИ ВРЕМЕНИ<br><span style="font-size:.55rem;color:#88aabb;letter-spacing:1px;">QUANTUM SHIFT</span></div>
   <div class="gmenu-sub">// РЕАКТОР ВЗОРВАЛСЯ · СТАБИЛИЗИРУЙ ВРЕМЯ //</div>
   <div id="hk-matchmaking" style="display:none;flex-direction:column;align-items:center;gap:12px;padding:20px;">
-    <div id="hk-mm-status" style="font-size:.7rem;color:#97ce4c;">Поиск соперника...</div>
-    <div id="hk-mm-spinner" style="width:40px;height:40px;border:3px solid #1a2a4a;border-top:3px solid #97ce4c;border-radius:50%;animation:spin 1s linear infinite;"></div>
+    <div id="hk-mm-status" style="font-size:.7rem;color:#c9a227;">Поиск соперника...</div>
+    <div id="hk-mm-spinner" style="width:40px;height:40px;border:3px solid #3d332c;border-top:3px solid #c9a227;border-radius:50%;animation:spin 1s linear infinite;"></div>
     <button class="btn" style="border-color:#ff4455;color:#ff4455;font-size:.6rem;padding:8px;" onclick="cancelMatchmaking()">[ ОТМЕНИТЬ ]</button>
   </div>
   <div id="hk-menu-buttons">
@@ -844,32 +984,32 @@
 
 <!-- ══ ХРАНИТЕЛИ — ИГРА ══ -->
 <div class="screen hidden" id="hk-game">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#0a0f20;border-bottom:1px solid #1a2a4a;">
-    <span style="font-size:.65rem;color:#556;font-family:'Orbitron',monospace;letter-spacing:1px;">КВАНТОВЫЙ СДВИГ</span><span id="hk-opponent" style="font-size:.6rem;color:#ffd700;margin-left:8px;"></span>
-    <span style="font-size:.82rem;color:#97ce4c;">💎 <b id="hk-crystals">0</b> кристалла</span>
-    <button onclick="showS('hk-menu')" style="background:none;border:1px solid #334;color:#556;padding:3px 9px;border-radius:4px;font-family:'Orbitron',monospace;font-size:.6rem;cursor:pointer;">✕</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#1b1714;border-bottom:1px solid #3d332c;">
+    <span style="font-size:.65rem;color:#7d7264;font-family:Georgia,serif;letter-spacing:1px;">КВАНТОВЫЙ СДВИГ</span><span id="hk-opponent" style="font-size:.6rem;color:#d9b44a;margin-left:8px;"></span>
+    <span style="font-size:.82rem;color:#c9a227;">💎 <b id="hk-crystals">0</b> кристалла</span>
+    <button onclick="showS('hk-menu')" style="background:none;border:1px solid #334;color:#7d7264;padding:3px 9px;border-radius:4px;font-family:Georgia,serif;font-size:.6rem;cursor:pointer;">✕</button>
   </div>
   <div style="overflow-y:auto;padding:10px 12px 20px;">
-    <div id="hk-chrono-bar" style="display:flex;justify-content:space-between;padding:8px 12px;background:#0d1a2e;border-radius:8px;margin-bottom:10px;font-size:.72rem;">
-      <span style="color:#556;">🕰️ Хронометр:</span>
-      <span id="hk-chrono-display" style="color:#ffd700;font-weight:700;">—</span>
+    <div id="hk-chrono-bar" style="display:flex;justify-content:space-between;padding:8px 12px;background:#241e1a;border-radius:8px;margin-bottom:10px;font-size:.72rem;">
+      <span style="color:#7d7264;">🕰️ Хронометр:</span>
+      <span id="hk-chrono-display" style="color:#d9b44a;font-weight:700;">—</span>
     </div>
-    <div id="hk-card-display" style="background:#0d1a2e;border-radius:12px;padding:16px;margin-bottom:10px;border:2px solid #1a2a4a;position:relative;min-height:180px;">
-      <div id="hk-cd-sector" style="font-size:.65rem;letter-spacing:2px;margin-bottom:6px;color:#556;">—</div>
+    <div id="hk-card-display" style="background:#241e1a;border-radius:12px;padding:16px;margin-bottom:10px;border:2px solid #3d332c;position:relative;min-height:180px;">
+      <div id="hk-cd-sector" style="font-size:.65rem;letter-spacing:2px;margin-bottom:6px;color:#7d7264;">—</div>
       <div id="hk-cd-pts" style="position:absolute;top:12px;right:12px;font-size:.72rem;padding:3px 9px;border-radius:20px;display:none;font-weight:700;"></div>
-      <div id="hk-cd-q" style="font-size:.86rem;color:#ddeeff;line-height:1.5;margin:8px 0 14px;padding-right:44px;">Нажми «Следующая миссия» чтобы начать!</div>
-      <button id="hk-cd-reveal" onclick="hkGameReveal()" style="display:none;width:100%;padding:10px;background:rgba(255,255,255,.05);border:1px solid #2a3a5a;color:#88aabb;border-radius:7px;font-family:'Orbitron',monospace;font-size:.7rem;cursor:pointer;">[ 👁 ОТКРЫТЬ ОТВЕТ ]</button>
-      <div id="hk-cd-ans" style="display:none;padding:10px;background:rgba(0,0,0,.3);border-radius:7px;font-size:.78rem;color:#cce8ff;line-height:1.5;margin-top:8px;border-left:3px solid #97ce4c;"></div>
+      <div id="hk-cd-q" style="font-size:.86rem;color:#efe7daeff;line-height:1.5;margin:8px 0 14px;padding-right:44px;">Нажми «Следующая миссия» чтобы начать!</div>
+      <button id="hk-cd-reveal" onclick="hkGameReveal()" style="display:none;width:100%;padding:10px;background:rgba(255,255,255,.05);border:1px solid #2a3a5a;color:#88aabb;border-radius:7px;font-family:Georgia,serif;font-size:.7rem;cursor:pointer;">[ 👁 ОТКРЫТЬ ОТВЕТ ]</button>
+      <div id="hk-cd-ans" style="display:none;padding:10px;background:rgba(0,0,0,.3);border-radius:7px;font-size:.78rem;color:#cce8ff;line-height:1.5;margin-top:8px;border-left:3px solid #c9a227;"></div>
       <div id="hk-cd-btns" style="display:none;gap:8px;margin-top:10px;">
-        <button onclick="hkGameNext(false)" style="flex:1;padding:10px 4px;border-radius:8px;font-family:'Orbitron',monospace;font-size:.62rem;cursor:pointer;border:1px solid #ff4455;background:rgba(255,68,85,.1);color:#ff4455;width:48%">✗ НЕВЕРНО<br>+0 💎</button>
-        <button onclick="hkGameNext(true)" style="flex:1;padding:10px 4px;border-radius:8px;font-family:'Orbitron',monospace;font-size:.62rem;cursor:pointer;border:1px solid #97ce4c;background:rgba(0,255,136,.1);color:#97ce4c;width:48%" id="hk-right-btn">✓ ВЕРНО<br><span id="hk-pts-lbl">+1 💎</span></button>
+        <button onclick="hkGameNext(false)" style="flex:1;padding:10px 4px;border-radius:8px;font-family:Georgia,serif;font-size:.62rem;cursor:pointer;border:1px solid #ff4455;background:rgba(255,68,85,.1);color:#ff4455;width:48%">✗ НЕВЕРНО<br>+0 💎</button>
+        <button onclick="hkGameNext(true)" style="flex:1;padding:10px 4px;border-radius:8px;font-family:Georgia,serif;font-size:.62rem;cursor:pointer;border:1px solid #c9a227;background:rgba(143,174,94,.1);color:#c9a227;width:48%" id="hk-right-btn">✓ ВЕРНО<br><span id="hk-pts-lbl">+1 💎</span></button>
       </div>
     </div>
-    <button id="hk-deal-btn" onclick="hkGameDeal()" style="width:100%;padding:13px;background:rgba(0,255,136,.08);border:1px solid #97ce4c;color:#97ce4c;border-radius:8px;font-family:'Orbitron',monospace;font-size:.72rem;cursor:pointer;">[ ⚗️ СЛЕДУЮЩАЯ МИССИЯ ]</button>
-    <div id="hk-win-msg" style="display:none;text-align:center;padding:20px 12px;font-size:.9rem;color:#ffd700;">
+    <button id="hk-deal-btn" onclick="hkGameDeal()" style="width:100%;padding:13px;background:rgba(143,174,94,.08);border:1px solid #c9a227;color:#c9a227;border-radius:8px;font-family:Georgia,serif;font-size:.72rem;cursor:pointer;">[ ⚗️ СЛЕДУЮЩАЯ МИССИЯ ]</button>
+    <div id="hk-win-msg" style="display:none;text-align:center;padding:20px 12px;font-size:.9rem;color:#d9b44a;">
       🏆 ХРОНОМЕТР СИНХРОНИЗИРОВАН!<br>
-      <span style="font-size:.7rem;color:#aabbcc;">Ты собрал 5 Хроно-кристаллов и стабилизировал время.<br>Реактор перезапущен. Мир спасён. ⚗️</span><br>
-      <button onclick="hkGameReset()" style="margin-top:12px;padding:10px 20px;background:rgba(255,215,0,.1);border:1px solid #ffd700;color:#ffd700;border-radius:8px;font-family:'Orbitron',monospace;font-size:.68rem;cursor:pointer;">[ 🔄 ИГРАТЬ СНОВА ]</button>
+      <span style="font-size:.7rem;color:#b6a898bcc;">Ты собрал 5 Хроно-кристаллов и стабилизировал время.<br>Реактор перезапущен. Мир спасён. ⚗️</span><br>
+      <button onclick="hkGameReset()" style="margin-top:12px;padding:10px 20px;background:rgba(255,215,0,.1);border:1px solid #d9b44a;color:#d9b44a;border-radius:8px;font-family:Georgia,serif;font-size:.68rem;cursor:pointer;">[ 🔄 ИГРАТЬ СНОВА ]</button>
     </div>
     <div style="text-align:center;padding:8px 0 0;font-size:.58rem;color:#334;">Собери 5 кристаллов 💎 → Хронометр синхронизирован!</div>
   </div>
@@ -878,32 +1018,32 @@
 <!-- ══ ХРАНИТЕЛИ — ПРАВИЛА ══ -->
 <div class="screen hidden" id="hk-rules" style="overflow-y:auto;padding:14px 16px 60px;">
   <div class="gmenu-title" style="font-size:.8rem;padding:10px 0 6px;">📜 ПРАВИЛА</div>
-  <div style="color:#aabbcc;font-size:.78rem;line-height:1.8;font-family:inherit;">
-    <div style="color:#97ce4c;font-size:.72rem;margin:8px 0 3px;">⚗️ СЕТТИНГ</div>
+  <div style="color:#b6a898bcc;font-size:.78rem;line-height:1.8;font-family:inherit;">
+    <div style="color:#c9a227;font-size:.72rem;margin:8px 0 3px;">⚗️ СЕТТИНГ</div>
     Вы — учёные-хрононавты. Временной реактор взорвался. Мир застрял в петлях. Цель — починить Хронометры и стабилизировать время раньше соперников.
 
-    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🎯 ЦЕЛЬ</div>
-    Первым собрать <b style="color:#ffd700">5 Хроно-кристаллов 💎</b> за правильные ответы — или синхронизировать Хронометр с Эталоном (<b>00:00</b>).
+    <div style="color:#c9a227;font-size:.72rem;margin:12px 0 3px;">🎯 ЦЕЛЬ</div>
+    Первым собрать <b style="color:#d9b44a">5 Хроно-кристаллов 💎</b> за правильные ответы — или синхронизировать Хронометр с Эталоном (<b>00:00</b>).
 
-    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🎲 СТАРТ</div>
+    <div style="color:#c9a227;font-size:.72rem;margin:12px 0 3px;">🎲 СТАРТ</div>
     Каждый игрок начинает с <b>поломанными часами</b> — случайное время (04:15, 18:40...). Нужно привести их к 00:00, решая задачи.
 
-    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">⏱🗓🌌 УРОВНИ</div>
-    <b style="color:#97ce4c">Секундомер</b> — часы и минуты в пределах суток, +1 💎<br>
-    <b style="color:#ffd700">Календарь</b> — дни, недели, часовые пояса, +2 💎<br>
+    <div style="color:#c9a227;font-size:.72rem;margin:12px 0 3px;">⏱🗓🌌 УРОВНИ</div>
+    <b style="color:#c9a227">Секундомер</b> — часы и минуты в пределах суток, +1 💎<br>
+    <b style="color:#d9b44a">Календарь</b> — дни, недели, часовые пояса, +2 💎<br>
     <b style="color:#ff4455">Парадокс</b> — время вспять, нестандартные правила, +3 💎<br>
     <b style="color:#bb88ff">🃏 Хроно-магия</b> — мешают соперникам или помогают себе
 
-    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🃏 КАРТЫ ХРОНО-МАГИИ</div>
+    <div style="color:#c9a227;font-size:.72rem;margin:12px 0 3px;">🃏 КАРТЫ ХРОНО-МАГИИ</div>
     <b>⏪ Временная петля</b> — соперник −45 мин и решает заново<br>
     <b>😵 Джетлаг</b> — соперник решает задачу вслепую (без часов)<br>
     <b>⏩ Перевод стрелок</b> — кражу минут у лидера себе
 
-    <div style="color:#97ce4c;font-size:.72rem;margin:12px 0 3px;">🏆 ПОБЕДА</div>
+    <div style="color:#c9a227;font-size:.72rem;margin:12px 0 3px;">🏆 ПОБЕДА</div>
     Первым собрать 5 💎 — или синхронизировать хронометр с 00:00. Остальные могут доиграть до конца колоды для финального счёта.
 
-    <div style="margin-top:18px;padding:12px;background:rgba(0,255,136,.06);border-radius:8px;border:1px solid rgba(0,255,136,.2);text-align:center;font-size:.72rem;color:#88ddaa;line-height:1.7;">
-      <b style="color:#ffd700">— ЭПИЛОГ —</b><br>
+    <div style="margin-top:18px;padding:12px;background:rgba(143,174,94,.06);border-radius:8px;border:1px solid rgba(143,174,94,.2);text-align:center;font-size:.72rem;color:#88ddaa;line-height:1.7;">
+      <b style="color:#d9b44a">— ЭПИЛОГ —</b><br>
       Реактор перезапущен. Петли времени закрыты.<br>
       Хрононавты возвращаются домой — каждый в своё время.<br>
       <span style="opacity:.6;font-size:.65rem;">Главное — не забудьте перевести часы на зимнее время.</span>
@@ -930,15 +1070,36 @@
   </div>
   <!-- Часы -->
   <div class="clock-wrap" id="clock-wrap">
-    <svg id="clk" viewBox="-90 -90 180 180">
-      <circle r="88" fill="rgba(0,10,0,.95)" stroke="#97ce4c" stroke-width="2"/>
-      <circle r="83" fill="none" stroke="rgba(151,206,76,.1)" stroke-width="1"/>
+    <svg id="clk" viewBox="-100 -100 200 200">
+      <defs>
+        <radialGradient id="bez" cx="35%" cy="26%" r="85%">
+          <stop offset="0%" stop-color="#6d5c46"/><stop offset="45%" stop-color="#3b3025"/><stop offset="100%" stop-color="#17120e"/>
+        </radialGradient>
+        <radialGradient id="dial" cx="42%" cy="32%" r="80%">
+          <stop offset="0%" stop-color="#fdf8ee"/><stop offset="68%" stop-color="#efe4cf"/><stop offset="100%" stop-color="#d8c8ac"/>
+        </radialGradient>
+        <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#9a9284"/><stop offset="50%" stop-color="#3e3931"/><stop offset="100%" stop-color="#726a5d"/>
+        </linearGradient>
+        <linearGradient id="brassh" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e8cb7c"/><stop offset="55%" stop-color="#a3843a"/><stop offset="100%" stop-color="#d9b44a"/>
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="0.7" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".45"/><stop offset="60%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <circle r="96" fill="url(#bez)"/>
+      <circle r="95" fill="none" stroke="#0d0a08" stroke-width="1.5"/>
+      <circle r="84" fill="url(#dial)" stroke="#b5a488" stroke-width="1"/>
+      <circle r="78" fill="none" stroke="#c9b99c" stroke-width=".6" opacity=".7"/>
+      <ellipse cx="-22" cy="-34" rx="46" ry="30" fill="url(#glass)" opacity=".55"/>
       <g id="ticks"></g><g id="nums"></g>
-      <path id="arc" fill="rgba(255,255,0,.07)" stroke="rgba(255,255,0,.5)" stroke-width="1.5" d=""/>
-      <line id="hh" x1="0" y1="0" x2="0" y2="-46" stroke="#ff6b35" stroke-width="6" stroke-linecap="round" filter="drop-shadow(0 0 6px #ff6b35)"/>
-      <line id="mh" x1="0" y1="0" x2="0" y2="-65" stroke="#97ce4c" stroke-width="5" stroke-linecap="round" filter="drop-shadow(0 0 6px #97ce4c)"/>
-      <line id="sh" x1="0" y1="5" x2="0" y2="-72" stroke="#00ddff" stroke-width="3" stroke-linecap="round" filter="drop-shadow(0 0 5px #00ddff)"/>
-      <circle r="4" fill="#97ce4c" stroke="#000" stroke-width="1.5"/>
+      <path id="arc" fill="rgba(201,162,39,.16)" stroke="rgba(176,138,42,.6)" stroke-width="1.4" d=""/>
+      <line id="hh" x1="0" y1="7" x2="0" y2="-44" stroke="url(#steel)" stroke-width="7" stroke-linecap="round"/>
+      <line id="mh" x1="0" y1="9" x2="0" y2="-64" stroke="url(#steel)" stroke-width="5" stroke-linecap="round"/>
+      <line id="sh" x1="0" y1="15" x2="0" y2="-72" stroke="#a5372e" stroke-width="1.5" stroke-linecap="round"/>
+      <circle r="5.5" fill="url(#brassh)" stroke="#6b5620" stroke-width=".8"/>
+      <circle r="1.9" fill="#241c12"/>
     </svg>
   </div>
   <!-- Варианты -->
@@ -972,7 +1133,7 @@
 <!-- ══ ГЕЙМОВЕР ══ -->
 <div class="screen hidden" id="gameover-screen">
   <img src="numbra_gameover.jpg" style="width:55%;max-width:190px;margin:0 auto 10px;display:block;border-radius:10px;border:1px solid rgba(255,49,49,.5);">
-  <div class="rtitle" style="color:#ff3131;text-shadow:0 0 18px #ff3131;">ПОРТАЛ СХЛОПНУЛСЯ</div>
+  <div class="rtitle" style="color:#b4463c;text-shadow:0 0 18px #b4463c;">ПОРТАЛ СХЛОПНУЛСЯ</div>
   <div class="rinfo" id="gi"></div>
   <button class="btn" onclick="restartGame()">[ ПОПРОБОВАТЬ СНОВА ]</button>
   <button class="btn" style="border-color:var(--dg);color:var(--dg);" onclick="goMenu()">[ МЕНЮ ]</button>
@@ -981,7 +1142,7 @@
 <!-- ══ ПОБЕДА ══ -->
 <div class="screen hidden" id="win-screen">
   <div class="win-frame">
-    <img src="numbra_splash.jpg" style="width:55%;max-width:190px;margin:0 auto 10px;display:block;border-radius:10px;border:1px solid #97ce4c;">
+    <img src="numbra_splash.jpg" style="width:55%;max-width:190px;margin:0 auto 10px;display:block;border-radius:10px;border:1px solid #c9a227;">
     <div class="win-badge">// ПОРТАЛ ОТКРЫТ — ДОСТУП ПОЛУЧЕН //</div>
     <div class="win-title">🌀 ПОРТАЛ ОТКРЫТ!<br>МАШИНА ВРЕМЕНИ ЗАПУЩЕНА!</div>
     <div class="win-text" id="win-text"></div>
@@ -1039,7 +1200,7 @@ const pick=a=>a[Math.random()*a.length|0];
   setInterval(()=>{
     if(dr.length!==cols())dr=Array.from({length:cols()},()=>Math.random()*c.height/13|0);
     x.fillStyle='rgba(10,10,10,.08)';x.fillRect(0,0,c.width,c.height);
-    x.fillStyle='#97ce4c';x.font='11px Share Tech Mono';
+    x.fillStyle='#c9a227';x.font='11px system-ui';
     dr.forEach((y,i)=>{x.fillText(ch[Math.random()*ch.length|0],i*13,y*13);
       if(y*13>c.height&&Math.random()>.975)dr[i]=0;dr[i]++;});
   },55);
@@ -1050,16 +1211,25 @@ const pick=a=>a[Math.random()*a.length|0];
 
 /* ══ АДАПТИВНЫЙ РАЗМЕР ЧАСОВ ══ */
 function fitClock(){
-  // Считаем оставшееся место под часы
+  const svg = document.getElementById('clk');
+  const wide = window.innerWidth >= 820 && window.innerWidth > window.innerHeight;
+  if (wide) {
+    // ПК / альбомная: часы крупные, ограничены высотой окна и колонкой
+    const gh = window.innerHeight, gw = window.innerWidth;
+    const size = Math.max(200, Math.min(Math.round(gh * 0.54), Math.round(gw * 0.40), 430));
+    svg.setAttribute('width', size);
+    svg.setAttribute('height', size);
+    return;
+  }
+  // Портрет: считаем оставшееся место
   const gh = window.innerHeight;
-  // Примерно под остальные элементы уходит ~370px (hud+qbox+choices+confirm+fb+hops+botrow)
   const reserved = ST.lv === 3 ? 340 : 320;
   const available = Math.max(100, gh - reserved);
-  const size = Math.min(available, 180); // макс 180px
-  const svg = document.getElementById('clk');
+  const size = Math.min(available, 180);
   svg.setAttribute('width', size);
   svg.setAttribute('height', size);
 }
+window.addEventListener('resize',function(){try{fitClock();}catch(e){}});
 
 /* ══ СОХРАНЕНИЕ ══ */
 const SAVE={coins:0,ach:[],lvCount:[0,0,0,0],ckWins:0,vlWins:0,vlBestSand:0,items:{hint:0,ans:0,shield:0},subs:{vt:0,vg:0,lt:0,lg:0}};
@@ -1372,12 +1542,12 @@ function drawTicks(){
     const line=document.createElementNS('http://www.w3.org/2000/svg','line');
     line.setAttribute('x1',Math.sin(rad)*r1v);line.setAttribute('y1',-Math.cos(rad)*r1v);
     line.setAttribute('x2',Math.sin(rad)*r2v);line.setAttribute('y2',-Math.cos(rad)*r2v);
-    line.setAttribute('stroke',maj?'#97ce4c':'rgba(0,255,136,.5)');line.setAttribute('stroke-width',maj?'2.5':'1.5');
+    line.setAttribute('stroke',maj?'#4a3d30':'rgba(96,82,64,.55)');line.setAttribute('stroke-width',maj?'2.4':'1');
     tg.appendChild(line);
     if(maj){const num=i/5||12,nr=61,t=document.createElementNS('http://www.w3.org/2000/svg','text');
       t.setAttribute('x',Math.sin(rad)*nr);t.setAttribute('y',-Math.cos(rad)*nr+3.5);
       t.setAttribute('text-anchor','middle');t.setAttribute('fill','rgba(151,206,76,.55)');
-      t.setAttribute('font-size','7.5');t.setAttribute('font-family','Orbitron,monospace');
+      t.setAttribute('font-size','7.5');t.setAttribute('font-family','Georgia,serif');
       t.textContent=num;ng.appendChild(t);}
   }
 }
@@ -1869,9 +2039,9 @@ function vlShowStartCard(){
   const pos = vlState.pos;
   const nextType = VL_CELL_TYPE(pos + 1);
   const typeInfo = {
-    green:  {badge:'🟢 ЗЕЛЁНЫЙ СЕКТОР — лёгкий (+1⏳)', color:'#97ce4c', bg:'rgba(0,255,136,.12)',
+    green:  {badge:'🟢 ЗЕЛЁНЫЙ СЕКТОР — лёгкий (+1⏳)', color:'#c9a227', bg:'rgba(143,174,94,.12)',
              hint:'Следующая клетка: простые задачи на время'},
-    yellow: {badge:'🟡 ЖЁЛТЫЙ СЕКТОР — средний (+2⏳)', color:'#ffd700', bg:'rgba(255,215,0,.12)',
+    yellow: {badge:'🟡 ЖЁЛТЫЙ СЕКТОР — средний (+2⏳)', color:'#d9b44a', bg:'rgba(255,215,0,.12)',
              hint:'Следующая клетка: задачи посложнее'},
     red:    {badge:'🔴 КРАСНЫЙ СЕКТОР — сложный (+3⏳)', color:'#ff4455', bg:'rgba(255,68,85,.12)',
              hint:'Следующая клетка: трудные задачи!'},
@@ -1943,7 +2113,7 @@ function vlAskQuestion(){
 }
 
 function vlRenderQuestion(q,type,isExam){
-  const colors={green:'#97ce4c',yellow:'#ffd700',red:'#ff4455',exam:'#bb88ff'};
+  const colors={green:'#c9a227',yellow:'#d9b44a',red:'#ff4455',exam:'#bb88ff'};
   const labels={green:'🟢 ЛЁГКОЕ +1⏳',yellow:'🟡 СРЕДНЕЕ +2⏳',red:'🔴 СЛОЖНОЕ +3⏳',exam:'👑 ЭКЗАМЕН +3⏳'};
   const c=colors[type]||'#aaa';
   const badge=document.getElementById('vl-q-badge');
@@ -1975,9 +2145,9 @@ function vlCheckAnswer(idx,type){
     const pts=VL_CELL_PTS[type]||1;
     vlState.sand+=pts;
     vlUpdateHUD();
-    document.getElementById('vl-explanation').innerHTML='✅ Верно! <span style="color:#ffd700">+'+pts+'⏳</span>';
+    document.getElementById('vl-explanation').innerHTML='✅ Верно! <span style="color:#d9b44a">+'+pts+'⏳</span>';
     document.getElementById('vl-explanation').style.display='block';
-    document.getElementById('vl-explanation').style.borderColor='#97ce4c';
+    document.getElementById('vl-explanation').style.borderColor='#c9a227';
     setTimeout(()=>{
       document.getElementById('vl-dice-num').textContent='🎲';
       document.getElementById('vl-dice-result').textContent='';
@@ -1989,7 +2159,7 @@ function vlCheckAnswer(idx,type){
   } else {
     btns[idx].classList.add('wrong');
     btns[q.ans].classList.add('correct');
-    document.getElementById('vl-explanation').innerHTML='❌ Неверно. <b style="color:#ffd700">'+q.exp+'</b>';
+    document.getElementById('vl-explanation').innerHTML='❌ Неверно. <b style="color:#d9b44a">'+q.exp+'</b>';
     document.getElementById('vl-explanation').style.display='block';
     document.getElementById('vl-explanation').style.borderColor='#ff4455';
     document.getElementById('vl-action-btn').style.display='block';
@@ -2064,7 +2234,7 @@ function vlNextExamQ(){
   if(vlState.examQ>=5){vlShowWin();return;}
   const q=vlState.examPool[vlState.examQ];
   document.getElementById('vl-exam-q').textContent=vlState.examQ+1;
-  document.getElementById('vl-exam-progress').style.color='#ffd700';
+  document.getElementById('vl-exam-progress').style.color='#d9b44a';
   document.getElementById('vl-exam-text').textContent=q.q;
   const ans=document.getElementById('vl-exam-answers');
   ans.innerHTML='';
@@ -2116,12 +2286,12 @@ function vlShowWin(){
   document.getElementById('vl-win-screen').style.display='block';
   document.getElementById('vl-win-sand').innerHTML=
     '<div style="font-size:2.5rem;margin-bottom:8px;">'+ending.icon+'</div>'+
-    '<div style="font-size:.85rem;color:#ffd700;font-family:Orbitron,monospace;letter-spacing:1px;margin-bottom:8px;">'+ending.title+'</div>'+
-    '<div style="font-size:.72rem;color:#aabbcc;line-height:1.6;margin-bottom:14px;">'+ending.text+'</div>'+
+    '<div style="font-size:.85rem;color:#d9b44a;font-family:Georgia,serif;letter-spacing:1px;margin-bottom:8px;">'+ending.title+'</div>'+
+    '<div style="font-size:.72rem;color:#b6a898bcc;line-height:1.6;margin-bottom:14px;">'+ending.text+'</div>'+
     '<div style="font-size:.72rem;color:#bb88ff;margin-bottom:4px;">Текущий титул: <b>'+rank+'</b></div>'+
-    '<div style="font-size:.7rem;color:#667;margin-bottom:14px;">Побед: <b style="color:#ffd700">'+SAVE.vlWins+'</b> · Рекорд жетонов: <b style="color:#ffd700">'+SAVE.vlBestSand+'⏳</b></div>'+
-    '⏳ Жетонов собрано: <b style="color:#ffd700">'+vlState.sand+'</b><br>'+
-    '✅ Правильных ответов в экзамене: <b style="color:#97ce4c">'+vlState.examCorrect+'/5</b>';
+    '<div style="font-size:.7rem;color:#667;margin-bottom:14px;">Побед: <b style="color:#d9b44a">'+SAVE.vlWins+'</b> · Рекорд жетонов: <b style="color:#d9b44a">'+SAVE.vlBestSand+'⏳</b></div>'+
+    '⏳ Жетонов собрано: <b style="color:#d9b44a">'+vlState.sand+'</b><br>'+
+    '✅ Правильных ответов в экзамене: <b style="color:#c9a227">'+vlState.examCorrect+'/5</b>';
 }
 
 /* ИГРОВОЕ ПОЛЕ */
@@ -2138,15 +2308,15 @@ function vlDrawBoard(){
   const cx=size/2,cy=size/2,R=size*0.45,r=size*0.08;
 
   // Фон
-  ctx.fillStyle='#07071a';ctx.fillRect(0,0,size,size);
+  ctx.fillStyle='#171310';ctx.fillRect(0,0,size,size);
 
   // Центральный циферблат
   const grd=ctx.createRadialGradient(cx,cy,r*0.5,cx,cy,r*1.8);
-  grd.addColorStop(0,'#1a1400');grd.addColorStop(1,'#0a0a1a');
+  grd.addColorStop(0,'#1a1400');grd.addColorStop(1,'#171310');
   ctx.beginPath();ctx.arc(cx,cy,r*1.9,0,Math.PI*2);
   ctx.fillStyle=grd;ctx.fill();
-  ctx.strokeStyle='#ffd700';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle='#ffd700';ctx.font='bold '+(size*.028)+'px Orbitron,monospace';
+  ctx.strokeStyle='#d9b44a';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#d9b44a';ctx.font='bold '+(size*.028)+'px Georgia,serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText('ФИНАЛ',cx,cy-size*.018);
   ctx.fillText('ЭКЗАМЕН',cx,cy+size*.018);
@@ -2165,17 +2335,17 @@ function vlDrawBoard(){
     // Цвет клетки
     let bg,border;
     if(type==='paradox'){bg='rgba(120,60,200,.25)';border='#bb88ff';}
-    else if(type==='finish'){bg='rgba(255,215,0,.3)';border='#ffd700';}
-    else if(type==='green'){bg='rgba(0,180,80,.2)';border='#00cc66';}
+    else if(type==='finish'){bg='rgba(255,215,0,.3)';border='#d9b44a';}
+    else if(type==='green'){bg='rgba(0,180,80,.2)';border='#7fa05a';}
     else if(type==='yellow'){bg='rgba(220,170,0,.22)';border='#ccaa00';}
     else{bg='rgba(200,40,50,.22)';border='#cc3344';}
     ctx.beginPath();ctx.arc(nx,ny,cr,0,Math.PI*2);
     ctx.fillStyle=bg;ctx.fill();
-    ctx.strokeStyle=i===vlState.pos?'#ffd700':border;
+    ctx.strokeStyle=i===vlState.pos?'#d9b44a':border;
     ctx.lineWidth=i===vlState.pos?2.5:1.5;ctx.stroke();
     // Текст в клетке
-    ctx.fillStyle=i===vlState.pos?'#ffd700':'#99aacc';
-    ctx.font=(i===vlState.pos?'bold ':'')+(size*.018)+'px Orbitron,monospace';
+    ctx.fillStyle=i===vlState.pos?'#d9b44a':'#a99c8b';
+    ctx.font=(i===vlState.pos?'bold ':'')+(size*.018)+'px Georgia,serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
     if(type==='paradox')ctx.fillText('⚡',nx,ny);
     else if(type==='finish')ctx.fillText('👑',nx,ny);
@@ -2200,7 +2370,7 @@ const HK_CARDS = [
   {cat:'paradox', pts:0, sector:'🃏 ХРОНО-МАГИЯ', q:'😵 Джетлаг! Следующий соперник решает задачу без часов — только в уме.', a:'Спецкарта: переверни хронометр соперника. Ошибся — теряет ход'},
   {cat:'paradox', pts:0, sector:'🃏 ХРОНО-МАГИЯ', q:'⏩ Перевод стрелок! Укради от 15 до 60 минут у лидера.', a:'Спецкарта: бери минуты у того кто ближе к победе'},
 ];
-const HK_COLOR = {green:'#97ce4c',yellow:'#ffd700',red:'#ff4455',paradox:'#bb88ff'};
+const HK_COLOR = {green:'#c9a227',yellow:'#d9b44a',red:'#ff4455',paradox:'#bb88ff'};
 let hkCrystals = 0, hkDeck = [], hkCurrent = null;
 let hkUsedCards = new Set();
 let hkIsBot = false, hkMatchId = null, hkMyScore = 0, hkMatchSeed = 0;
@@ -2220,14 +2390,14 @@ function hkGameReset(isBot){
   document.getElementById('hk-chrono-display').textContent = chrono + ' → 00:00';
   document.getElementById('hk-cd-q').textContent = 'Нажми «Следующая миссия» чтобы начать!';
   document.getElementById('hk-cd-sector').textContent = '—';
-  document.getElementById('hk-cd-sector').style.color = '#556';
+  document.getElementById('hk-cd-sector').style.color = '#7d7264';
   document.getElementById('hk-cd-pts').style.display = 'none';
   document.getElementById('hk-cd-reveal').style.display = 'none';
   document.getElementById('hk-cd-ans').style.display = 'none';
   document.getElementById('hk-cd-btns').style.display = 'none';
   document.getElementById('hk-deal-btn').style.display = 'block';
   document.getElementById('hk-win-msg').style.display = 'none';
-  document.getElementById('hk-card-display').style.borderColor = '#1a2a4a';
+  document.getElementById('hk-card-display').style.borderColor = '#3d332c';
 }
 
 function hkGameDeal(){
@@ -2305,26 +2475,22 @@ function skipAuth(){localStorage.setItem('game_email','guest');updAccBtn();showS
 setInterval(function(){try{localStorage.setItem('cag_playtime',(parseInt(localStorage.getItem('cag_playtime')||'0')+10));}catch(e){}},10000);
 function fmtPlaytime(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return (h?h+' ч ':'')+m+' мин';}
 function updAccBtn(){
-  var b=document.getElementById('acc-btn');if(!b)return;
+  return; // кнопка профиля убрана: профиль открывается из меню
   var on=isAuthorized()&&getEmail()!=='guest';
   b.style.display=on?'':'none';
   if(on){var u=getUser();var nm=(u&&(u.full_name||u.email))||getEmail();var n=document.getElementById('acc-name');if(n)n.textContent=nm;}
 }
 function closeProfile(){var m=document.getElementById('profile-modal');if(m)m.style.display='none';}
-function prRow(l,v){return '<div style="background:#101d33;border:1px solid #223;border-radius:8px;padding:8px;display:flex;justify-content:space-between;font-size:.65rem;"><span style="color:#556;">'+l+'</span><span style="color:#ffd700;">'+v+'</span></div>';}
+function prRow(l,v){return '<div style="background:#101d33;border:1px solid #223;border-radius:8px;padding:8px;display:flex;justify-content:space-between;font-size:.65rem;"><span style="color:#7d7264;">'+l+'</span><span style="color:#d9b44a;">'+v+'</span></div>';}
 function prStatsHtml(sc,gears,wins,sec,achDone,achAll){
-  return '<div style="display:flex;flex-direction:column;gap:6px;">'
-    +prRow('\u{1F4B0} Монеты',SAVE.coins)
-    +prRow('\u2699 Шестерни',gears)
-    +prRow('\u{1F3C5} Победы',wins)
-    +prRow('\u2B50 Очки',sc)
-    +prRow('\u23F1 В игре',fmtPlaytime(sec))
-    +prRow('\u{1F3C6} Достижения',achDone+' / '+achAll)
-    +'</div>';
+  var rows=[['\u{1F4B0}',SAVE.coins,'Монеты'],['\u2699',gears,'Шестерни'],['\u{1F3C6}',wins,'Победы'],
+            ['\u2B50',sc,'Очки'],['\u23F1',fmtPlaytime(sec),'В игре'],['\u{1F3C5}',achDone+' / '+achAll,'Достижения']];
+  return rows.map(function(r){return '<div class="pf-stat"><div class="pf-stat-ico">'+r[0]+'</div><div class="pf-stat-val">'+r[1]+'</div><div class="pf-stat-lb">'+r[2]+'</div></div>';}).join('');
 }
 async function openProfile(){
   var u=getUser()||{},em=getEmail();
   document.getElementById('pr-name').textContent=u.full_name||em;
+  var _av=document.getElementById('pr-avatar');if(_av)_av.textContent=String(u.full_name||em||'N').trim().charAt(0).toUpperCase();
   document.getElementById('pr-email').textContent='📧 '+em;
   document.getElementById('pr-rank').textContent=u.current_rank?('\u{1F396} '+u.current_rank):'';
   var sec=parseInt(localStorage.getItem('cag_playtime')||'0')||0;
@@ -2360,7 +2526,7 @@ function hkExitBtnsInit(){
     var b=document.createElement('button');
     b.className='hk-exit-btn';b.textContent='\u{1F3E0} МЕНЮ';
     var top=(gameScreens.indexOf(id)>=0)?'42px':'10px';
-    b.setAttribute('style','position:fixed;top:'+top+';left:10px;z-index:120;background:rgba(13,26,46,.9);border:1px solid rgba(255,215,0,.5);border-radius:14px;padding:6px 10px;color:#ffd700;font-family:Orbitron,monospace;font-size:.55rem;cursor:pointer;');
+    b.setAttribute('style','position:fixed;top:'+top+';left:10px;z-index:120;background:rgba(13,26,46,.9);border:1px solid rgba(255,215,0,.5);border-radius:14px;padding:6px 10px;color:#d9b44a;font-family:Georgia,serif;font-size:.55rem;cursor:pointer;');
     b.onclick=function(){
       if(gameScreens.indexOf(id)>=0){if(!confirm('Выйти на главный экран? Прогресс текущей игры будет потерян.'))return;}
       goMenu();
@@ -2369,14 +2535,7 @@ function hkExitBtnsInit(){
   });
 }
 hkExitBtnsInit();
-function accBtnWatchdog(){
-  var b=document.getElementById('acc-btn');
-  if(!b){
-    document.body.insertAdjacentHTML('beforeend','<button id="acc-btn" onclick="openProfile()" style="display:none;position:fixed;top:10px;right:10px;z-index:150;background:rgba(13,26,46,.9);border:1px solid rgba(0,245,255,.5);border-radius:20px;padding:6px 12px;color:#0ff;font-family:Orbitron,monospace;font-size:.6rem;cursor:pointer;max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">\u{1F464} <span id="acc-name">Игрок</span></button>');
-  }
-  updAccBtn();
-}
-setInterval(accBtnWatchdog, 3000);
+
 function accLogout(){
   try{localStorage.removeItem('game_email');localStorage.removeItem('game_user');}catch(e){}
   closeProfile();updAccBtn();showS('sAuth');
@@ -2438,7 +2597,7 @@ async function updTournamentProgress(){
     var sc=(tr&&tr.length&&tr[0].score)||0;
     var cl=await fetch(SUPABASE_URL+'/rest/v1/game_progress?user_email=eq.'+encodeURIComponent(getEmail())+'&minigame=eq.'+encodeURIComponent(TOUR_MARKER)+'&select=best_score',{headers:HG}).then(function(r){return r.json();});
     var claimed=!!(cl&&cl.length);
-    el.innerHTML='Мой счёт: <b style="color:#ffd700;">'+sc+'</b> / '+TOUR_GOAL+(sc>=TOUR_GOAL?' ✅':'');
+    el.innerHTML='Мой счёт: <b style="color:#d9b44a;">'+sc+'</b> / '+TOUR_GOAL+(sc>=TOUR_GOAL?' ✅':'');
     if(claimed){cb.style.display='';cb.disabled=true;cb.textContent='✓ ПРИЗ ПОЛУЧЕН';}
     else if(sc>=TOUR_GOAL){cb.style.display='';cb.disabled=false;cb.textContent='ЗАБРАТЬ '+TOUR_PRIZE+' 🪙';}
     else cb.style.display='none';
@@ -2466,7 +2625,7 @@ async function claimTournamentPrize(){
     updTournamentProgress();
   }catch(e){alert('Сеть: '+e.message);if(cb)cb.disabled=false;}
 }
-async function showTournament(){showS('sTournament');updTournamentProgress();var l=document.getElementById('tList');l.innerHTML='<div style="text-align:center;color:#556;padding:20px;">Загрузка...</div>';try{var pr=fetchPlayersCount();var r=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_tournament',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_limit:20})}).then(r=>r.json());if(r.ok&&r.leaderboard&&r.leaderboard.length>0){var rows=r.leaderboard.map(function(p,i){var m=i===0?'1':i===1?'2':i===2?'3':(i+1);return '<div style="display:flex;align-items:center;gap:10px;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:8px;"><div style="width:30px;text-align:center;">'+m+'</div><div style="flex:1;"><div style="font-size:.75rem;color:#fff;">'+p.display_name+'</div><div style="font-size:.55rem;color:#556;">'+p.gears+' / '+p.wins+'</div></div><div style="color:#ffd700;">'+p.score+'</div></div>';}).join('');var tc=await pr;l.innerHTML=lbCountHtml(tc)+rows;}else{var tc2=await pr;l.innerHTML=lbCountHtml(tc2)+'<div style="text-align:center;color:#556;padding:20px;">Пока нет игроков</div>';}}catch(e){l.innerHTML='<div style="text-align:center;color:#556;padding:20px;">Ошибка</div>';}}
+async function showTournament(){showS('sTournament');updTournamentProgress();var l=document.getElementById('tList');l.innerHTML='<div style="text-align:center;color:#7d7264;padding:20px;">Загрузка...</div>';try{var pr=fetchPlayersCount();var r=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_tournament',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_limit:20})}).then(r=>r.json());if(r.ok&&r.leaderboard&&r.leaderboard.length>0){var rows=r.leaderboard.map(function(p,i){var m=i===0?'1':i===1?'2':i===2?'3':(i+1);return '<div style="display:flex;align-items:center;gap:10px;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:8px;"><div style="width:30px;text-align:center;">'+m+'</div><div style="flex:1;"><div style="font-size:.75rem;color:#fff;">'+p.display_name+'</div><div style="font-size:.55rem;color:#7d7264;">'+p.gears+' / '+p.wins+'</div></div><div style="color:#d9b44a;">'+p.score+'</div></div>';}).join('');var tc=await pr;l.innerHTML=lbCountHtml(tc)+rows;}else{var tc2=await pr;l.innerHTML=lbCountHtml(tc2)+'<div style="text-align:center;color:#7d7264;padding:20px;">Пока нет игроков</div>';}}catch(e){l.innerHTML='<div style="text-align:center;color:#7d7264;padding:20px;">Ошибка</div>';}}
 const SUB_LINKS=[
   {id:'vt',name:'TikTok @vestaa33',url:'https://www.tiktok.com/@vestaa33'},
   {id:'vg',name:'Telegram @Vestikst',url:'https://t.me/Vestikst'},
@@ -2476,7 +2635,10 @@ const SUB_LINKS=[
 function renderSubs(){
   document.getElementById('subItems').innerHTML=SUB_LINKS.map(function(sl){
     var done=SAVE.subs[sl.id];
-    return '<div style="display:flex;gap:10px;align-items:center;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:14px;margin-bottom:10px;"><div style="flex:1;font-size:.75rem;color:#fff;">'+sl.name+'<div style="font-size:.55rem;color:#556;">'+(done?'✅ бонус получен':'подпишись и получи 100 монет')+'</div></div>'+(done?'<div style="font-size:.7rem;color:#97ce4c;">✅</div>':'<button onclick="claimSub(\''+sl.id+'\')" style="background:#97ce4c;color:#000;border:none;border-radius:8px;padding:8px 14px;font-size:.7rem;font-weight:bold;cursor:pointer;">+100🪙</button>')+'</div>';
+    return '<div class="shop-item'+(done?' done':'')+'"><div class="si-ico">'+(done?'✅':'📣')+'</div>'
+      +'<div class="si-body"><div class="si-name">'+sl.name+'</div>'
+      +'<div class="si-meta">'+(done?'бонус получен':'перейди и вернись за наградой')+'</div></div>'
+      +'<button class="si-buy" onclick="claimSub(\''+sl.id+'\')">'+(done?'+100 ✓':'+100 🪙')+'</button></div>';
   }).join('');
 }
 function claimSub(id){
@@ -2501,7 +2663,12 @@ function showShop(){
     {id:'showans',name:'🎯 Показать ответ',cost:20,own:SAVE.items.ans},
     {id:'shield',name:'🛡 Щит (спасает жизнь)',cost:30,own:SAVE.items.shield}
   ];
-  document.getElementById('shopItems').innerHTML=inv.map(function(it){return '<div style="display:flex;gap:10px;align-items:center;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:14px;margin-bottom:10px;"><div style="flex:1;font-size:.75rem;color:#fff;">'+it.name+'<div style="font-size:.55rem;color:#556;">куплено: '+it.own+'</div></div><button onclick="buyItem(\''+it.id+'\','+it.cost+')" style="background:#00f5ff;color:#000;border:none;border-radius:8px;padding:8px 14px;font-size:.7rem;font-weight:bold;cursor:pointer;">'+it.cost+'🪙</button></div>';}).join('');
+  document.getElementById('shopItems').innerHTML=inv.map(function(it){
+    return '<div class="shop-item"><div class="si-ico">'+it.name.split(' ')[0]+'</div>'
+      +'<div class="si-body"><div class="si-name">'+it.name.replace(it.name.split(' ')[0]+' ','')+'</div>'
+      +'<div class="si-meta">в инвентаре: '+it.own+'</div></div>'
+      +'<button class="si-buy" onclick="buyItem(\''+it.id+'\','+it.cost+')">'+it.cost+' 🪙</button></div>';
+  }).join('');
   renderSubs();
 }
 function getCoins(){return SAVE.coins;}
@@ -2551,51 +2718,25 @@ function buyItem(id,cost){
 async function fetchPlayersCount(){try{var r=await fetch(SUPABASE_URL+'/rest/v1/users?select=id',{method:'HEAD',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'count=exact'}});var cr=r.headers.get('content-range');if(cr){var n=parseInt(cr.split('/')[1]);if(!isNaN(n))return n;}}catch(e){}return null;}
 function lbCountHtml(n){return '';}
 
-async function showLeaderboard(){showS('sLB');var l=document.getElementById('lbList');l.innerHTML='<div style="text-align:center;color:#556;padding:20px;">Загрузка...</div>';try{var pr=fetchPlayersCount();var r=await fetch(SUPABASE_URL+'/rest/v1/leaderboard?order=score.desc&limit=20',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(r=>r.json());if(r&&r.length>0){var rows=r.map(function(p,i){var m=i===0?'1':i===1?'2':i===2?'3':(i+1);return '<div style="display:flex;align-items:center;gap:10px;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:8px;"><div style="width:30px;text-align:center;">'+m+'</div><div style="flex:1;"><div style="font-size:.75rem;color:#fff;">'+(p.display_name||p.full_name||'Игрок')+'</div><div style="font-size:.55rem;color:#556;">'+(p.total_gears||0)+' / '+(p.total_wins||0)+'</div></div><div style="color:#ffd700;">'+(p.score||0)+'</div></div>';}).join('');var tc=await pr;l.innerHTML=lbCountHtml(tc)+rows;}else{var tc2=await pr;l.innerHTML=lbCountHtml(tc2)+'<div style="text-align:center;color:#556;padding:20px;">Пока нет игроков</div>';}}catch(e){l.innerHTML='<div style="text-align:center;color:#556;padding:20px;">Ошибка</div>';}}
-
-
-
-// ═══ МАТЧМЕЙКИНГ ЧЕРЕЗ SUPABASE ═══
-async function startMatchmaking(){
-  if(!isAuthorized() || getEmail()==='guest'){
-    alert('Войдите чтобы играть онлайн');
-    showS('sAuth');
-    return;
-  }
-  var email = getEmail();
-  var name = (getUser() && getUser().full_name) || email.split('@')[0];
-  
-  // Show matchmaking UI
-  document.getElementById('hk-menu-buttons').style.display = 'none';
-  document.getElementById('hk-matchmaking').style.display = 'flex';
-  document.getElementById('hk-mm-status').textContent = 'Поиск соперника...';
-  document.getElementById('hk-mm-spinner').style.display = 'block';
-  
-  try {
-    var r = await fetch(SUPABASE_URL+'/rest/v1/rpc/join_matchmaking',{
-      method:'POST',
-      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
-      body:JSON.stringify({p_email:email,p_name:name})
-    }).then(r=>r.json());
-    
-    if(r.ok && r.status === 'matched'){
-      // Matched immediately
-      startOnlineGame(r);
-    } else if(r.ok && r.status === 'waiting'){
-      // Wait for opponent
-      document.getElementById('hk-mm-status').textContent = 'Ожидание соперника...';
-      hkMatchPoll = setInterval(pollMatchmaking, 2000);
-    } else if(r.ok && r.status === 'already_waiting'){
-      document.getElementById('hk-mm-status').textContent = 'Ожидание соперника...';
-      hkMatchPoll = setInterval(pollMatchmaking, 2000);
-    } else {
-      document.getElementById('hk-mm-status').textContent = 'Ошибка. Попробуйте снова.';
-      document.getElementById('hk-mm-spinner').style.display = 'none';
-    }
-  } catch(e) {
-    document.getElementById('hk-mm-status').textContent = 'Ошибка сети';
-    document.getElementById('hk-mm-spinner').style.display = 'none';
-  }
+async function showLeaderboard(){
+  showS('sLB');
+  var l=document.getElementById('lbList');
+  l.innerHTML='<div class="lb-empty">Загрузка…</div>';
+  try{
+    var r=await fetch(SUPABASE_URL+'/rest/v1/leaderboard?order=score.desc&limit=20',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(r){return r.json();});
+    if(!r||!r.length){l.innerHTML='<div class="lb-empty">Пока нет игроков — стань первым</div>';return;}
+    l.innerHTML=r.map(function(p,i){
+      var name=p.display_name||p.full_name||'Игрок';
+      var top=i<3?' top':'';
+      var medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+      return '<div class="lb-row'+top+'">'
+        +'<div class="lb-rank">'+medal+'</div>'
+        +'<div class="lb-who"><div class="lb-name">'+name+'</div>'
+        +'<div class="lb-meta">'+(p.total_gears||0)+' шестерён · '+(p.total_wins||0)+' побед</div></div>'
+        +'<div class="lb-score">'+(p.score||0)+'</div>'
+        +'</div>';
+    }).join('');
+  }catch(e){ l.innerHTML='<div class="lb-empty">Не удалось загрузить таблицу</div>'; }
 }
 
 async function pollMatchmaking(){
@@ -2710,11 +2851,11 @@ async function submitOnlineScore(){
       showMatchResult(r);
     } else if(r.ok && r.status === 'waiting_opponent'){
       // Wait for opponent to finish
-      document.getElementById('hk-win-msg').innerHTML = '🏆 Победа!<br><span style="font-size:.6rem;color:#aabbcc;">Ожидание соперника...</span>';
+      document.getElementById('hk-win-msg').innerHTML = '🏆 Победа!<br><span style="font-size:.6rem;color:#b6a898bcc;">Ожидание соперника...</span>';
       hkResultPoll = setInterval(pollGameResult, 3000);
     }
   } catch(e){
-    document.getElementById('hk-win-msg').innerHTML = '🏆 Победа!<br><span style="font-size:.6rem;color:#aabbcc;">Результат сохранён</span>';
+    document.getElementById('hk-win-msg').innerHTML = '🏆 Победа!<br><span style="font-size:.6rem;color:#b6a898bcc;">Результат сохранён</span>';
   }
 }
 
@@ -2743,16 +2884,16 @@ function showMatchResult(result){
   var tie = result.my_score === result.opponent_score;
   var html = '';
   if(tie){
-    html = '<div style="font-size:2rem;">🤝</div><div style="font-size:.9rem;color:#ffd700;margin:12px 0;">Ничья!</div>';
+    html = '<div style="font-size:2rem;">🤝</div><div style="font-size:.9rem;color:#d9b44a;margin:12px 0;">Ничья!</div>';
   } else if(won){
-    html = '<div style="font-size:2rem;">🏆</div><div style="font-size:.9rem;color:#97ce4c;margin:12px 0;">Победа!</div>';
+    html = '<div style="font-size:2rem;">🏆</div><div style="font-size:.9rem;color:#c9a227;margin:12px 0;">Победа!</div>';
     if(typeof syncVictory === 'function') syncVictory(hkMyScore);
   } else {
     html = '<div style="font-size:2rem;">💪</div><div style="font-size:.9rem;color:#ff4455;margin:12px 0;">Поражение</div>';
   }
   html += '<div style="display:flex;gap:20px;justify-content:center;margin:20px 0;">';
-  html += '<div style="text-align:center;"><div style="font-size:.6rem;color:#556;">ВЫ</div><div style="font-size:1.5rem;color:#97ce4c;">'+result.my_score+'💎</div></div>';
-  html += '<div style="text-align:center;"><div style="font-size:.6rem;color:#556;">'+(result.opponent_name||'Соперник')+'</div><div style="font-size:1.5rem;color:#ff4455;">'+result.opponent_score+'💎</div></div>';
+  html += '<div style="text-align:center;"><div style="font-size:.6rem;color:#7d7264;">ВЫ</div><div style="font-size:1.5rem;color:#c9a227;">'+result.my_score+'💎</div></div>';
+  html += '<div style="text-align:center;"><div style="font-size:.6rem;color:#7d7264;">'+(result.opponent_name||'Соперник')+'</div><div style="font-size:1.5rem;color:#ff4455;">'+result.opponent_score+'💎</div></div>';
   html += '</div>';
   
   var el = document.getElementById('hk-result-content');
@@ -2781,23 +2922,29 @@ function hkBotMove(){
 </script>
 <!-- vlastelini-overlay удалён: теперь используются screen-ы -->
 
-<button id="acc-btn" onclick="openProfile()" style="display:none;position:fixed;top:10px;right:10px;z-index:150;background:rgba(13,26,46,.9);border:1px solid rgba(0,245,255,.5);border-radius:20px;padding:6px 12px;color:#0ff;font-family:'Orbitron',monospace;font-size:.6rem;cursor:pointer;max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">👤 <span id="acc-name">Игрок</span></button>
-<div id="profile-modal" onclick="if(event.target===this)closeProfile()" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#0d1a2e;border:1px solid rgba(0,245,255,.4);border-radius:14px;padding:18px;max-width:340px;width:100%;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:'Orbitron',monospace;color:#cde;">
-    <div style="text-align:center;color:#00f5ff;letter-spacing:3px;font-size:.8rem;">// ПРОФИЛЬ //</div>
-    <div id="pr-name" style="text-align:center;color:#fff;font-size:1rem;margin:8px 0 2px;"></div>
-    <div id="pr-email" style="text-align:center;color:#9ab;font-size:.7rem;margin-bottom:8px;word-break:break-all;">📧 </div>
-    <div id="pr-rank" style="text-align:center;color:#ffd700;font-size:.6rem;margin-bottom:12px;"></div>
-    <div id="pr-stats"></div>
-    <div style="margin:12px 0 6px;color:#00f5ff;font-size:.6rem;letter-spacing:2px;">ДОСТИЖЕНИЯ <span id="pr-achcnt" style="color:#ffd700;"></span></div>
-    <div id="pr-ach" style="font-size:1.15rem;line-height:1.7;text-align:center;letter-spacing:2px;"></div>
-    <div style="display:flex;gap:8px;margin-top:14px;">
-      <button onclick="accLogout()" style="flex:1;background:rgba(255,80,80,.15);border:1px solid rgba(255,80,80,.6);border-radius:8px;padding:9px;color:#ff6b6b;font-size:.6rem;cursor:pointer;font-family:inherit;">ВЫЙТИ ИЗ АККАУНТА</button>
-      <button onclick="closeProfile()" style="flex:1;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.5);border-radius:8px;padding:9px;color:#0ff;font-size:.6rem;cursor:pointer;font-family:inherit;">ЗАКРЫТЬ</button>
+
+<div id="profile-modal" onclick="if(event.target===this)closeProfile()" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(8,6,5,.82);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px;">
+  <div class="profile-card">
+    <button class="pf-close" onclick="closeProfile()" aria-label="Закрыть">✕</button>
+    <div class="pf-head">
+      <div class="pf-avatar" id="pr-avatar">N</div>
+      <div class="pf-id">
+        <div class="pf-name" id="pr-name">Игрок</div>
+        <div class="pf-email" id="pr-email">📧 </div>
+        <div class="pf-rank" id="pr-rank"></div>
+      </div>
+    </div>
+    <div class="pf-sec">Статистика</div>
+    <div class="pf-stats" id="pr-stats"></div>
+    <div class="pf-sec">Достижения <span id="pr-achcnt" class="pf-cnt"></span></div>
+    <div class="pf-ach" id="pr-ach"></div>
+    <div class="pf-actions">
+      <button class="pf-btn danger" onclick="accLogout()">Выйти из аккаунта</button>
+      <button class="pf-btn" onclick="closeProfile()">Закрыть</button>
     </div>
   </div>
 </div>
-<button id="vl-hint-btn" onclick="vlUseHint()" title="Подсказка" style="display:none;position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(13,26,46,.92);border:1px solid rgba(255,215,0,.6);border-radius:50%;width:38px;height:38px;font-size:1rem;cursor:pointer;">💡<span id="vl-hint-cnt" style="position:absolute;right:-3px;top:-3px;background:#ffd700;color:#000;border-radius:8px;padding:0 4px;font-size:.5rem;font-weight:bold;"></span></button>
+<button id="vl-hint-btn" onclick="vlUseHint()" title="Подсказка" style="display:none;position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(13,26,46,.92);border:1px solid rgba(255,215,0,.6);border-radius:50%;width:38px;height:38px;font-size:1rem;cursor:pointer;">💡<span id="vl-hint-cnt" style="position:absolute;right:-3px;top:-3px;background:#d9b44a;color:#000;border-radius:8px;padding:0 4px;font-size:.5rem;font-weight:bold;"></span></button>
 <script>
 function vlHintRefresh(){
   var b=document.getElementById('vl-hint-btn');if(!b)return;
@@ -2811,7 +2958,7 @@ function vlUseHint(){
   if(!btns.length)btns=document.querySelectorAll('#vl-exam-answers .vl-opt');
   if(!btns.length||typeof vlHintAns==='undefined'||vlHintAns==null){alert('Нет активного вопроса');return;}
   var b=btns[vlHintAns];
-  if(b){b.style.borderColor='#ffd700';b.style.background='rgba(255,215,0,.18)';}
+  if(b){b.style.borderColor='#d9b44a';b.style.background='rgba(255,215,0,.18)';}
   if(!free){SAVE.items.hint--;saveData();vlHintRefresh();}
 }
 </script>

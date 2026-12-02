@@ -8,14 +8,14 @@
   function authorized(){var e=em();return !!e&&e!=='guest';}
   function H(){return {'apikey':SKEY,'Authorization':'Bearer '+SKEY};}
   function fmt(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return (h?h+' ч ':'')+m+' мин';}
-  function row(l,v){return '<div style="background:#101d33;border:1px solid #223;border-radius:8px;padding:8px;display:flex;justify-content:space-between;font-size:.65rem;"><span style="color:#556;">'+l+'</span><span style="color:#ffd700;">'+v+'</span></div>';}
+  function row(l,v){return '<div style="background:#101d33;border:1px solid #223;border-radius:8px;padding:8px;display:flex;justify-content:space-between;font-size:.65rem;"><span style="color:#7d7264;">'+l+'</span><span style="color:#d9b44a;">'+v+'</span></div>';}
 
   function inject(){
     // чип
     if(!document.getElementById('acc-btn')){
     var b=document.createElement('button');
     b.id='acc-btn';
-    b.setAttribute('style','display:none;position:fixed;top:10px;right:10px;z-index:150;background:rgba(13,26,46,.9);border:1px solid rgba(0,245,255,.5);border-radius:20px;padding:6px 12px;color:#0ff;font-family:Orbitron,monospace;font-size:.6rem;cursor:pointer;max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;');
+    b.setAttribute('style','display:none;position:fixed;top:10px;right:10px;z-index:150;background:rgba(13,26,46,.9);border:1px solid rgba(0,245,255,.5);border-radius:20px;padding:6px 12px;color:#0ff;font-family:Georgia,serif;font-size:.6rem;cursor:pointer;max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;');
     b.textContent='👤 Игрок';
     b.addEventListener('click',openProfile);
     document.body.appendChild(b);
@@ -25,14 +25,14 @@
     var m=document.createElement('div');
     m.id='profile-modal';
     m.setAttribute('style','display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:16px;');
-    m.innerHTML='<div style="background:#0d1a2e;border:1px solid rgba(0,245,255,.4);border-radius:14px;padding:18px;max-width:340px;width:100%;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Orbitron,monospace;color:#cde;">'
-      +'<div style="text-align:center;color:#00f5ff;letter-spacing:3px;font-size:.8rem;">// ПРОФИЛЬ //</div>'
+    m.innerHTML='<div style="background:#241e1a;border:1px solid rgba(0,245,255,.4);border-radius:14px;padding:18px;max-width:340px;width:100%;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Georgia,serif;color:#cde;">'
+      +'<div style="text-align:center;color:#6f93a8;letter-spacing:3px;font-size:.8rem;">// ПРОФИЛЬ //</div>'
       +'<div id="pr-name" style="text-align:center;color:#fff;font-size:1rem;margin:8px 0 2px;"></div>'
       +'<div id="pr-email" style="text-align:center;color:#9ab;font-size:.7rem;margin-bottom:8px;word-break:break-all;"></div>'
-      +'<div id="pr-rank" style="text-align:center;color:#ffd700;font-size:.6rem;margin-bottom:12px;"></div>'
+      +'<div id="pr-rank" style="text-align:center;color:#d9b44a;font-size:.6rem;margin-bottom:12px;"></div>'
       +'<div id="pr-stats"></div>'
-      +'<div style="margin:12px 0 6px;color:#00f5ff;font-size:.6rem;letter-spacing:2px;">ДОСТИЖЕНИЯ <span id="pr-achcnt" style="color:#ffd700;"></span></div>'
-      +'<div id="pr-ach" style="font-size:.6rem;color:#556;text-align:center;">Достижения отображаются в главной игре NUMBRA</div>'
+      +'<div style="margin:12px 0 6px;color:#6f93a8;font-size:.6rem;letter-spacing:2px;">ДОСТИЖЕНИЯ <span id="pr-achcnt" style="color:#d9b44a;"></span></div>'
+      +'<div id="pr-ach" style="font-size:.6rem;color:#7d7264;text-align:center;">Достижения отображаются в главной игре NUMBRA</div>'
       +'<div style="display:flex;gap:8px;margin-top:14px;">'
       +'<button id="pr-logout" style="flex:1;background:rgba(255,80,80,.15);border:1px solid rgba(255,80,80,.6);border-radius:8px;padding:9px;color:#ff6b6b;font-size:.6rem;cursor:pointer;font-family:inherit;">ВЫЙТИ ИЗ АККАУНТА</button>'
       +'<button id="pr-close" style="flex:1;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.5);border-radius:8px;padding:9px;color:#0ff;font-size:.6rem;cursor:pointer;font-family:inherit;">ЗАКРЫТЬ</button>'

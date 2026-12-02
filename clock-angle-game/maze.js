@@ -3,13 +3,13 @@
    Клетка, в которую вошёл, задаёт событие: вопрос, испытание, портал.
    Ты и два бота бегут к выходу из лабиринта. Первый вышел — победил. */
 var MZG=null;
-var MZ_COLORS=['#ffd700','#00f5ff','#ff5fa2'];
+var MZ_COLORS=['#d9b44a','#6f93a8','#b8726f'];
 var MZ_NAMES=['Айгерим','Ерлан','Дана','Марат','Камила','Сабина','Мадина','Тимур','Асель','Нурлан'];
-var MZ_T={path:{e:'🟢',c:'#97ce4c',n:'ПУТЬ'},
-          wall:{e:'🔴',c:'#ff3355',n:'ПРЕПЯТСТВИЕ'},
-          star:{e:'⭐',c:'#ffd700',n:'СОКРОВИЩЕ'},
-          fire:{e:'🔥',c:'#ff6b35',n:'ИСПЫТАНИЕ'},
-          portal:{e:'🔄',c:'#c47aff',n:'ПОРТАЛ'}};
+var MZ_T={path:{e:'🟢',c:'#c9a227',n:'ПУТЬ'},
+          wall:{e:'🔴',c:'#b4463c',n:'ПРЕПЯТСТВИЕ'},
+          star:{e:'⭐',c:'#d9b44a',n:'СОКРОВИЩЕ'},
+          fire:{e:'🔥',c:'#c07a3e',n:'ИСПЫТАНИЕ'},
+          portal:{e:'🔄',c:'#8d7fb8',n:'ПОРТАЛ'}};
 var MZ_W=7,MZ_H=9;
 var MZ_BOT={path:.65,wall:.40,star:.60,fire:.50,portal:.55};
 
@@ -102,7 +102,8 @@ function mazeRender(){
   if(!MZG)return;
   var p=MZG.players[MZG.turn];
   var humanNow=MZG.turn===0&&MZG.await;
-  var html='<div style="display:inline-grid;grid-template-columns:repeat('+MZ_W+',1fr);background:#04050c;border-radius:8px;padding:4px;">';
+  var CH=(window.innerWidth>window.innerHeight&&window.innerHeight<560)?30:42;
+  var html='<div style="display:inline-grid;grid-template-columns:repeat('+MZ_W+',1fr);background:#0d0a08;border-radius:10px;padding:5px;box-shadow:0 12px 30px rgba(0,0,0,.45);">';
   for(var y=0;y<MZ_H;y++)for(var x=0;x<MZ_W;x++){
     var c=MZG.g[y][x];
     var isStart=(x===0&&y===0),isExit=(x===MZ_W-1&&y===MZ_H-1);
@@ -121,7 +122,7 @@ function mazeRender(){
     }
     var can=humanNow&&lit&&mzOpen(MZG.g,p.x,p.y,x,y);
     var cur=humanNow&&p.x===x&&p.y===y;
-    html+='<div class="'+(can?'mz-can':'')+'" style="position:relative;height:42px;border-top:'+wal('n')+';border-bottom:'+wal('s')+';border-left:'+wal('w')+';border-right:'+wal('e')+';background:'+(cur?'rgba(255,215,0,.12)':bg)+';display:flex;align-items:center;justify-content:center;font-size:.95rem;'+(can?'cursor:pointer;':'')+'opacity:1;" '+(can?'onclick="mzGo('+x+','+y+')"':'')+'>'
+    html+='<div class="'+(can?'mz-can':'')+'" style="position:relative;height:'+CH+'px;border-top:'+wal('n')+';border-bottom:'+wal('s')+';border-left:'+wal('w')+';border-right:'+wal('e')+';background:'+(cur?'rgba(255,215,0,.12)':bg)+';display:flex;align-items:center;justify-content:center;font-size:.95rem;'+(can?'cursor:pointer;':'')+'opacity:1;" '+(can?'onclick="mzGo('+x+','+y+')"':'')+'>'
       +(e?'<span style="opacity:'+op+';">'+e+'</span>':'')+toks+'</div>';
   }
   html+='</div>';
@@ -132,8 +133,8 @@ function mazeRender(){
     var act=MZG.turn===i;
     var dist=MZG.dExit[u.y][u.x];
     ph+='<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 10px;border:1px solid '+(act?MZ_COLORS[i]:'rgba(255,255,255,.08)')+';border-radius:8px;background:'+(act?'rgba(255,255,255,.05)':'transparent')+';">'
-     +'<span style="color:'+MZ_COLORS[i]+';font-family:Orbitron,monospace;font-size:.7rem;">'+u.name+(u.frozen?' ❄':'')+'</span>'
-     +'<span style="font-size:.66rem;color:#aab;">до выхода: '+dist+' · ✔'+u.ok+'</span></div>';
+     +'<span style="color:'+MZ_COLORS[i]+';font-family:Georgia,serif;font-size:.7rem;">'+u.name+(u.frozen?' ❄':'')+'</span>'
+     +'<span style="font-size:.66rem;color:#b6a898;">до выхода: '+dist+' · ✔'+u.ok+'</span></div>';
   }
   document.getElementById('mz-players').innerHTML=ph;
 }
@@ -159,7 +160,7 @@ function mazeTurn(){
   } else {
     MZG.await=true;
     mazeRender();
-    mzFb('<b style="color:#ffd700;">Твой ход.</b> Тапни соседнюю клетку, куда пойти.');
+    mzFb('<b style="color:#d9b44a;">Твой ход.</b> Тапни соседнюю клетку, куда пойти.');
   }
 }
 
@@ -196,11 +197,11 @@ function mzPick(diff){
   return {q:q.q,opts:pairs,s:q.s,t:q.t};
 }
 function mzShowQ(p,label,qq){
-  document.getElementById('mz-qlabel').innerHTML='<span style="color:#889;font-size:.62rem;letter-spacing:1px;">'+label+' · '+qq.t+'</span>';
+  document.getElementById('mz-qlabel').innerHTML='<span style="color:#9a8d7d;font-size:.62rem;letter-spacing:1px;">'+label+' · '+qq.t+'</span>';
   document.getElementById('mz-qt').textContent=qq.q;
   var obox=document.getElementById('mz-qo');
   obox.innerHTML='';
-  var cols=['#97ce4c','#00f5ff','#ffd700','#ff5fa2','#c47aff'];
+  var cols=['#c9a227','#6f93a8','#d9b44a','#b8726f','#8d7fb8'];
   for(var i=0;i<qq.opts.length;i++){
     obox.innerHTML+='<button class="btn mz-opt" style="border-color:'+cols[i%5]+';color:'+cols[i%5]+';width:100%;margin:4px 0;font-size:.8rem;'+(p.bot?'opacity:.85;':'')+'" '+(p.bot?'disabled':'')+' data-ok="'+(qq.opts[i].ok?1:0)+'" onclick="mzAns(this)">'+qq.opts[i].t+'</button>';
   }
@@ -208,10 +209,10 @@ function mzShowQ(p,label,qq){
   document.getElementById('mz-q').classList.remove('hidden');
 }
 function mzHighlight(btn,ok){
-  btn.style.borderColor=ok?'#97ce4c':'#ff3355';
-  btn.style.color=ok?'#97ce4c':'#ff3355';
+  btn.style.borderColor=ok?'#c9a227':'#b4463c';
+  btn.style.color=ok?'#c9a227':'#b4463c';
   var qq=MZG.pend;
-  document.getElementById('mz-sol').innerHTML=(ok?'<span style="color:#97ce4c;">✅ ВЕРНО!</span>':'<span style="color:#ff3355;">❌ МИМО!</span>')+(qq&&qq.s?'<br><span style="color:#889;font-size:.68rem;">'+qq.s+'</span>':'');
+  document.getElementById('mz-sol').innerHTML=(ok?'<span style="color:#c9a227;">✅ ВЕРНО!</span>':'<span style="color:#b4463c;">❌ МИМО!</span>')+(qq&&qq.s?'<br><span style="color:#9a8d7d;font-size:.68rem;">'+qq.s+'</span>':'');
   document.getElementById('mz-sol').classList.remove('hidden');
 }
 function mzCloseQ(){document.getElementById('mz-q').classList.add('hidden');document.getElementById('mz-sol').classList.add('hidden');}
@@ -229,7 +230,7 @@ function mzAskQ(p,diff,label){
       for(var i=0;i<opts.length;i++){if(opts[i].getAttribute('data-ok')==='1')good.push(opts[i]);else bad.push(opts[i]);}
       var pick=ok?good[0]:(bad[Math.floor(Math.random()*bad.length)]||opts[0]);
       mzHighlight(pick,ok);
-      mzFb('<b style="color:#00f5ff;">'+p.name+'</b> '+(ok?'отвечает верно!':'ошибается…'));
+      mzFb('<b style="color:#6f93a8;">'+p.name+'</b> '+(ok?'отвечает верно!':'ошибается…'));
       setTimeout(function(){mzCloseQ();mzResolve(p,ok);},1400);
     },1400);
   }
@@ -277,7 +278,7 @@ function mzAskTerm(p){
     setTimeout(function(){
       if(!MZG){mzCloseTerm();return;}
       var ok=Math.random()<MZ_BOT.fire;
-      document.getElementById('mz-termhint').innerHTML=ok?'<span style="color:#97ce4c;">✅ «'+w[0]+'» — верно!</span>':'<span style="color:#ff3355;">❌ мимо!</span>';
+      document.getElementById('mz-termhint').innerHTML=ok?'<span style="color:#c9a227;">✅ «'+w[0]+'» — верно!</span>':'<span style="color:#b4463c;">❌ мимо!</span>';
       setTimeout(function(){mzCloseTerm();mzResolve(p,ok);},1200);
     },1500);
   } else {
@@ -293,7 +294,7 @@ function mzTermCheck(){
   MZG.busy=false;
   var guess=(document.getElementById('mz-terminp').value||'').toUpperCase().trim();
   var ok=guess!==''&&guess===MZG.pend.term;
-  document.getElementById('mz-termhint').innerHTML=ok?'<span style="color:#97ce4c;">✅ ВЕРНО!</span>':'<span style="color:#ff3355;">❌ Правильно было: '+MZG.pend.term+'</span>';
+  document.getElementById('mz-termhint').innerHTML=ok?'<span style="color:#c9a227;">✅ ВЕРНО!</span>':'<span style="color:#b4463c;">❌ Правильно было: '+MZG.pend.term+'</span>';
   setTimeout(function(){if(!MZG)return;mzCloseTerm();mzResolve(MZG.players[0],ok);},1500);
 }
 function mzCloseTerm(){document.getElementById('mz-term').classList.add('hidden');}
@@ -309,7 +310,7 @@ function mzResolve(p,ok){
     if(!p.bot){SAVE.coins+=2;saveData();updMenuCoins();}
     if(type==='star'){
       p.extra=true;
-      mzFb(who+' забирает сокровище! <b style="color:#ffd700;">Бесплатный второй ход!</b>'+(!p.bot?' +2🪙':''));
+      mzFb(who+' забирает сокровище! <b style="color:#d9b44a;">Бесплатный второй ход!</b>'+(!p.bot?' +2🪙':''));
       if(p.bot)setTimeout(function(){if(MZG)mzBotStep(p,1);},1000);
       else{MZG.await=true;mazeRender();}
       return;
@@ -322,9 +323,9 @@ function mzResolve(p,ok){
     mzFb(who+' отвечает верно.'+(!p.bot?' +2🪙':''));
     setTimeout(mazeNext,900);
   } else {
-    if(type==='wall'){p.frozen=1;mzFb(who+' не прошёл препятствие — <b style="color:#00f5ff;">пропустит ход</b>.');}
+    if(type==='wall'){p.frozen=1;mzFb(who+' не прошёл препятствие — <b style="color:#6f93a8;">пропустит ход</b>.');}
     else if(type==='fire'){
-      mzFb(who+' провалил испытание — <b style="color:#ff3355;">отброшен назад!</b>');
+      mzFb(who+' провалил испытание — <b style="color:#b4463c;">отброшен назад!</b>');
       var t=p.x;p.x=p.px;p.px=t;t=p.y;p.y=p.py;p.py=t;
       mazeRender();
     }
@@ -353,11 +354,11 @@ function mzPortal(p){
       if(!MZG)return;
       if(push){
         mzPush(L,2);
-        mzFb('<b style="color:#c47aff;">Портал!</b> '+p.name+' отбрасывает '+L.name+' на 2 клетки к старту! 😈');
+        mzFb('<b style="color:#8d7fb8;">Портал!</b> '+p.name+' отбрасывает '+L.name+' на 2 клетки к старту! 😈');
         mazeRender();
         setTimeout(mazeNext,1300);
       } else {
-        mzFb('<b style="color:#c47aff;">Портал!</b> '+p.name+' прыгает на 2 клетки к выходу!');
+        mzFb('<b style="color:#8d7fb8;">Портал!</b> '+p.name+' прыгает на 2 клетки к выходу!');
         mzJump(p,2);
       }
     },400);
@@ -367,7 +368,7 @@ function mzPortal(p){
   MZG.pend.leader=L;
   MZG.busy=true;
   document.getElementById('mz-portal').classList.remove('hidden');
-  mzFb('<b style="color:#c47aff;">Портал открыт!</b> Выбери: прыжок себе или пакость сопернику.');
+  mzFb('<b style="color:#8d7fb8;">Портал открыт!</b> Выбери: прыжок себе или пакость сопернику.');
 }
 function mzPortalChoice(jump){
   if(!MZG||!MZG.busy)return;
@@ -375,11 +376,11 @@ function mzPortalChoice(jump){
   document.getElementById('mz-portal').classList.add('hidden');
   var p=MZG.players[MZG.turn];
   if(jump){
-    mzFb('<b style="color:#c47aff;">Портал!</b> Ты прыгаешь на 2 клетки ближе к выходу!');
+    mzFb('<b style="color:#8d7fb8;">Портал!</b> Ты прыгаешь на 2 клетки ближе к выходу!');
     mzJump(p,2);
   } else {
     var L=MZG.pend.leader;
-    mzFb('<b style="color:#c47aff;">Портал!</b> Ты отбрасываешь '+L.name+' на 2 клетки к старту! 😈');
+    mzFb('<b style="color:#8d7fb8;">Портал!</b> Ты отбрасываешь '+L.name+' на 2 клетки к старту! 😈');
     mzPush(L,2);
     mazeRender();
     setTimeout(mazeNext,1200);
@@ -419,9 +420,9 @@ function mazeWin(p){
   MZG.await=false;
   var wi=MZG.players.indexOf(p);
   var html='<div style="font-size:2.2rem;">'+(p.bot?'🤖':'🏆')+'</div>';
-  html+='<div style="font-family:Orbitron,monospace;font-size:1.05rem;color:'+(p.bot?'#ff3355':'#97ce4c')+';">'+(p.bot?p.name.toUpperCase()+' НАШЁЛ ВЫХОД ПЕРВЫМ':'ТЫ ВЫШЕЛ ИЗ ЛАБИРИНТА ПЕРВЫМ!')+'</div>';
+  html+='<div style="font-family:Georgia,serif;font-size:1.05rem;color:'+(p.bot?'#b4463c':'#c9a227')+';">'+(p.bot?p.name.toUpperCase()+' НАШЁЛ ВЫХОД ПЕРВЫМ':'ТЫ ВЫШЕЛ ИЗ ЛАБИРИНТА ПЕРВЫМ!')+'</div>';
   var sorted=MZG.players.slice().sort(function(a,b){return MZG.dExit[a.y][a.x]-MZG.dExit[b.y][b.x];});
-  html+='<div style="margin:12px 0;font-size:.78rem;color:#aab;">';
+  html+='<div style="margin:12px 0;font-size:.78rem;color:#b6a898;">';
   for(var i=0;i<sorted.length;i++){
     html+=(i+1)+'. <span style="color:'+MZ_COLORS[MZG.players.indexOf(sorted[i])]+';">'+sorted[i].name+'</span> — осталось '+MZG.dExit[sorted[i].y][sorted[i].x]+' · ✔'+sorted[i].ok+'<br>';
   }
@@ -434,9 +435,9 @@ function mazeWin(p){
     localStorage.setItem('maze_wins',w);
     var best=+(localStorage.getItem('maze_best')||0);
     if(coins>best)localStorage.setItem('maze_best',coins);
-    html+='<div style="font-size:.9rem;color:#97ce4c;font-family:Orbitron,monospace;">+'+coins+' 🪙 ('+me.ok+'×2 за ответы +20 за победу)</div>';
+    html+='<div style="font-size:.9rem;color:#c9a227;font-family:Georgia,serif;">+'+coins+' 🪙 ('+me.ok+'×2 за ответы +20 за победу)</div>';
   } else if(me.ok>0){
-    html+='<div style="font-size:.8rem;color:#ffd700;">+'+(me.ok*2)+' 🪙 за верные ответы — уже зачислено</div>';
+    html+='<div style="font-size:.8rem;color:#d9b44a;">+'+(me.ok*2)+' 🪙 за верные ответы — уже зачислено</div>';
   }
   html+='<div style="display:flex;gap:10px;margin-top:14px;"><button class="btn btn-gold" onclick="mzCloseOver();mazeStart();">[ 🔁 СНОВА ]</button><button class="btn" style="border-color:var(--dg);color:var(--dg);" onclick="mzCloseOver();mazeMenu();">[ ← В МЕНЮ ]</button></div>';
   document.getElementById('mz-over').innerHTML=html;

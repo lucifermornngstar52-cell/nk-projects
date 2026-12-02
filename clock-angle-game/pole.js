@@ -118,7 +118,7 @@ function wofCur(){return WOF.players[WOF.turn];}
 function wofTurnMsg(){
   var p=wofCur();
   var fb=document.getElementById('wof-fb');
-  if(p.bot)fb.innerHTML='<b style="color:#c47aff;">'+p.name+'</b> думает над буквой...';
+  if(p.bot)fb.innerHTML='<b style="color:#8d7fb8;">'+p.name+'</b> думает над буквой...';
   else fb.innerHTML='Твой ход! Крути колесо 🎡';
   document.getElementById('wof-spinbtn').disabled=p.bot||WOF.spinning;
   var hb=document.getElementById('wof-hintbtn');
@@ -153,16 +153,16 @@ function wofRender(){
   WOF.players.forEach(function(p,i){
     var act=i===WOF.turn;
     ph+='<div class="wof-pl'+(act?' active':'')+'">'+
-        '<div style="font-size:.62rem;color:'+(p.bot?'#c47aff':'#00f5ff')+';">'+(act?'▶ ':'')+p.name+'</div>'+
-        '<div style="font-size:.8rem;color:#ffd700;font-family:Orbitron,monospace;">'+p.bank+'</div>'+
+        '<div style="font-size:.62rem;color:'+(p.bot?'#8d7fb8':'#6f93a8')+';">'+(act?'▶ ':'')+p.name+'</div>'+
+        '<div style="font-size:.8rem;color:#d9b44a;font-family:Georgia,serif;">'+p.bank+'</div>'+
         '<div style="font-size:.5rem;color:#678;">∑'+p.total+' · '+p.wins+'★</div></div>';
   });
   document.getElementById('wof-players').innerHTML=ph;
   // HUD
   document.getElementById('wof-hud').innerHTML=
-    '<div class="vl-hud-lbl">СЛОВО</div><div class="vl-hud-val" style="color:#00f5ff;">'+(WOF.idx+1)+'/3</div>'+
-    '<div class="vl-hud-lbl">ОТКРЫТО</div><div class="vl-hud-val" style="color:#97ce4c;">'+WOF.opened.length+'/'+w[0].length+'</div>'+
-    '<div class="vl-hud-lbl">МОНЕТЫ</div><div class="vl-hud-val" style="color:#ffd700;">'+SAVE.coins+'🪙</div>';
+    '<div class="vl-hud-lbl">СЛОВО</div><div class="vl-hud-val" style="color:#6f93a8;">'+(WOF.idx+1)+'/3</div>'+
+    '<div class="vl-hud-lbl">ОТКРЫТО</div><div class="vl-hud-val" style="color:#c9a227;">'+WOF.opened.length+'/'+w[0].length+'</div>'+
+    '<div class="vl-hud-lbl">МОНЕТЫ</div><div class="vl-hud-val" style="color:#d9b44a;">'+SAVE.coins+'🪙</div>';
 }
 
 /* ── колесо ── */
@@ -188,23 +188,23 @@ function wofSpin(){
     var sec=WOF_SECTORS[si],p=wofCur();
     if(sec.t==='bank'){
       p.bank=0;sfx('no');
-      document.getElementById('wof-fb').innerHTML='<b style="color:#ff3355;">БАНКРОТ! Банк '+(p.bot?p.name:'твой')+' сгорел.</b>';
+      document.getElementById('wof-fb').innerHTML='<b style="color:#b4463c;">БАНКРОТ! Банк '+(p.bot?p.name:'твой')+' сгорел.</b>';
       wofRender();
       wofLater(wofNextTurn,1400);
     } else if(sec.t==='prize'){
       sfx('ok');
-      document.getElementById('wof-fb').innerHTML='<b style="color:#ffd700;">ПРИЗ! Буква откроется бесплатно.</b>';
+      document.getElementById('wof-fb').innerHTML='<b style="color:#d9b44a;">ПРИЗ! Буква откроется бесплатно.</b>';
       wofOpenFree();
     } else if(sec.t==='x2'){
       WOF.mult=true;sfx('ok');
-      document.getElementById('wof-fb').innerHTML='<b style="color:#c47aff;">×2! Следующая буква '+(p.bot?'у '+p.name:'у тебя')+' даст двойные очки. Крути ещё раз!</b>';
+      document.getElementById('wof-fb').innerHTML='<b style="color:#8d7fb8;">×2! Следующая буква '+(p.bot?'у '+p.name:'у тебя')+' даст двойные очки. Крути ещё раз!</b>';
       WOF.spinVal=null;
       wofRender();
       if(p.bot)wofLater(wofBotTurn,900);
       else wofTurnMsg();
     } else {
       WOF.spinVal=sec.v;sfx('ok');
-      document.getElementById('wof-fb').innerHTML='Сектор: <b style="color:#00f5ff;">'+sec.v+' очков</b>. '+(p.bot?p.name+', буква?':'Выбирай букву!');
+      document.getElementById('wof-fb').innerHTML='Сектор: <b style="color:#6f93a8;">'+sec.v+' очков</b>. '+(p.bot?p.name+', буква?':'Выбирай букву!');
       wofRender();
       if(p.bot)wofLater(wofBotGuess,900);
       else wofTurnMsg();
@@ -273,7 +273,7 @@ function wofLetter(L){
     p.bank+=gain;
     for(var j=0;j<idxs.length;j++)WOF.opened.push(idxs[j]);
     sfx('ok');
-    fb.innerHTML='Есть такая буква! <b style="color:#97ce4c;">'+p.name+' +'+gain+' очков</b>';
+    fb.innerHTML='Есть такая буква! <b style="color:#c9a227;">'+p.name+' +'+gain+' очков</b>';
     WOF.spinVal=null;
     if(WOF.opened.length>=w[0].length){wofRender();wofLater(function(){wofRoundEnd();},900);return;}
     wofRender();
@@ -282,7 +282,7 @@ function wofLetter(L){
   } else {
     WOF.mult=false;
     sfx('no');
-    fb.innerHTML='<b style="color:#ff3355;">Нет такой буквы!</b> Ход переходит дальше.';
+    fb.innerHTML='<b style="color:#b4463c;">Нет такой буквы!</b> Ход переходит дальше.';
     WOF.spinVal=null;
     wofRender();
     wofLater(wofNextTurn,1100);
@@ -302,7 +302,7 @@ function wofNextTurn(){
 function wofSayWord(){
   if(!WOF||WOF.over||wofCur().bot||WOF.spinning)return;
   if(WOF.spinVal===null){
-    document.getElementById('wof-fb').innerHTML='<b style="color:#ff3355;">Сначала прокрути барабан!</b> Назвать слово можно после прокрутки.';
+    document.getElementById('wof-fb').innerHTML='<b style="color:#b4463c;">Сначала прокрути барабан!</b> Назвать слово можно после прокрутки.';
     return;
   }
   var box=document.getElementById('wof-sayword');
@@ -324,11 +324,11 @@ function wofSayCheck(){
     WOF.spinVal=null;
     sfx('ok');
     wofRender();
-    document.getElementById('wof-fb').innerHTML='<b style="color:#97ce4c;">ВЕРНО! Слово названо целиком!</b>';
+    document.getElementById('wof-fb').innerHTML='<b style="color:#c9a227;">ВЕРНО! Слово названо целиком!</b>';
     wofLater(function(){wofRoundEnd();},900);
   } else {
     sfx('no');
-    document.getElementById('wof-fb').innerHTML='<b style="color:#ff3355;">«'+guess+'» — не то слово!</b> Ход переходит сопернику.';
+    document.getElementById('wof-fb').innerHTML='<b style="color:#b4463c;">«'+guess+'» — не то слово!</b> Ход переходит сопернику.';
     wofLater(wofNextTurn,1200);
   }
 }
@@ -351,7 +351,7 @@ function wofHint(){
   for(var k=0;k<idxs.length;k++)WOF.opened.push(idxs[k]);
   WOF.used[L]=1;
   sfx('ok');
-  document.getElementById('wof-fb').innerHTML='💡 Подсказка: буква <b style="color:#ffd700;">'+L+'</b> открыта!';
+  document.getElementById('wof-fb').innerHTML='💡 Подсказка: буква <b style="color:#d9b44a;">'+L+'</b> открыта!';
   if(WOF.opened.length>=w[0].length){wofRender();wofLater(function(){wofRoundEnd();},700);return;}
   wofRender();
   wofTurnMsg();
@@ -364,11 +364,11 @@ function wofRoundEnd(){
   p.total+=p.bank;p.wins++;
   var yourWin=!p.bot;
   var box=document.getElementById('wof-worddone');
-  box.innerHTML='<div style="font-size:1.1rem;font-family:Orbitron,monospace;color:'+(yourWin?'#97ce4c':'#ff3355')+';">СЛОВО ОТКРЫТО!</div>'+
-    '<div style="font-size:.7rem;color:#889;margin-top:4px;">его угадал(а): <b style="color:'+(yourWin?'#00f5ff':'#c47aff')+';">'+p.name+'</b></div>'+
-    '<div style="font-size:1.3rem;color:#00f5ff;font-family:Orbitron,monospace;margin:10px 0;letter-spacing:3px;">'+w[0]+'</div>'+
-    '<div style="font-size:.7rem;color:#889;margin-bottom:8px;">'+w[1]+'</div>'+
-    '<div style="font-size:.8rem;color:#ffd700;">+'+p.bank+' очков в зачёт '+p.name+'</div>'+
+  box.innerHTML='<div style="font-size:1.1rem;font-family:Georgia,serif;color:'+(yourWin?'#c9a227':'#b4463c')+';">СЛОВО ОТКРЫТО!</div>'+
+    '<div style="font-size:.7rem;color:#9a8d7d;margin-top:4px;">его угадал(а): <b style="color:'+(yourWin?'#6f93a8':'#8d7fb8')+';">'+p.name+'</b></div>'+
+    '<div style="font-size:1.3rem;color:#6f93a8;font-family:Georgia,serif;margin:10px 0;letter-spacing:3px;">'+w[0]+'</div>'+
+    '<div style="font-size:.7rem;color:#9a8d7d;margin-bottom:8px;">'+w[1]+'</div>'+
+    '<div style="font-size:.8rem;color:#d9b44a;">+'+p.bank+' очков в зачёт '+p.name+'</div>'+
     '<button class="btn btn-gold" style="margin-top:14px;" onclick="wofNextWord()">[ '+(WOF.idx>=2?'ИТОГИ':'ДАЛЬШЕ →')+' ]</button>';
   box.classList.remove('hidden');
   sfx(yourWin?'up':'no');
@@ -395,10 +395,10 @@ function wofOver(){
   var winner=sorted[0];
   var ph=sorted.map(function(p,i){return (i+1)+'. '+p.name+' — '+p.total+(p.wins?' ('+p.wins+'★)':'');}).join('<br>');
   var box=document.getElementById('wof-over');
-  box.innerHTML='<div style="font-size:1.2rem;font-family:Orbitron,monospace;color:#ffd700;">ИГРА ОКОНЧЕНА</div>'+
-    '<div style="font-size:.85rem;color:'+(winner.bot?'#ff3355':'#97ce4c')+';margin:8px 0;font-family:Orbitron,monospace;">ПОБЕДИТЕЛЬ: '+winner.name+'</div>'+
-    '<div style="font-size:.72rem;color:#aab;margin:8px 0;line-height:1.6;">'+ph+'</div>'+
-    '<div style="font-size:.9rem;color:#97ce4c;font-family:Orbitron,monospace;">+'+coins+' 🪙 '+(me.wins?'('+me.wins+'×10 за слова'+(!winner.bot?' +25 за победу':'')+')':'')+(rec?' <b style="color:#ffd700;">РЕКОРД!</b>':'')+'</div>'+
+  box.innerHTML='<div style="font-size:1.2rem;font-family:Georgia,serif;color:#d9b44a;">ИГРА ОКОНЧЕНА</div>'+
+    '<div style="font-size:.85rem;color:'+(winner.bot?'#b4463c':'#c9a227')+';margin:8px 0;font-family:Georgia,serif;">ПОБЕДИТЕЛЬ: '+winner.name+'</div>'+
+    '<div style="font-size:.72rem;color:#b6a898;margin:8px 0;line-height:1.6;">'+ph+'</div>'+
+    '<div style="font-size:.9rem;color:#c9a227;font-family:Georgia,serif;">+'+coins+' 🪙 '+(me.wins?'('+me.wins+'×10 за слова'+(!winner.bot?' +25 за победу':'')+')':'')+(rec?' <b style="color:#d9b44a;">РЕКОРД!</b>':'')+'</div>'+
     '<button class="btn btn-gold" style="margin-top:14px;" onclick="wofStart()">[ 🔁 СНОВА ]</button>'+
     '<button class="btn" onclick="goMenu()">[ ← В МЕНЮ ]</button>';
   box.classList.remove('hidden');
@@ -435,13 +435,13 @@ function wofBuildWheel(){
     var r=88;
     var x0=(100+r*Math.cos(a0*Math.PI/180)).toFixed(1),y0=(100+r*Math.sin(a0*Math.PI/180)).toFixed(1);
     var x1=(100+r*Math.cos(a1*Math.PI/180)).toFixed(1),y1=(100+r*Math.sin(a1*Math.PI/180)).toFixed(1);
-    s+='<path d="M100,100 L'+x0+','+y0+' A'+r+','+r+' 0 0,1 '+x1+','+y1+' Z" fill="'+WOF_SECTORS[i].c+'" stroke="#0a0f20" stroke-width="1"/>';
+    s+='<path d="M100,100 L'+x0+','+y0+' A'+r+','+r+' 0 0,1 '+x1+','+y1+' Z" fill="'+WOF_SECTORS[i].c+'" stroke="#1b1714" stroke-width="1"/>';
     var am=(a0+a1)/2;
     var tx=(100+52*Math.cos(am*Math.PI/180)).toFixed(1),ty=(100+52*Math.sin(am*Math.PI/180)).toFixed(1);
     var isBig=WOF_SECTORS[i].t!=='v';
-    s+='<text x="'+tx+'" y="'+ty+'" fill="'+(isBig?'#fff':'#8fd7ff')+'" font-size="'+(WOF_SECTORS[i].l.length>3?7:10)+'" text-anchor="middle" dominant-baseline="middle" font-family="Orbitron,monospace" transform="rotate('+(am+90)+' '+tx+' '+ty+')">'+WOF_SECTORS[i].l+'</text>';
+    s+='<text x="'+tx+'" y="'+ty+'" fill="'+(isBig?'#fff':'#8fd7ff')+'" font-size="'+(WOF_SECTORS[i].l.length>3?7:10)+'" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" transform="rotate('+(am+90)+' '+tx+' '+ty+')">'+WOF_SECTORS[i].l+'</text>';
   }
-  s+='<circle cx="100" cy="100" r="16" fill="#0a0f20" stroke="#00f5ff" stroke-width="2"/>';
+  s+='<circle cx="100" cy="100" r="16" fill="#1b1714" stroke="#6f93a8" stroke-width="2"/>';
   svg.innerHTML=h+'<svg id="wof-wheelinner" viewBox="0 0 200 200" style="width:100%;height:100%;transition:transform 1.6s cubic-bezier(.15,.9,.25,1);">'+s+'</svg>';
   svg.dataset.built='1';
 }

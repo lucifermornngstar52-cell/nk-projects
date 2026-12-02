@@ -6,32 +6,32 @@
 <title>Мини-игры Времени</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
-:root{--bg:#04040f;--panel:rgba(6,6,24,.97);--c1:#00f5ff;--c2:#7b2fff;--g:#97ce4c;--y:#ffd700;--r:#ff3131;--dg:rgba(255,255,255,.2);--border:rgba(0,245,255,.18);}
+:root{--bg:#04040f;--panel:rgba(6,6,24,.97);--c1:#6f93a8;--c2:#8d7fb8;--g:#c9a227;--y:#d9b44a;--r:#b4463c;--dg:rgba(255,255,255,.2);--border:rgba(0,245,255,.18);}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
-html,body{width:100%;height:100%;background:var(--bg);color:#fff;font-family:'Share Tech Mono',monospace;overflow:hidden;}
+html,body{width:100%;height:100%;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden;}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:14px 12px 70px;gap:9px;}
 .screen.hidden{display:none!important;}
 body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);}
 .pg-header{width:100%;max-width:420px;display:flex;align-items:center;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
-.pg-back{background:none;border:1px solid var(--border);color:var(--c1);font-family:'Share Tech Mono',monospace;font-size:.65rem;padding:6px 10px;border-radius:6px;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
-.pg-title{font-family:'Orbitron',monospace;font-size:.75rem;color:var(--c1);letter-spacing:2px;flex:1;text-align:center;}
+.pg-back{background:none;border:1px solid var(--border);color:var(--c1);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:.65rem;padding:6px 10px;border-radius:6px;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
+.pg-title{font-family:Georgia,serif;font-size:.75rem;color:var(--c1);letter-spacing:2px;flex:1;text-align:center;}
 .pg-stars{font-size:.75rem;color:var(--y);white-space:nowrap;}
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:420px;}
 .mg-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 8px;cursor:pointer;transition:all .2s;text-align:center;}
 .mg-card:active{transform:scale(.96);border-color:var(--c1);}
 .mg-icon{font-size:1.5rem;margin-bottom:4px;}
-.mg-name{font-family:'Orbitron',monospace;font-size:.5rem;color:var(--c1);letter-spacing:1px;line-height:1.5;}
+.mg-name{font-family:Georgia,serif;font-size:.5rem;color:var(--c1);letter-spacing:1px;line-height:1.5;}
 .mg-desc{font-size:.46rem;color:var(--dg);margin-top:3px;line-height:1.4;}
 .mg-best{font-size:.55rem;color:var(--y);margin-top:4px;}
-.btn{font-family:'Orbitron',monospace;font-size:.68rem;border-radius:8px;padding:11px;cursor:pointer;letter-spacing:2px;width:100%;max-width:380px;text-align:center;border:2px solid;background:transparent;transition:all .18s;}
+.btn{font-family:Georgia,serif;font-size:.68rem;border-radius:8px;padding:11px;cursor:pointer;letter-spacing:2px;width:100%;max-width:380px;text-align:center;border:2px solid;background:transparent;transition:all .18s;}
 .btn-c{border-color:var(--c1);color:var(--c1);}.btn-c:active{background:rgba(0,245,255,.12);}
-.btn-g{border-color:var(--g);color:var(--g);}.btn-g:active{background:rgba(0,255,136,.12);}
+.btn-g{border-color:var(--g);color:var(--g);}.btn-g:active{background:rgba(143,174,94,.12);}
 .btn-y{border-color:var(--y);color:var(--y);}.btn-y:active{background:rgba(255,215,0,.12);}
 .btn-r{border-color:var(--r);color:var(--r);}.btn-r:active{background:rgba(255,49,49,.12);}
 .btn-gray{border-color:var(--dg);color:var(--dg);}
 .score-bar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:7px 14px;}
 .sc-label{font-size:.48rem;color:var(--dg);letter-spacing:2px;}
-.sc-val{font-family:'Orbitron',monospace;font-size:.85rem;color:var(--y);}
+.sc-val{font-family:Georgia,serif;font-size:.85rem;color:var(--y);}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;width:100%;max-width:420px;}
 .card-title{font-size:.48rem;color:var(--c2);letter-spacing:3px;margin-bottom:6px;}
 .card-body{font-size:.76rem;line-height:1.7;}
@@ -39,36 +39,37 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
 #toast.show{opacity:1;}
 .result-box{background:var(--panel);border:2px solid var(--g);border-radius:16px;padding:20px;text-align:center;width:100%;max-width:380px;}
 .result-emoji{font-size:2.8rem;margin-bottom:8px;}
-.result-title{font-family:'Orbitron',monospace;font-size:1rem;color:var(--y);letter-spacing:3px;}
+.result-title{font-family:Georgia,serif;font-size:1rem;color:var(--y);letter-spacing:3px;}
 .result-sub{font-size:.68rem;color:var(--dg);margin-top:6px;}
-.result-score{font-family:'Orbitron',monospace;font-size:1.4rem;color:var(--g);margin:10px 0;}
+.result-score{font-family:Georgia,serif;font-size:1.4rem;color:var(--g);margin:10px 0;}
 .opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:380px;}
-.opt-btn{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 6px;text-align:center;cursor:pointer;font-size:.7rem;line-height:1.5;font-family:'Share Tech Mono',monospace;transition:border-color .2s;}
+.opt-btn{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 6px;text-align:center;cursor:pointer;font-size:.7rem;line-height:1.5;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;transition:border-color .2s;}
 .opt-btn:active{border-color:var(--c1);}
-.opt-btn.correct{border-color:var(--g)!important;background:rgba(0,255,136,.08);}
+.opt-btn.correct{border-color:var(--g)!important;background:rgba(143,174,94,.08);}
 .opt-btn.wrong{border-color:var(--r)!important;background:rgba(255,49,49,.08);}
 .fb{font-size:.68rem;text-align:center;min-height:18px;line-height:1.5;width:100%;max-width:380px;}
 </style>
+<link rel="stylesheet" href="theme-solid.css?v=131">
 </head>
 <body>
 <div id="toast"></div>
 
 <!-- AUTH -->
 <div class="screen" id="sAuth" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
-  <div style="font-size:1.2rem;font-family:Orbitron,monospace;color:#00f5ff;margin-bottom:20px;">ВХОД</div>
+  <div style="font-size:1.2rem;font-family:Georgia,serif;color:#6f93a8;margin-bottom:20px;">ВХОД</div>
   <div style="width:100%;max-width:300px;">
     <input id="authName" type="text" placeholder="Имя" style="width:100%;padding:12px;background:#1a1a2e;border:1px solid #333;border-radius:8px;color:#fff;font-size:.8rem;margin-bottom:8px;">
     <input id="authEmail" type="email" placeholder="Email" style="width:100%;padding:12px;background:#1a1a2e;border:1px solid #333;border-radius:8px;color:#fff;font-size:.8rem;margin-bottom:12px;">
-    <button onclick="doAuth()" style="width:100%;background:linear-gradient(135deg,#00f5ff,#0099aa);color:#000;border:none;border-radius:8px;padding:12px;font-size:.8rem;font-weight:bold;">ВОЙТИ</button>
-    <button onclick="skipAuth()" style="width:100%;background:#1a1a2e;color:#556;border:1px solid #333;border-radius:8px;padding:12px;font-size:.7rem;margin-top:8px;">БЕЗ ВХОДА</button>
+    <button onclick="doAuth()" style="width:100%;background:linear-gradient(135deg,#6f93a8,#0099aa);color:#000;border:none;border-radius:8px;padding:12px;font-size:.8rem;font-weight:bold;">ВОЙТИ</button>
+    <button onclick="skipAuth()" style="width:100%;background:#1a1a2e;color:#7d7264;border:1px solid #333;border-radius:8px;padding:12px;font-size:.7rem;margin-top:8px;">БЕЗ ВХОДА</button>
   </div>
 </div>
 
 <!-- TOURNAMENT -->
 <div class="screen hidden" id="sTournament" style="overflow-y:auto;padding:20px;">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-    <button onclick="backToMenu()" style="background:none;border:none;color:#556;font-size:1rem;">←</button>
-    <div style="font-family:Orbitron,monospace;color:#00f5ff;">ТУРНИР</div>
+    <button onclick="backToMenu()" style="background:none;border:none;color:#7d7264;font-size:1rem;">←</button>
+    <div style="font-family:Georgia,serif;color:#6f93a8;">ТУРНИР</div>
   </div>
   <div id="tList"></div>
 </div>
@@ -76,20 +77,20 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
 <!-- SHOP -->
 <div class="screen hidden" id="sShop" style="overflow-y:auto;padding:20px;">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-    <button onclick="backToMenu()" style="background:none;border:none;color:#556;font-size:1rem;">←</button>
-    <div style="font-family:Orbitron,monospace;color:#00f5ff;">МАГАЗИН</div>
-    <div style="margin-left:auto;color:#ffd700;" id="shopCoins">0</div>
+    <button onclick="backToMenu()" style="background:none;border:none;color:#7d7264;font-size:1rem;">←</button>
+    <div style="font-family:Georgia,serif;color:#6f93a8;">МАГАЗИН</div>
+    <div style="margin-left:auto;color:#d9b44a;" id="shopCoins">0</div>
   </div>
   <div id="shopItems"></div>
-  <button onclick="claimDaily()" style="width:100%;background:#97ce4c;color:#000;border:none;border-radius:8px;padding:12px;font-size:.75rem;font-weight:bold;margin-top:10px;">БОНУС (+5)</button>
-  <button onclick="watchAd()" style="width:100%;background:#1a1a2e;border:1px solid #00f5ff;color:#00f5ff;border-radius:8px;padding:12px;font-size:.75rem;margin-top:8px;">РЕКЛАМА (+3)</button>
+  <button onclick="claimDaily()" style="width:100%;background:#c9a227;color:#000;border:none;border-radius:8px;padding:12px;font-size:.75rem;font-weight:bold;margin-top:10px;">БОНУС (+5)</button>
+  <button onclick="watchAd()" style="width:100%;background:#1a1a2e;border:1px solid #6f93a8;color:#6f93a8;border-radius:8px;padding:12px;font-size:.75rem;margin-top:8px;">РЕКЛАМА (+3)</button>
 </div>
 
 <!-- LEADERBOARD -->
 <div class="screen hidden" id="sLB" style="overflow-y:auto;padding:20px;">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-    <button onclick="backToMenu()" style="background:none;border:none;color:#556;font-size:1rem;">←</button>
-    <div style="font-family:Orbitron,monospace;color:#00f5ff;">ЛИДЕРЫ</div>
+    <button onclick="backToMenu()" style="background:none;border:none;color:#7d7264;font-size:1rem;">←</button>
+    <div style="font-family:Georgia,serif;color:#6f93a8;">ЛИДЕРЫ</div>
   </div>
   <div id="lbList"></div>
 </div>
@@ -127,18 +128,18 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
     <div class="card-title">ЗАДАНИЕ</div>
     <div class="card-body" id="g1Task" style="color:var(--y);font-size:.82rem;"></div>
   </div>
-  <div style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--y);text-align:center;" id="g1Target"></div>
+  <div style="font-family:Georgia,serif;font-size:1.1rem;color:var(--y);text-align:center;" id="g1Target"></div>
   <div style="position:relative;width:230px;height:230px;flex-shrink:0;">
     <svg id="g1svg" viewBox="0 0 230 230" width="230" height="230" style="touch-action:none;">
       <defs><filter id="gl1"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
       <circle cx="115" cy="115" r="110" fill="rgba(0,0,0,.85)" stroke="rgba(0,245,255,.3)" stroke-width="2"/>
       <g id="g1mk"></g><g id="g1nm"></g>
       <line id="g1hr" x1="115" y1="125" x2="115" y2="48" stroke="#ff3399" stroke-width="9" stroke-linecap="round" filter="drop-shadow(0 0 4px #ff00aa)" transform="rotate(0 115 115)" style="cursor:grab"/>
-      <line id="g1mn" x1="115" y1="128" x2="115" y2="14" stroke="#00ddff" stroke-width="6" stroke-linecap="round" filter="drop-shadow(0 0 4px #00f5ff)" transform="rotate(0 115 115)" style="cursor:grab"/>
+      <line id="g1mn" x1="115" y1="128" x2="115" y2="14" stroke="#6f93a8" stroke-width="6" stroke-linecap="round" filter="drop-shadow(0 0 4px #6f93a8)" transform="rotate(0 115 115)" style="cursor:grab"/>
       <circle cx="115" cy="115" r="8" fill="#fff" filter="url(#gl1)"/>
       <circle cx="115" cy="115" r="4" fill="#0a0a2a"/>
       <rect x="76" y="142" width="78" height="24" rx="5" fill="rgba(0,0,0,.9)" stroke="rgba(0,245,255,.25)"/>
-      <text id="g1dt" x="115" y="159" text-anchor="middle" font-family="Orbitron,monospace" font-size="14" fill="#00f5ff">00:00</text>
+      <text id="g1dt" x="115" y="159" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#6f93a8">00:00</text>
       <circle id="g1hitM" cx="115" cy="115" r="108" fill="transparent" style="cursor:grab;pointer-events:all;"/>
       <circle id="g1hitH" cx="115" cy="115" r="72" fill="transparent" style="cursor:grab;pointer-events:all;"/>
     </svg>
@@ -157,18 +158,18 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
     <div><div class="sc-label">РАУНД</div><div class="sc-val" id="g2R">1/5</div></div>
     <div><div class="sc-label">ТОЧНОСТЬ</div><div class="sc-val" id="g2Ac">-</div></div>
   </div>
-  <div style="font-size:.6rem;color:var(--dg);letter-spacing:2px;text-align:center;">ОСТАНОВИ РОВНО НА <span id="g2Laps" style="color:var(--y);font-family:'Orbitron',monospace;font-size:1.1rem;">?</span> КРУГОВ</div>
+  <div style="font-size:.6rem;color:var(--dg);letter-spacing:2px;text-align:center;">ОСТАНОВИ РОВНО НА <span id="g2Laps" style="color:var(--y);font-family:Georgia,serif;font-size:1.1rem;">?</span> КРУГОВ</div>
   <div style="position:relative;width:210px;height:210px;flex-shrink:0;">
     <svg id="g2svg" viewBox="0 0 210 210" width="210" height="210">
       <defs><filter id="gl2"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
       <circle cx="105" cy="105" r="100" fill="rgba(0,0,0,.7)" stroke="rgba(0,245,255,.2)" stroke-width="2"/>
       <g id="g2tk"></g>
-      <line id="g2sc" x1="105" y1="105" x2="105" y2="10" stroke="#97ce4c" stroke-width="4" stroke-linecap="round" filter="drop-shadow(0 0 6px #97ce4c)" transform="rotate(0 105 105)"/>
+      <line id="g2sc" x1="105" y1="105" x2="105" y2="10" stroke="#c9a227" stroke-width="4" stroke-linecap="round" filter="drop-shadow(0 0 6px #c9a227)" transform="rotate(0 105 105)"/>
       <circle cx="105" cy="105" r="4" fill="#fff"/>
-      <text id="g2lt" x="105" y="135" text-anchor="middle" font-family="Orbitron,monospace" font-size="11" fill="rgba(255,255,255,.35)">0 кр.</text>
+      <text id="g2lt" x="105" y="135" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="rgba(255,255,255,.35)">0 кр.</text>
     </svg>
   </div>
-  <div style="font-family:'Orbitron',monospace;font-size:2rem;color:var(--c1);text-align:center;text-shadow:0 0 20px var(--c1);" id="g2dp">-</div>
+  <div style="font-family:Georgia,serif;font-size:2rem;color:var(--c1);text-align:center;text-shadow:0 0 20px var(--c1);" id="g2dp">-</div>
   <button class="btn btn-g" id="g2cf" onclick="g2Tap()" style="font-size:.9rem;padding:16px;letter-spacing:4px;">&#9200; СТОП!</button>
   <div class="fb" id="g2fb"></div>
 </div>
@@ -184,7 +185,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
   </div>
   <div class="card" style="text-align:center;">
     <div class="card-title">ЗАДАНИЕ</div>
-    <div class="card-body">Время: <span id="g3tl" style="font-family:'Orbitron',monospace;font-size:1rem;color:var(--c1);"></span>
+    <div class="card-body">Время: <span id="g3tl" style="font-family:Georgia,serif;font-size:1rem;color:var(--c1);"></span>
     <br><span style="font-size:.58rem;color:var(--dg);">Выстави точный угол между стрелками</span></div>
   </div>
   <div style="position:relative;width:200px;height:200px;flex-shrink:0;">
@@ -194,12 +195,12 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
       <g id="g3mk"></g>
       <!-- жёлтая дуга убрана: она выдавала точный ответ при совпадении со стрелкой -->
       <line id="g3hr" x1="100" y1="100" x2="100" y2="42" stroke="#ff3399" stroke-width="6" stroke-linecap="round" filter="drop-shadow(0 0 4px #ff00aa)" transform="rotate(0 100 100)"/>
-      <line id="g3mn" x1="100" y1="100" x2="100" y2="10" stroke="#00ddff" stroke-width="4.5" stroke-linecap="round" filter="drop-shadow(0 0 4px #00f5ff)" transform="rotate(0 100 100)"/>
+      <line id="g3mn" x1="100" y1="100" x2="100" y2="10" stroke="#6f93a8" stroke-width="4.5" stroke-linecap="round" filter="drop-shadow(0 0 4px #6f93a8)" transform="rotate(0 100 100)"/>
       <circle cx="100" cy="100" r="4" fill="#fff"/>
     </svg>
   </div>
-  <div style="font-family:'Orbitron',monospace;font-size:1.8rem;color:#ff00aa;text-align:center;text-shadow:0 0 15px #ff00aa;"><span id="g3ua">0</span>°</div>
-  <input type="range" id="g3sl" min="0" max="360" value="0" oninput="g3Slide()" style="width:100%;max-width:360px;accent-color:var(--c1);height:6px;">
+  <div style="font-family:Georgia,serif;font-size:1.8rem;color:#ff00aa;text-align:center;text-shadow:0 0 15px #ff00aa;"><span id="g3ua">0</span>°</div>
+  <input type="range" id="g3sl" min="0" max="180" value="0" oninput="g3Slide()" style="width:100%;max-width:360px;accent-color:var(--c1);height:6px;">
   <button class="btn btn-g" id="g3cf" onclick="g3Confirm()">&#10003; ПОДТВЕРДИТЬ</button>
   <div class="fb" id="g3fb"></div>
 </div>
@@ -219,10 +220,10 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
       <circle cx="70" cy="70" r="66" fill="rgba(0,0,0,.85)" stroke="rgba(0,245,255,.3)" stroke-width="2"/>
       <g id="g4rm"></g>
       <line id="g4rhr" x1="70" y1="70" x2="70" y2="30" stroke="#ff3399" stroke-width="5" stroke-linecap="round" filter="drop-shadow(0 0 3px #ff00aa)" transform="rotate(0 70 70)"/>
-      <line id="g4rmn" x1="70" y1="70" x2="70" y2="8" stroke="#00ddff" stroke-width="3.5" stroke-linecap="round" filter="drop-shadow(0 0 3px #00f5ff)" transform="rotate(0 70 70)"/>
+      <line id="g4rmn" x1="70" y1="70" x2="70" y2="8" stroke="#6f93a8" stroke-width="3.5" stroke-linecap="round" filter="drop-shadow(0 0 3px #6f93a8)" transform="rotate(0 70 70)"/>
       <circle cx="70" cy="70" r="3.5" fill="#fff"/>
     </svg>
-    <div style="font-size:.6rem;color:var(--dg);margin-top:4px;">Время: <span id="g4rt" style="color:var(--c1);font-family:'Orbitron',monospace;"></span></div>
+    <div style="font-size:.6rem;color:var(--dg);margin-top:4px;">Время: <span id="g4rt" style="color:var(--c1);font-family:Georgia,serif;"></span></div>
   </div>
   <div style="font-size:.58rem;color:var(--dg);letter-spacing:2px;">НАЙДИ ЗЕРКАЛЬНОЕ ОТРАЖЕНИЕ:</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;" id="g4opts"></div>
@@ -274,12 +275,12 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
       <g id="g6mk"></g>
       <path id="g6arc" d="" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="6"/>
       <line id="g6hr" x1="110" y1="110" x2="110" y2="48" stroke="#ff3399" stroke-width="7" stroke-linecap="round" filter="drop-shadow(0 0 5px #ff00aa)" transform="rotate(0 110 110)"/>
-      <line id="g6mn" x1="110" y1="110" x2="110" y2="10" stroke="#00ddff" stroke-width="5" stroke-linecap="round" filter="drop-shadow(0 0 5px #00f5ff)" transform="rotate(0 110 110)"/>
+      <line id="g6mn" x1="110" y1="110" x2="110" y2="10" stroke="#6f93a8" stroke-width="5" stroke-linecap="round" filter="drop-shadow(0 0 5px #6f93a8)" transform="rotate(0 110 110)"/>
       <circle cx="110" cy="110" r="6" fill="#fff" filter="url(#gl6)"/>
-      <text id="g6at" x="110" y="172" text-anchor="middle" font-family="Orbitron,monospace" font-size="11" fill="rgba(255,255,255,.3)">delta=?</text>
+      <text id="g6at" x="110" y="172" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="rgba(255,255,255,.3)">delta=?</text>
     </svg>
   </div>
-  <div style="font-family:'Orbitron',monospace;font-size:1.2rem;text-align:center;" id="g6acc">Жди...</div>
+  <div style="font-family:Georgia,serif;font-size:1.2rem;text-align:center;" id="g6acc">Жди...</div>
   <button class="btn btn-r" id="g6cf" onclick="g6Stop()" style="font-size:.9rem;padding:16px;">&#9209; СТОП!</button>
   <div class="fb" id="g6fb"></div>
 </div>
@@ -325,7 +326,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
       <g id="g8lbls"></g>
     </svg>
   </div>
-  <div style="font-family:'Orbitron',monospace;font-size:.72rem;color:var(--c1);text-align:center;letter-spacing:2px;" id="g8formula"></div>
+  <div style="font-family:Georgia,serif;font-size:.72rem;color:var(--c1);text-align:center;letter-spacing:2px;" id="g8formula"></div>
   <div class="card">
     <div class="card-title">ВОПРОС</div>
     <div class="card-body" id="g8q" style="font-size:.76rem;"></div>
@@ -378,7 +379,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;ba
   <div class="card">
     <div class="card-title">ВОПРОС</div>
     <div class="card-body" id="g10q" style="color:var(--y);font-size:.76rem;"></div>
-    <div style="font-size:.58rem;color:var(--dg);margin-top:4px;">Накопленная ошибка: <span id="g10err" style="color:var(--r);font-family:'Orbitron',monospace;"></span></div>
+    <div style="font-size:.58rem;color:var(--dg);margin-top:4px;">Накопленная ошибка: <span id="g10err" style="color:var(--r);font-family:Georgia,serif;"></span></div>
   </div>
   <div class="opts-grid" id="g10opts"></div>
   <div class="fb" id="g10fb"></div>
@@ -441,7 +442,7 @@ function drawMarks(gEl,numEl,cx,cy,r,fs=10){
     const t=document.createElementNS('http://www.w3.org/2000/svg','text');
     t.setAttribute('x',cx+nr*Math.cos(a));t.setAttribute('y',cy+nr*Math.sin(a));
     t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');
-    t.setAttribute('font-family','Orbitron,monospace');t.setAttribute('font-size',fs);
+    t.setAttribute('font-family','Georgia,serif');t.setAttribute('font-size',fs);
     t.setAttribute('fill','rgba(255,255,255,.5)');t.textContent=i;numEl.appendChild(t);}}}
 
 function setHands(hrEl,mnEl,h,m,cx,cy){
@@ -596,7 +597,7 @@ function g2Init(){
     const l=document.createElementNS('http://www.w3.org/2000/svg','line');
     l.setAttribute('x1',105+r1*Math.cos(a));l.setAttribute('y1',105+r1*Math.sin(a));
     l.setAttribute('x2',105+r2*Math.cos(a));l.setAttribute('y2',105+r2*Math.sin(a));
-    l.setAttribute('stroke',maj?'rgba(0,255,136,.9)':'rgba(0,255,136,.35)');l.setAttribute('stroke-width',maj?'2.5':'1.5');
+    l.setAttribute('stroke',maj?'rgba(143,174,94,.9)':'rgba(143,174,94,.35)');l.setAttribute('stroke-width',maj?'2.5':'1.5');
     tk.appendChild(l);}
   g2={round:0,totalG:0};g2Next();showS('sG2');}
 function g2Next(){
@@ -674,7 +675,7 @@ function g4MiniClock(svg,hd,md){
   const bg=document.createElementNS('http://www.w3.org/2000/svg','circle');bg.setAttribute('cx',cx);bg.setAttribute('cy',cy);bg.setAttribute('r',r);bg.setAttribute('fill','rgba(0,0,0,.85)');bg.setAttribute('stroke','rgba(0,245,255,.25)');bg.setAttribute('stroke-width','1.5');svg.appendChild(bg);
   for(let i=0;i<12;i++){const a=(i/12)*Math.PI*2-Math.PI/2;const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',cx+(r-6)*Math.cos(a));l.setAttribute('y1',cy+(r-6)*Math.sin(a));l.setAttribute('x2',cx+(r-1)*Math.cos(a));l.setAttribute('y2',cy+(r-1)*Math.sin(a));l.setAttribute('stroke','rgba(0,245,255,.4)');l.setAttribute('stroke-width','1.5');svg.appendChild(l);}
   const hr=document.createElementNS('http://www.w3.org/2000/svg','line');hr.setAttribute('x1',cx);hr.setAttribute('y1',cy);hr.setAttribute('x2',cx);hr.setAttribute('y2',cy-(r-20));hr.setAttribute('stroke','#ff3399');hr.setAttribute('stroke-width','4.5');hr.setAttribute('filter','drop-shadow(0 0 3px #ff00aa)');hr.setAttribute('stroke-linecap','round');hr.setAttribute('transform','rotate('+hd+' '+cx+' '+cy+')');svg.appendChild(hr);
-  const mn=document.createElementNS('http://www.w3.org/2000/svg','line');mn.setAttribute('x1',cx);mn.setAttribute('y1',cy);mn.setAttribute('x2',cx);mn.setAttribute('y2',cy-(r-6));mn.setAttribute('stroke','#00ddff');mn.setAttribute('stroke-width','3');mn.setAttribute('filter','drop-shadow(0 0 3px #00f5ff)');mn.setAttribute('stroke-linecap','round');mn.setAttribute('transform','rotate('+md+' '+cx+' '+cy+')');svg.appendChild(mn);
+  const mn=document.createElementNS('http://www.w3.org/2000/svg','line');mn.setAttribute('x1',cx);mn.setAttribute('y1',cy);mn.setAttribute('x2',cx);mn.setAttribute('y2',cy-(r-6));mn.setAttribute('stroke','#6f93a8');mn.setAttribute('stroke-width','3');mn.setAttribute('filter','drop-shadow(0 0 3px #6f93a8)');mn.setAttribute('stroke-linecap','round');mn.setAttribute('transform','rotate('+md+' '+cx+' '+cy+')');svg.appendChild(mn);
   const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',cx);dot.setAttribute('cy',cy);dot.setAttribute('r','3');dot.setAttribute('fill','#fff');svg.appendChild(dot);}
 function g4Init(){drawMarks(document.getElementById('g4rm'),null,70,70,63,9);g4={round:0,score:0,gears:0};g4Next();showS('sG4');}
 function g4Next(){
@@ -684,8 +685,22 @@ function g4Next(){
   document.getElementById('g4rt').textContent=fmt(t.h%12||12,t.m);
   document.getElementById('g4R').textContent=(g4.round+1)+'/5';document.getElementById('g4S').textContent=g4.score;document.getElementById('g4G').textContent='\u2699'+g4.gears;document.getElementById('g4fb').textContent='';
   const cor=g4Mirror(t.h,t.m);
+  // подпись времени по углам стрелок (как её увидит игрок)
+  function labelOf(d){var m=Math.round(d.md/6)%60;var h=Math.round((d.hd-0.5*m)/30)%12;if(h<0)h+=12;return fmt(h||12,m);}
+  const corLabel=labelOf(cor);
   const opts=[{d:cor,ok:true}];
-  while(opts.length<4)opts.push({d:{md:Math.random()*360,hd:Math.random()*360},ok:false});
+  var guard=0;
+  while(opts.length<4 && guard++<200){
+    // правдоподобные варианты: сдвиг на 5-90 минут от верного зеркала
+    var off=[5,10,15,20,25,30,40,45,50,60,75,90][Math.floor(Math.random()*12)]*(Math.random()<.5?-1:1);
+    var mm=((Math.round(t.m)+off)%60+60)%60;
+    var hh=((t.h+Math.floor((Math.round(t.m)+off)/60))%12+12)%12;
+    var d=g4Mirror(hh||12,mm);
+    var lb=labelOf(d);
+    if(lb===corLabel) continue;
+    if(opts.some(function(o){return labelOf(o.d)===lb;})) continue;
+    opts.push({d:d,ok:false});
+  }
   opts.sort(()=>Math.random()-.5);g4.ci=opts.findIndex(o=>o.ok);
   const c=document.getElementById('g4opts');c.innerHTML='';
   opts.forEach((o,i)=>{
@@ -694,7 +709,7 @@ function g4Next(){
     g4MiniClock(sv,o.d.hd,o.d.md);div.appendChild(sv);
     const lb=document.createElement('div');var mh=Math.round(o.d.md/6)%60;var mhh=Math.round((o.d.hd-0.5*mh)/30)%12;if(mhh<0)mhh+=12;
     var tStr=fmt(mhh||12,mh);
-    lb.style.cssText='font-size:.5rem;color:var(--dg);margin-top:3px;line-height:1.5;';lb.innerHTML=String.fromCharCode(65+i)+'<br><span style="color:var(--c1);font-family:Orbitron,monospace;">'+tStr+'</span>';div.appendChild(lb);
+    lb.style.cssText='font-size:.5rem;color:var(--dg);margin-top:3px;line-height:1.5;';lb.innerHTML=String.fromCharCode(65+i)+'<br><span style="color:var(--c1);font-family:Georgia,serif;">'+tStr+'</span>';div.appendChild(lb);
     div.onclick=()=>g4Answer(i,opts,div,c);c.appendChild(div);});}
 function g4Answer(idx,opts,_,c){
   c.querySelectorAll('div>div:last-child').forEach((_,__)=>{});
@@ -702,7 +717,7 @@ function g4Answer(idx,opts,_,c){
   divs.forEach(d=>d.onclick=null);
   divs[g4.ci].style.borderColor='var(--g)';
   const fb=document.getElementById('g4fb');
-  if(idx===g4.ci){divs[idx].style.borderColor='var(--g)';divs[idx].style.background='rgba(0,255,136,.08)';fb.textContent='\u2705 Верно! +3\u2699';fb.style.color='var(--g)';g4.gears+=3;g4.score++;}
+  if(idx===g4.ci){divs[idx].style.borderColor='var(--g)';divs[idx].style.background='rgba(143,174,94,.08)';fb.textContent='\u2705 Верно! +3\u2699';fb.style.color='var(--g)';g4.gears+=3;g4.score++;}
   else{divs[idx].style.borderColor='var(--r)';divs[idx].style.background='rgba(255,49,49,.08)';fb.textContent='\u274C Неверно. Правильный: '+String.fromCharCode(65+g4.ci);fb.style.color='var(--r)';}
   document.getElementById('g4S').textContent=g4.score;document.getElementById('g4G').textContent='\u2699'+g4.gears;
   g4.round++;reg(setTimeout(g4Next,2100));}
@@ -742,13 +757,13 @@ function g5Render(){
     var t=document.createElementNS('http://www.w3.org/2000/svg','text');
     t.setAttribute('x',cx+nr*Math.cos(a));t.setAttribute('y',cy+nr*Math.sin(a));
     t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');
-    t.setAttribute('font-family','Orbitron,monospace');t.setAttribute('font-size','14');
+    t.setAttribute('font-family','Georgia,serif');t.setAttribute('font-size','14');
     t.setAttribute('fill','rgba(255,255,255,.85)');t.textContent=i;svg.appendChild(t);}
   g5.lines.forEach(function(ang){var a=ang*Math.PI/180;
     var line=document.createElementNS('http://www.w3.org/2000/svg','line');
     line.setAttribute('x1',cx+r*Math.cos(a-Math.PI/2));line.setAttribute('y1',cy+r*Math.sin(a-Math.PI/2));
     line.setAttribute('x2',cx+r*Math.cos(a+Math.PI/2));line.setAttribute('y2',cy+r*Math.sin(a+Math.PI/2));
-    line.setAttribute('stroke','#ffd700');line.setAttribute('stroke-width','3');
+    line.setAttribute('stroke','#d9b44a');line.setAttribute('stroke-width','3');
     line.setAttribute('stroke-dasharray','8 4');line.setAttribute('stroke-linecap','round');svg.appendChild(line);});
   g5Sums();
   svg.ontouchstart=svg.onmousedown=function(e){
@@ -859,17 +874,17 @@ function g7Render(){
     var p1=g7NumPos(pr[0]),p2=g7NumPos(pr[1]);
     var l=document.createElementNS('http://www.w3.org/2000/svg','line');
     l.setAttribute('x1',p1[0]);l.setAttribute('y1',p1[1]);l.setAttribute('x2',p2[0]);l.setAttribute('y2',p2[1]);
-    l.setAttribute('stroke','#ffd700');l.setAttribute('stroke-width','2.5');l.setAttribute('stroke-linecap','round');svg.appendChild(l);});
+    l.setAttribute('stroke','#d9b44a');l.setAttribute('stroke-width','2.5');l.setAttribute('stroke-linecap','round');svg.appendChild(l);});
   var wrap=document.getElementById('g7btns');if(wrap)wrap.innerHTML='';
   var paired={};g7.pairs.forEach(function(pr){paired[pr[0]]=1;paired[pr[1]]=1;});
   for(var n=1;n<=12;n++){(function(nn){
     var p=g7NumPos(nn);var isP=!!paired[nn];var isS=g7.sel===nn;
     var btn=document.createElement('button');
     btn.setAttribute('data-n',nn);
-    btn.style.cssText='position:absolute;left:'+(p[0]/240*100)+'%;top:'+(p[1]/240*100)+'%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;font-family:Orbitron,monospace;font-size:13px;font-weight:bold;cursor:pointer;padding:0;line-height:1;outline:none;';
+    btn.style.cssText='position:absolute;left:'+(p[0]/240*100)+'%;top:'+(p[1]/240*100)+'%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;font-family:Georgia,serif;font-size:13px;font-weight:bold;cursor:pointer;padding:0;line-height:1;outline:none;';
     btn.style.background=isP?'rgba(151,206,76,.25)':(isS?'rgba(255,215,0,.25)':'rgba(6,6,24,.92)');
-    btn.style.border='2px solid '+(isP?'#97ce4e':(isS?'#ffd700':'rgba(0,245,255,.35)'));
-    btn.style.color=isP?'#97ce4e':(isS?'#ffd700':'rgba(255,255,255,.9)');
+    btn.style.border='2px solid '+(isP?'#97ce4e':(isS?'#d9b44a':'rgba(0,245,255,.35)'));
+    btn.style.color=isP?'#97ce4e':(isS?'#d9b44a':'rgba(255,255,255,.9)');
     btn.textContent=nn;
     btn.addEventListener('click',function(e){e.preventDefault();g7Tap(nn);});
     if(wrap)wrap.appendChild(btn);
@@ -914,11 +929,11 @@ function g8Next(){
   const dots=document.getElementById('g8dots');dots.innerHTML='';
   const lbls=document.getElementById('g8lbls');lbls.innerHTML='';
   pts.forEach(p=>{
-    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r','6');c.setAttribute('fill','#ffd700');c;dots.appendChild(c);
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r','6');c.setAttribute('fill','#d9b44a');c;dots.appendChild(c);
     const t=document.createElementNS('http://www.w3.org/2000/svg','text');var ox=(p.x-110)/(Math.abs(p.x-110)||1)*14,oy=(p.y-110)/(Math.abs(p.y-110)||1)*14;
     var lx=p.x+ox,ly=p.y+oy;
     lx=Math.max(12,Math.min(208,lx));ly=Math.max(16,Math.min(206,ly));
-    t.setAttribute('x',lx);t.setAttribute('y',ly);t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');t.setAttribute('font-family','Orbitron,monospace');t.setAttribute('font-size','10');t.setAttribute('fill','#ffd700');t.textContent=p.n;lbls.appendChild(t);});
+    t.setAttribute('x',lx);t.setAttribute('y',ly);t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');t.setAttribute('font-family','Georgia,serif');t.setAttribute('font-size','10');t.setAttribute('fill','#d9b44a');t.textContent=p.n;lbls.appendChild(t);});
   document.getElementById('g8R').textContent=(g8.round+1)+'/5';document.getElementById('g8S').textContent=g8.score;document.getElementById('g8G').textContent='\u2699'+g8.gears;
   document.getElementById('g8formula').textContent='Точки: '+qd.pts.join(' \u2022 ');
   document.getElementById('g8q').textContent=qd.q;document.getElementById('g8fb').textContent='';
@@ -1116,7 +1131,7 @@ async function addTournamentPoints(pts){
     await fetch(SUPABASE_URL+'/rest/v1/rpc/update_tournament_score',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_mail:getEmail(),p_score:sc+pts,p_gears:gg})});
   }catch(e){}
 }
-async function showTournament(){showS('sTournament');var l=document.getElementById('tList');l.innerHTML='Загрузка...';try{var r=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_tournament',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_limit:20})}).then(r=>r.json());if(r.ok&&r.leaderboard&&r.leaderboard.length>0){l.innerHTML=r.leaderboard.map(function(p,i){return '<div style="display:flex;gap:10px;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:8px;"><div>'+(i+1)+'</div><div style="flex:1;">'+p.display_name+'<br><small>'+p.gears+' / '+p.wins+'</small></div><div style="color:#ffd700;">'+p.score+'</div></div>';}).join('');}else l.innerHTML='Пока нет игроков';}catch(e){l.innerHTML='Ошибка';}}
+async function showTournament(){showS('sTournament');var l=document.getElementById('tList');l.innerHTML='Загрузка...';try{var r=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_tournament',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_limit:20})}).then(r=>r.json());if(r.ok&&r.leaderboard&&r.leaderboard.length>0){l.innerHTML=r.leaderboard.map(function(p,i){return '<div style="display:flex;gap:10px;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:8px;"><div>'+(i+1)+'</div><div style="flex:1;">'+p.display_name+'<br><small>'+p.gears+' / '+p.wins+'</small></div><div style="color:#d9b44a;">'+p.score+'</div></div>';}).join('');}else l.innerHTML='Пока нет игроков';}catch(e){l.innerHTML='Ошибка';}}
 function getCoins(){return parseInt(localStorage.getItem('cag_coins')||'0');}
 function getItems(){try{return JSON.parse(localStorage.getItem('cag_items')||'{"hint":0,"ans":0,"shield":0}');}catch(e){return {hint:0,ans:0,shield:0};}}
 var SUB_LINKS=[
@@ -1130,7 +1145,7 @@ function renderSubs(){
   var subs=getSubs();
   return SUB_LINKS.map(function(sl){
     var done=subs[sl.id];
-    return '<div style="display:flex;gap:10px;align-items:center;background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:10px;margin-bottom:8px;"><div style="flex:1;">'+sl.name+'<div style="font-size:.55rem;color:#556;">'+(done?'✅ бонус получен':'подпишись и получи 100 монет')+'</div></div>'+(done?'<div style="color:#97ce4c;">✅</div>':'<button onclick="claimSub(\''+sl.id+'\')" style="background:#97ce4c;color:#000;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;">+100🪙</button>')+'</div>';
+    return '<div style="display:flex;gap:10px;align-items:center;background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:10px;margin-bottom:8px;"><div style="flex:1;">'+sl.name+'<div style="font-size:.55rem;color:#7d7264;">'+(done?'✅ бонус получен':'подпишись и получи 100 монет')+'</div></div>'+(done?'<div style="color:#c9a227;">✅</div>':'<button onclick="claimSub(\''+sl.id+'\')" style="background:#c9a227;color:#000;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;">+100🪙</button>')+'</div>';
   }).join('');
 }
 function claimSub(id){
@@ -1148,7 +1163,7 @@ function claimSub(id){
     showShop();alert('+100 монет! Спасибо за подписку!');
   }
 }
-function showShop(){showS('sShop');var it=getItems();document.getElementById('shopCoins').textContent=getCoins()+' монет';var items=[{id:'hint15',name:'💡 Подсказка',cost:10,own:it.hint},{id:'hint30',name:'💡 Подсказка ×2',cost:18,own:it.hint},{id:'showans',name:'🎯 Показать ответ',cost:20,own:it.ans},{id:'shield',name:'🛡 Щит',cost:30,own:it.shield}];document.getElementById('shopItems').innerHTML=items.map(function(x){return '<div style="display:flex;gap:10px;align-items:center;background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:10px;margin-bottom:8px;"><div style="flex:1;">'+x.name+'<div style="font-size:.55rem;color:#556;">куплено: '+x.own+'</div></div><button onclick="buyItem(\''+x.id+'\','+x.cost+')" style="background:#00f5ff;color:#000;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;">'+x.cost+'🪙</button></div>';}).join('')+'<div style="margin:14px 0 6px;text-align:center;color:#97ce4c;font-size:.8rem;">БОНУСЫ ЗА ПОДПИСКУ (+100🪙)</div>'+renderSubs();}
+function showShop(){showS('sShop');var it=getItems();document.getElementById('shopCoins').textContent=getCoins()+' монет';var items=[{id:'hint15',name:'💡 Подсказка',cost:10,own:it.hint},{id:'hint30',name:'💡 Подсказка ×2',cost:18,own:it.hint},{id:'showans',name:'🎯 Показать ответ',cost:20,own:it.ans},{id:'shield',name:'🛡 Щит',cost:30,own:it.shield}];document.getElementById('shopItems').innerHTML=items.map(function(x){return '<div style="display:flex;gap:10px;align-items:center;background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:10px;margin-bottom:8px;"><div style="flex:1;">'+x.name+'<div style="font-size:.55rem;color:#7d7264;">куплено: '+x.own+'</div></div><button onclick="buyItem(\''+x.id+'\','+x.cost+')" style="background:#6f93a8;color:#000;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;">'+x.cost+'🪙</button></div>';}).join('')+'<div style="margin:14px 0 6px;text-align:center;color:#c9a227;font-size:.8rem;">БОНУСЫ ЗА ПОДПИСКУ (+100🪙)</div>'+renderSubs();}
 function claimDaily(){
   var today=new Date().toISOString().slice(0,10);
   if((localStorage.getItem('cag_daily')||'')===today){alert('Ежедневний бонус уже получен!');return;}
@@ -1163,9 +1178,9 @@ function watchAd(){
 }
 function buyItem(id,cost){var c=getCoins();if(c<cost){alert('Недостаточно монет!');return;}localStorage.setItem('cag_coins',c-cost);var it=getItems();if(id==='hint15')it.hint+=1;else if(id==='hint30')it.hint+=2;else if(id==='showans')it.ans+=1;else if(id==='shield')it.shield+=1;localStorage.setItem('cag_items',JSON.stringify(it));showShop();}
 async function fetchPlayersCount(){try{var r=await fetch(SUPABASE_URL+'/rest/v1/users?select=id',{method:'HEAD',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'count=exact'}});var cr=r.headers.get('content-range');if(cr){var n=parseInt(cr.split('/')[1]);if(!isNaN(n))return n;}}catch(e){}return null;}
-function lbCountHtml(n){return n==null?'':'<div style="text-align:center;color:#ffd700;font-size:.6rem;letter-spacing:2px;margin-bottom:12px;">\u{1F3AE} ВСЕГО ИГРОКОВ: '+n+'</div>';
+function lbCountHtml(n){return n==null?'':'<div style="text-align:center;color:#d9b44a;font-size:.6rem;letter-spacing:2px;margin-bottom:12px;">\u{1F3AE} ВСЕГО ИГРОКОВ: '+n+'</div>';
 }
-async function showLeaderboard(){showS('sLB');var l=document.getElementById('lbList');l.innerHTML='Загрузка...';try{var pr=fetchPlayersCount();var r=await fetch(SUPABASE_URL+'/rest/v1/leaderboard?order=score.desc&limit=20',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(r=>r.json());if(r&&r.length>0){var rows=r.map(function(p,i){return '<div style="display:flex;gap:10px;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:8px;"><div>'+(i+1)+'</div><div style="flex:1;">'+(p.display_name||p.full_name||'Игрок')+'<br><small>'+(p.total_gears||0)+' / '+(p.total_wins||0)+'</small></div><div style="color:#ffd700;">'+(p.score||0)+'</div></div>';}).join('');var tc=await pr;l.innerHTML=lbCountHtml(tc)+rows;}else{var tc2=await pr;l.innerHTML=lbCountHtml(tc2)+'Пока нет игроков';}}catch(e){l.innerHTML='Ошибка';}}
+async function showLeaderboard(){showS('sLB');var l=document.getElementById('lbList');l.innerHTML='Загрузка...';try{var pr=fetchPlayersCount();var r=await fetch(SUPABASE_URL+'/rest/v1/leaderboard?order=score.desc&limit=20',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(r=>r.json());if(r&&r.length>0){var rows=r.map(function(p,i){return '<div style="display:flex;gap:10px;background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:8px;"><div>'+(i+1)+'</div><div style="flex:1;">'+(p.display_name||p.full_name||'Игрок')+'<br><small>'+(p.total_gears||0)+' / '+(p.total_wins||0)+'</small></div><div style="color:#d9b44a;">'+(p.score||0)+'</div></div>';}).join('');var tc=await pr;l.innerHTML=lbCountHtml(tc)+rows;}else{var tc2=await pr;l.innerHTML=lbCountHtml(tc2)+'Пока нет игроков';}}catch(e){l.innerHTML='Ошибка';}}
 
 // STARTUP
 document.addEventListener('DOMContentLoaded',function(){
@@ -1179,7 +1194,7 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 
 </script>
-<button id="mg-hint-btn" onclick="mgUseHint()" title="Подсказка" style="display:none;position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(13,26,46,.92);border:1px solid rgba(255,215,0,.6);border-radius:50%;width:38px;height:38px;font-size:1rem;cursor:pointer;">💡<span id="mg-hint-cnt" style="position:absolute;right:-3px;top:-3px;background:#ffd700;color:#000;border-radius:8px;padding:0 4px;font-size:.5rem;font-weight:bold;"></span></button>
+<button id="mg-hint-btn" onclick="mgUseHint()" title="Подсказка" style="display:none;position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(13,26,46,.92);border:1px solid rgba(255,215,0,.6);border-radius:50%;width:38px;height:38px;font-size:1rem;cursor:pointer;">💡<span id="mg-hint-cnt" style="position:absolute;right:-3px;top:-3px;background:#d9b44a;color:#000;border-radius:8px;padding:0 4px;font-size:.5rem;font-weight:bold;"></span></button>
 <script>
 var mgActiveGame=0;
 function personalOn(){try{if(new URLSearchParams(location.search).get('personal')==='1'){localStorage.setItem('cag_personal','1');}}catch(e){}try{return localStorage.getItem('cag_personal')==='1';}catch(e){return false;}}
@@ -1209,7 +1224,7 @@ function mgUseHint(){
       else{g2.autoStop=true;toast('Авто-стоп: остановлю на '+g2.target+' круге');}
     }
     else if(g===3){var a=g3.cur?g3.cur.a:0;document.getElementById('g3sl').value=a;g3Slide();toast('Правильный угол: '+a+'\u00B0');}
-    else if(g===4){var d=document.getElementById('g4opts').children[g4.ci];if(d){d.style.borderColor='#ffd700';d.style.boxShadow='0 0 12px rgba(255,215,0,.7)';}toast('Зеркальное время — золотая рамка');}
+    else if(g===4){var d=document.getElementById('g4opts').children[g4.ci];if(d){d.style.borderColor='#d9b44a';d.style.boxShadow='0 0 12px rgba(255,215,0,.7)';}toast('Зеркальное время — золотая рамка');}
     else if(g===5){g5.lines=G5SOL[g5.lv].slice();g5Render();toast('Линии разлома проведены — жми ПОДТВЕРДИТЬ');}
     else if(g===6){g6.autoStop=true;toast('Авто-стоп на совпадении стрелок');}
     else if(g===7){var paired={};g7.pairs.forEach(function(pr){paired[pr[0]]=1;paired[pr[1]]=1;});for(var nn=1;nn<=12;nn++){if(!paired[nn]){g7Tap(nn);g7Tap(13-nn);break;}}}
@@ -1220,7 +1235,7 @@ function mgUseHint(){
       else{wrap='#g10opts';ans=(typeof G10Q!=='undefined'&&typeof g10!=='undefined'&&g10.round>=0)?G10Q[g10.round].ans:null;}
       if(!wrap||ans==null){alert('Нет активного вопроса');return;}
       var b=document.querySelectorAll(wrap+' .opt-btn')[ans];
-      if(b){b.style.borderColor='var(--g)';b.style.background='rgba(0,255,136,.08)';}
+      if(b){b.style.borderColor='var(--g)';b.style.background='rgba(143,174,94,.08)';}
     }
   }catch(err){alert('Нет активного раунда');return;}
   if(!pers){it.hint--;localStorage.setItem('cag_items',JSON.stringify(it));}
@@ -1230,5 +1245,6 @@ function mgUseHint(){
 </script>
 <script>setInterval(function(){try{localStorage.setItem("cag_playtime",(parseInt(localStorage.getItem("cag_playtime")||"0")+10));}catch(e){}},10000);</script>
 <script src="acc_profile.js"></script>
+<script src="clocks-solid.js?v=131"></script>
 </body>
 </html>
